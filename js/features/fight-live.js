@@ -7,14 +7,14 @@ import { getDb, getSdk } from '../core/firebase.js';
 const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const ref = (code) => { const s = getSdk().store; return s.doc(getDb(), 'fightRooms', code); };
 
-export async function createRoom(user, me, qids, to = null) {
+export async function createRoom(user, me, qids, to = null, lvl = 0) {
   const s = getSdk().store;
   for (let tries = 0; tries < 5; tries++) {
     const code = Array.from({ length: 4 }, () => ABC[Math.floor(Math.random() * ABC.length)]).join('');
     const r = ref(code);
     const snap = await s.getDoc(r);
     if (snap.exists()) continue;
-    await s.setDoc(r, { host: { uid: user.uid, nick: me.nick, country: me.country }, guest: null, to, qids, state: 'wait', ah: {}, ag: {}, createdAt: s.serverTimestamp() });
+    await s.setDoc(r, { host: { uid: user.uid, nick: me.nick, country: me.country }, guest: null, to, qids, lvl, state: 'wait', ah: {}, ag: {}, createdAt: s.serverTimestamp() });
     return code;
   }
   throw new Error('no free room code');

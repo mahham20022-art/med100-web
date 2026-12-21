@@ -155,7 +155,7 @@ function dueSection() {
 }
 
 // Medical Fight sits at the centre of the dashboard: a live arcade cabinet with your rank.
-const FX_RANKS = ['Intern', 'Resident', 'Registrar', 'Consultant', 'Professor'];
+const FX_RANKS = ['Intern', 'Resident', 'Specialist', 'Consultant', 'Professor'];
 function arenaSection() {
   let f = {}; try { f = JSON.parse(localStorage.getItem('med100_fight') || '{}'); } catch { /* private mode */ }
   const rank = FX_RANKS[Math.min(Math.max(f.tier | 0, 0), 4)], wins = f.wins | 0, fights = f.fights | 0;

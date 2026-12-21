@@ -1071,3 +1071,51 @@ input[type=range]{width:100%;accent-color:var(--signal)}
 .fx-invite div{flex:1;min-width:0}.fx-invite strong{display:block;font-size:14.5px}.fx-invite small{opacity:.7;font-size:12px}
 .fx-invite .btn{width:auto}.fx-invite .btn-ghost{color:#fff}
 .fx-err{color:var(--bad)!important}
+/* ---- Fight v29: levels + more life ---- */
+.fx-levels{display:grid;gap:8px;margin:0 0 16px}
+.fx-lv{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:16px;background:var(--surface);border:1.5px solid var(--line);text-align:left;cursor:pointer;transition:transform .12s var(--ease),border-color .12s}
+.fx-lv:active{transform:scale(.98)}
+.lv-n{display:grid;place-items:center;width:48px;height:40px;border-radius:10px;background:var(--ink);color:#ffd25a;font:800 14px var(--f-mono);box-shadow:0 3px 0 #000;flex:none}
+.lv-t{flex:1;min-width:0}.lv-t b{display:block;font:700 16px var(--f-display);letter-spacing:-.02em}.lv-t small{color:var(--muted);font-size:12.5px}
+.lv-pips{display:flex;gap:3px}.lv-pips i{width:7px;height:14px;border-radius:2px;background:var(--paper-3)}.lv-pips i.on{background:var(--signal)}
+.lv-ok{position:absolute;top:6px;right:10px;font:800 11px var(--f-mono);color:var(--good)}
+.fx-lv.now{border-color:var(--signal);background:linear-gradient(90deg,var(--signal-bg),var(--surface) 70%);box-shadow:0 10px 24px -16px rgba(217,69,47,.8)}
+.fx-lv.now .lv-n{background:var(--signal);color:#fff}
+.fx-lv:nth-child(5) .lv-n{background:#2a1a3a;color:#ff9aff}.fx-lv.now:nth-child(5) .lv-n{background:#7a2bd0;color:#fff}
+/* dash in on a punch, recoil on a hit */
+.cb-spr.p-punch{animation:cbdash .5s cubic-bezier(.2,.9,.3,1) both}
+@keyframes cbdash{0%{translate:0 0}35%{translate:38% -4%}60%{translate:30% 0}100%{translate:8% 0}}
+.cb-spr.opp.p-punch{animation-name:cbdashL}
+@keyframes cbdashL{0%{translate:0 0}35%{translate:-38% -4%}60%{translate:-30% 0}100%{translate:-8% 0}}
+.cb-spr.p-hit{animation:cbknock .55s steps(5) both}
+@keyframes cbknock{0%{translate:0 0;filter:brightness(3)}25%{translate:-14% -6%;filter:brightness(2)}60%{translate:-10% 0;filter:none}100%{translate:-6% 0}}
+.cb-spr.opp.p-hit{animation-name:cbknockR}
+@keyframes cbknockR{0%{translate:0 0;filter:brightness(3)}25%{translate:14% -6%;filter:brightness(2)}60%{translate:10% 0;filter:none}100%{translate:6% 0}}
+.cb-dmg{position:absolute;z-index:5;top:36%;font:900 26px var(--f-mono);color:#ff5a4a;text-shadow:2px 2px 0 #000,0 0 10px rgba(255,90,74,.6);animation:cbdmg 1.1s ease-out .15s both}
+.cb-dmg.at-opp{right:14%}.cb-dmg.at-me{left:14%}.cb-dmg.late{animation-delay:.55s}
+@keyframes cbdmg{0%{opacity:0;transform:translateY(10px) scale(.6)}20%{opacity:1;transform:translateY(0) scale(1.25)}100%{opacity:0;transform:translateY(-46px) scale(1)}}
+.cb-combo{position:absolute;z-index:5;left:0;right:0;top:20%;text-align:center;animation:fxz .4s steps(4) .25s both}
+.cb-combo img{height:26px;image-rendering:pixelated}
+/* idle breathing in the arena, a slow camera drift */
+.cb.live{animation:cbdrift 6s ease-in-out infinite;background-size:104% auto}
+@keyframes cbdrift{50%{background-position:48% 100%}}
+.cb.danger::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;box-shadow:inset 0 0 0 4px #ff3b2f,inset 0 0 60px rgba(255,40,30,.55);animation:cbdanger .5s ease-in-out infinite alternate}
+@keyframes cbdanger{from{opacity:.35}to{opacity:1}}
+.cb.danger .cb-clock img{animation:cbbeat .5s ease-in-out infinite alternate}
+@keyframes cbbeat{to{transform:scale(1.25)}}
+/* fighters walk in */
+.cb.enter .cb-spr.me{animation:cbinL .6s steps(6) both}.cb.enter .cb-spr.opp{animation:cbinR .6s steps(6) .1s both}
+@keyframes cbinL{from{translate:-140% 0}}@keyframes cbinR{from{translate:140% 0}}
+/* K.O.: slow zoom + pixel confetti */
+.cb.ko{animation:cbshake .32s steps(4),cbzoom 2.2s ease-out .3s both}
+@keyframes cbzoom{from{background-size:100% auto}to{background-size:112% auto}}
+.cb.lost{filter:grayscale(.55) brightness(.8)}
+.cb-confetti{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.cb-confetti i{position:absolute;top:-10px;width:7px;height:7px;background:#ffd25a;animation:cbfall 1.8s linear infinite}
+.cb-confetti i:nth-child(3n){background:#ff5a4a}.cb-confetti i:nth-child(3n+1){background:#7fd0ff}.cb-confetti i:nth-child(4n){background:#8ef07a}
+.cb-confetti i:nth-child(1){left:0%;animation-delay:0.00s;animation-duration:1.4s}.cb-confetti i:nth-child(2){left:37%;animation-delay:0.13s;animation-duration:1.6s}.cb-confetti i:nth-child(3){left:74%;animation-delay:0.26s;animation-duration:1.8s}.cb-confetti i:nth-child(4){left:11%;animation-delay:0.39s;animation-duration:2.0s}.cb-confetti i:nth-child(5){left:48%;animation-delay:0.52s;animation-duration:2.2s}.cb-confetti i:nth-child(6){left:85%;animation-delay:0.65s;animation-duration:1.4s}.cb-confetti i:nth-child(7){left:22%;animation-delay:0.78s;animation-duration:1.6s}.cb-confetti i:nth-child(8){left:59%;animation-delay:0.91s;animation-duration:1.8s}.cb-confetti i:nth-child(9){left:96%;animation-delay:1.04s;animation-duration:2.0s}.cb-confetti i:nth-child(10){left:33%;animation-delay:1.17s;animation-duration:2.2s}.cb-confetti i:nth-child(11){left:70%;animation-delay:1.30s;animation-duration:1.4s}.cb-confetti i:nth-child(12){left:7%;animation-delay:1.43s;animation-duration:1.6s}.cb-confetti i:nth-child(13){left:44%;animation-delay:1.56s;animation-duration:1.8s}.cb-confetti i:nth-child(14){left:81%;animation-delay:1.69s;animation-duration:2.0s}.cb-confetti i:nth-child(15){left:18%;animation-delay:0.02s;animation-duration:2.2s}.cb-confetti i:nth-child(16){left:55%;animation-delay:0.15s;animation-duration:1.4s}.cb-confetti i:nth-child(17){left:92%;animation-delay:0.28s;animation-duration:1.6s}.cb-confetti i:nth-child(18){left:29%;animation-delay:0.41s;animation-duration:1.8s}.cb-confetti i:nth-child(19){left:66%;animation-delay:0.54s;animation-duration:2.0s}.cb-confetti i:nth-child(20){left:3%;animation-delay:0.67s;animation-duration:2.2s}.cb-confetti i:nth-child(21){left:40%;animation-delay:0.80s;animation-duration:1.4s}.cb-confetti i:nth-child(22){left:77%;animation-delay:0.93s;animation-duration:1.6s}.cb-confetti i:nth-child(23){left:14%;animation-delay:1.06s;animation-duration:1.8s}.cb-confetti i:nth-child(24){left:51%;animation-delay:1.19s;animation-duration:2.0s}.cb-confetti i:nth-child(25){left:88%;animation-delay:1.32s;animation-duration:2.2s}.cb-confetti i:nth-child(26){left:25%;animation-delay:1.45s;animation-duration:1.4s}.cb-confetti i:nth-child(27){left:62%;animation-delay:1.58s;animation-duration:1.6s}.cb-confetti i:nth-child(28){left:99%;animation-delay:1.71s;animation-duration:1.8s}
+@keyframes cbfall{to{transform:translateY(260px) rotate(540deg)}}
+.fx-opt{transition:transform .1s var(--ease),border-color .15s}.fx-opt:active:not(:disabled){transform:scale(.97)}
+.fx-opt.right{animation:fxright .45s var(--ease)}@keyframes fxright{40%{transform:scale(1.03)}}
+.fx-opt.wrong{animation:fxwrong .35s steps(4)}@keyframes fxwrong{25%{translate:-5px 0}75%{translate:5px 0}}
+@media (prefers-reduced-motion:reduce){.cb,.cb *{animation:none!important}}
