@@ -13,7 +13,7 @@ import { esc } from '../core/dom.js';
 import { track } from '../core/track.js';
 import { getQuestionBank } from '../data/questions.js';
 import { pixText } from '../core/pixfont.js';
-import { createRoom, peekRoom, joinRoom, startRoom, sendAnswer, watchRoom } from './fight-live.js';
+import { createRoom, peekRoom, joinRoom, startRoom, sendAnswer, watchRoom, heartbeat, goOffline, watchOnline, watchInvites, declineRoom } from './fight-live.js';
 
 const SHEET = { me: 'img/fight/s-me.png', opp: 'img/fight/s-opp.png', bot: 'img/fight/s-bot.png' };
 const POSE = { idle: 0, punch: 2, hit: 3, ko: 4 };
@@ -157,7 +157,40 @@ export function renderFight(root) {
   const challenge = readChallenge();
   let shareMsg = '';
   const roomCode = (location.hash.match(ROOM_RE) || [])[1] || null;
-  let room = null, roomHost = null, roomErr = '';   // room: { code, role: 'ah'|'ag', unsub, data }
+  let room = null, roomHost = null, roomErr = '';
+  let online = null, invites = [], presenceErr = '', unsubOnline = null, unsubInv = null, hb = null;
+  function startPresence() {
+    if (hb || !state.user || !prof.nick || !prof.country) return;
+    const beat = () => heartbeat(state.user, me(), rank, phase !== 'lobby' && phase !== 'result').catch((e) => { presenceErr = 'Online play is not switched on yet (Firebase rule missing).'; online = online || []; paintOnline(); stopPresence(); });
+    beat(); hb = setInterval(beat, 20000);
+    try {
+      unsubOnline = watchOnline(state.user.uid, (list) => { online = list; paintOnline(); }, () => { presenceErr = presenceErr || 'Could not load who is online.'; online = online || []; paintOnline(); });
+      unsubInv = watchInvites(state.user.uid, (list) => { invites = list; paintInvites(); }, () => {});
+    } catch { presenceErr = 'Online play is not available right now.'; }
+  }
+  function stopPresence() {
+    if (hb) { clearInterval(hb); hb = null; }
+    if (unsubOnline) { unsubOnline(); unsubOnline = null; }
+    if (unsubInv) { unsubInv(); unsubInv = null; }
+  }
+  function onlineHtml() {
+    if (!state.user) return '<p class="fx-small">Sign in to see who is online.</p>';
+    if (!prof.nick || !prof.country) return '<p class="fx-small">Pick a fighter name and country to see who is online.</p>';
+    if (online === null) return '<p class="fx-small">Looking for players online…</p>';
+    const list = online.length ? `<ul class="fx-online">${online.map((p) => `<li><span class="fx-flag">${flag(p.country)}</span><div><b>${esc(p.nick)}</b><small>${RANKS[p.rank | 0] || ''}${p.busy ? ' · in a fight' : ' · online'}</small></div>
+      <button class="btn btn-signal btn-sm" data-invite="${esc(p.uid)}" data-nick="${esc(p.nick)}" ${p.busy ? 'disabled' : ''}>Fight</button></li>`).join('')}</ul>` :
+      '<p class="fx-small">No one else is online right now. Fight a recorded run, or send a friend a link.</p>';
+    return list + (presenceErr ? `<p class="fx-small">${esc(presenceErr)}</p>` : '');
+  }
+  function paintOnline() { const el = root.querySelector('#fx-onl'); if (el) el.innerHTML = onlineHtml(); }
+  function invitesHtml() {
+    return invites.map((r) => `<div class="fx-invite"><span class="fx-flag">${flag(r.host.country)}</span><div><strong>${esc(r.host.nick)} wants to fight you</strong><small>Live · 5 questions</small></div>
+      <button class="btn btn-signal btn-sm" data-accept="${r.code}">Accept</button><button class="btn btn-ghost btn-sm" data-decline="${r.code}">No</button></div>`).join('');
+  }
+  function paintInvites() {
+    const el = root.querySelector('#fx-inv'); if (el) el.innerHTML = invitesHtml();
+    if (invites.length && (phase === 'lobby' || phase === 'result')) { tick(muted, true); try { navigator.vibrate && navigator.vibrate(120); } catch { /* none */ } }
+  }   // room: { code, role: 'ah'|'ag', unsub, data }
   if (roomCode) peekRoom(roomCode).then((d) => { roomHost = d ? d.host : false; if (phase === 'lobby') draw(); }).catch(() => { roomHost = false; roomErr = 'Live rooms need the Firebase rule (see docs/FIGHT_RULES.md).'; if (phase === 'lobby') draw(); });
   let tierBefore = 0, muted = !!prof.muted, timer = null, phase = 'lobby', opp = null, qs = [], i = 0, mine = [], picked = null, t0 = 0, oppShown = false, saved = null, finishCalled = false;
 
@@ -172,9 +205,10 @@ export function renderFight(root) {
     const need = !prof.nick || !prof.country;
     const hero = `<div class="cb fx-hero"><div class="cb-floor"><div class="cb-spr me p-idle" style="background-image:url(${SHEET.me})"></div><div class="cb-spr opp p-idle" style="background-image:url(${SHEET.opp})"></div></div>
       <div class="cb-text"><img src="${pixText('MEDICAL FIGHT', { scale: 5 })}" alt="Medical Fight"></div></div>`;
-    return `${hero}<div class="page-heading"><span class="page-eyebrow">Medical Fight</span><h2>Five questions. One opponent.</h2>
-      <p>You face another learner's recorded run on the same five questions, replayed second by second. Beat them and you move up a rank.</p></div>
+    return `<div id="fx-inv">${invitesHtml()}</div>${hero}<div class="page-heading"><span class="page-eyebrow">Medical Fight</span><h2>Five questions. One opponent.</h2>
+      <p>Pick a doctor who is online and fight live, or face a recorded run. Same five questions for both of you. Win and you move up a rank.</p></div>
       ${ladder()}
+      <section class="panel fx-card fx-onl-card"><div class="panel-head"><h3><i class="fx-dot"></i>Online now</h3></div><div id="fx-onl">${onlineHtml()}</div></section>
       <section class="panel fx-card">
         ${need ? `<div class="fx-form">
           <label>Fighter name<input id="fx-nick" maxlength="18" placeholder="e.g. Dr Sara" value="${esc(prof.nick || '')}"></label>
@@ -187,11 +221,11 @@ export function renderFight(root) {
         <button class="btn btn-signal" id="fx-accept">Accept the challenge</button>
         <button class="btn btn-ghost" id="fx-go">Or find another opponent</button>` : `<button class="btn btn-signal" id="fx-go">Fight at ${RANKS[rank]}</button>`}
         <button class="btn btn-primary" id="fx-live">Play a friend live</button>
-        ${roomErr && !roomCode ? `<p class="fx-small">${esc(roomErr)}</p>` : ''}
+        ${roomErr ? `<p class="fx-small fx-err">${esc(roomErr)}</p>` : ''}
         <button class="fx-mute" id="fx-mute">${muted ? 'Sound off' : 'Sound on'}</button>
       </section>
       <p class="fx-small">Want to play a friend? Finish a fight, then tap "Challenge a friend". They get the same five questions against your run.</p>
-      <p class="fx-small">${ROUNDS} questions, ${LIMIT} seconds each. A right answer scores 100, plus up to 100 for speed. Opponents are recorded runs, never live; until a rank has real runs, you fight the Med100 practice bot.</p><p class="fx-small" style="opacity:.6">Fight v27</p>`;
+      <p class="fx-small">${ROUNDS} questions, ${LIMIT} seconds each. A right answer scores 100, plus up to 100 for speed. With no one online, you face recorded runs; until a rank has runs, the Med100 practice bot.</p><p class="fx-small" style="opacity:.6">Fight v28</p>`;
   }
 
   // ---- the cabinet: HUD + stage + overlay text ----
@@ -249,6 +283,7 @@ export function renderFight(root) {
     const ta = mine.reduce((n, x) => n + x.t, 0), tb = opp.answers.reduce((n, x) => n + x.t, 0);
     const win = a > b || (a === b && ta < tb);
     return `${cabinet({ myPts: a, oppPts: b, poseMe: win ? 'idle' : 'ko', poseOpp: win ? 'ko' : 'idle', text: win ? 'K.O.' : 'DEFEAT', fx: win ? 'shake flash' : '' })}
+      <div id="fx-inv">${invitesHtml()}</div>
       <section class="panel fx-res ${win ? 'win' : 'lose'}"><div class="fx-big">${win ? 'You win' : 'You lose'}</div>
       <div class="fx-line">${a} – ${b}</div>
       <p>${opp.live ? (win ? `You beat ${esc(opp.nick)} live.` : `${esc(opp.nick)} wins this one. Rematch?`) : opp.friend ? (win ? `You beat ${esc(opp.nick)}'s run.` : `${esc(opp.nick)} wins this one.`) : win ? (rank === RANKS.length - 1 && tierBefore === RANKS.length - 1 ? `Professor rank held. ${prof.wins | 0} wins.` : `Next up: <b>${RANKS[rank]}</b>.`) : `Missed questions are the ones to read up on.`}</p>
@@ -260,6 +295,7 @@ export function renderFight(root) {
   }
 
   function draw() {
+    if (phase === 'lobby' && !hb) setTimeout(startPresence, 0);
     root.innerHTML = `<div class="fx">${phase === 'lobby' ? lobby() : phase === 'room' ? roomScreen() : phase === 'search' ? `${ladder()}<div class="fx-search"><div class="fx-pulse"></div>Finding a ${RANKS[rank]} opponent…</div>` : phase === 'intro' ? intro(1) : phase === 'intro2' ? intro(2) : phase === 'fight' ? arena() : result()}</div>`;
     wire();
   }
@@ -269,7 +305,7 @@ export function renderFight(root) {
     const other = d && (room.role === 'ah' ? d.guest : d.host);
     return `<section class="panel fx-room"><span class="page-eyebrow">Live room</span>
       <div class="fx-code">${room.code.split('').map((ch) => `<b>${ch}</b>`).join('')}</div>
-      ${other ? `<p><b>${flag(other.country)} ${esc(other.nick)}</b> is in. Starting…</p>` : room.role === 'ah' ? `<p>Send this to your friend. The fight starts the moment they join.</p>
+      ${other ? `<p><b>${flag(other.country)} ${esc(other.nick)}</b> is in. Starting…</p>` : room.to ? `<div class="fx-search"><div class="fx-pulse"></div>Waiting for ${esc(room.toNick)} to accept…</div>` : room.role === 'ah' ? `<p>Send this to your friend. The fight starts the moment they join.</p>
       <button class="btn btn-signal" id="fx-roomshare">Send the room link</button><p class="fx-small" id="fx-roommsg" aria-live="polite"></p>
       <div class="fx-search"><div class="fx-pulse"></div>Waiting for your friend…</div>` : '<div class="fx-search"><div class="fx-pulse"></div>Joining…</div>'}
       <button class="btn btn-ghost" id="fx-leave">Cancel</button></section>`;
@@ -279,6 +315,7 @@ export function renderFight(root) {
     if (!room) return;
     room.data = d;
     if (!d) { roomErr = 'The room closed.'; leaveRoom(); phase = 'lobby'; draw(); return; }
+    if (d.state === 'declined') { roomErr = `${room.toNick || 'They'} said no this time.`; leaveRoom(); phase = 'lobby'; draw(); return; }
     const other = room.role === 'ah' ? d.guest : d.host;
     if (phase === 'room') {
       draw();
@@ -394,7 +431,7 @@ export function renderFight(root) {
       const n = $('#fx-nick'), c = $('#fx-cc');
       if (n) { const v = n.value.trim().replace(/\s+/g, ' '); if (v.length < 2) { n.focus(); return false; } prof.nick = v.slice(0, 18); }
       if (c) { if (!c.value) { c.focus(); return false; } prof.country = c.value; }
-      save(prof); audio(); return true;
+      save(prof); audio(); startPresence(); return true;
     };
     $('#fx-live') && ($('#fx-live').onclick = async () => {
       if (!ready()) return;
@@ -454,6 +491,29 @@ export function renderFight(root) {
     $('#fx-lobby') && ($('#fx-lobby').onclick = () => { phase = 'lobby'; draw(); });
   }
 
+  root.addEventListener('click', async (e) => {
+    const inv = e.target.closest('[data-invite]'), acc = e.target.closest('[data-accept]'), dec = e.target.closest('[data-decline]');
+    if (inv) {
+      inv.disabled = true; audio();
+      try {
+        const qids = shuffle(bank()).slice(0, ROUNDS).map(qKey);
+        const code = await createRoom(state.user, me(), qids, inv.dataset.invite);
+        room = { code, role: 'ah', data: null, to: inv.dataset.invite, toNick: inv.dataset.nick }; roomErr = ''; phase = 'room'; draw(); track('fight/live-invite');
+        room.unsub = watchRoom(code, onRoom, () => {});
+        setTimeout(() => { if (room && room.code === code && phase === 'room' && !(room.data && room.data.guest)) { roomErr = `${inv.dataset.nick} didn't answer.`; leaveRoom(); phase = 'lobby'; draw(); } }, 60000);
+      } catch { inv.disabled = false; roomErr = 'Could not send the invite (Firebase rule missing?).'; draw(); }
+    } else if (acc) {
+      const code = acc.dataset.accept; audio();
+      try {
+        room = { code, role: 'ag', data: null }; phase = 'room'; draw();
+        await joinRoom(code, state.user, me()); track('fight/live-accept');
+        room.unsub = watchRoom(code, onRoom, () => {});
+      } catch { leaveRoom(); phase = 'lobby'; roomErr = 'That invite has expired.'; draw(); }
+    } else if (dec) {
+      declineRoom(dec.dataset.decline).catch(() => {}); invites = invites.filter((r) => r.code !== dec.dataset.decline); paintInvites();
+    }
+  });
+
   draw();
-  return () => { stop(); leaveRoom(); phase = 'gone'; try { speechSynthesis.cancel(); } catch { /* none */ } };
+  return () => { stop(); leaveRoom(); stopPresence(); if (state.user) goOffline(state.user).catch(() => {}); phase = 'gone'; try { speechSynthesis.cancel(); } catch { /* none */ } };
 }

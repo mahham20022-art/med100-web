@@ -34,6 +34,7 @@ For live fights (two players at the same time), add this block too:
       allow read: if request.auth != null;
       allow create: if request.auth != null && request.resource.data.host.uid == request.auth.uid
         && request.resource.data.guest == null && request.resource.data.qids.size() == 5;
+      // the invited player may say no
       allow update: if request.auth != null && (
         (resource.data.host.uid == request.auth.uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state','ah']))
@@ -41,8 +42,21 @@ For live fights (two players at the same time), add this block too:
           && request.resource.data.guest.uid == request.auth.uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['guest']))
         || (resource.data.guest != null && resource.data.guest.uid == request.auth.uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ag'])));
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ag']))
+        || (resource.data.to == request.auth.uid && resource.data.guest == null
+          && request.resource.data.state == 'declined'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state'])));
       allow delete: if false;
+    }
+```
+
+And for "who's online":
+
+```
+    // Medical Fight: presence. Each player writes only their own entry.
+    match /fightLobby/{uid} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == uid;
     }
 ```
 

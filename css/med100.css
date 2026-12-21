@@ -1060,3 +1060,14 @@ input[type=range]{width:100%;accent-color:var(--signal)}
 .fx-code b{display:grid;place-items:center;width:54px;height:64px;border-radius:12px;background:var(--ink);color:#ffd25a;font:800 32px var(--f-mono);box-shadow:0 4px 0 #000}
 .fx-room .btn{max-width:320px}
 .btn#fx-next:disabled{opacity:.6}
+.fx-onl-card{padding:14px 16px}
+.fx-onl-card .panel-head h3{display:flex;align-items:center;gap:8px;font-size:15px}
+.fx-dot{width:8px;height:8px;border-radius:50%;background:#2fb36b;box-shadow:0 0 0 3px rgba(47,179,107,.2);animation:pulse 1.6s ease-in-out infinite}
+.fx-online{display:grid;gap:8px;margin-top:8px}
+.fx-online li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--paper-2)}
+.fx-online li div{flex:1;min-width:0}.fx-online b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fx-online small{color:var(--muted);font-size:12px}
+.fx-online .btn{width:auto}
+.fx-invite{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:12px 14px;border-radius:16px;background:var(--ink);color:#fff;box-shadow:0 0 0 3px var(--signal),var(--sh-2);animation:fxz .4s var(--ease) both}
+.fx-invite div{flex:1;min-width:0}.fx-invite strong{display:block;font-size:14.5px}.fx-invite small{opacity:.7;font-size:12px}
+.fx-invite .btn{width:auto}.fx-invite .btn-ghost{color:#fff}
+.fx-err{color:var(--bad)!important}
