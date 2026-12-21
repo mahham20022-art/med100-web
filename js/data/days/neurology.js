@@ -31,7 +31,7 @@ Disease-modifying therapies reduce relapses and new MRI lesions; choice depends 
       'Bilateral internuclear ophthalmoplegia in a young adult strongly suggests MS',
       'Uhthoff phenomenon: symptoms worsen temporarily with heat or exercise',
     ],
-    sources: [pm('Thompson AJ et al. Diagnosis of multiple sclerosis: 2017 revisions of the McDonald criteria. Lancet Neurol 2018'), nice('ng220', 'Multiple sclerosis in adults: management')],
+    sources: [{ label: 'Montalban X et al. Diagnosis of multiple sclerosis: 2024 revisions of the McDonald criteria. Lancet Neurol 2025', url: 'https://doi.org/10.1016/S1474-4422(25)00270-4' }, pm('Thompson AJ et al. Diagnosis of multiple sclerosis: 2017 revisions of the McDonald criteria. Lancet Neurol 2018'), nice('ng220', 'Multiple sclerosis in adults: management')],
     questions: [
       { stem: 'The diagnosis of MS requires evidence of:', options: ['Dissemination of lesions in space and time', 'A single lesion on MRI', 'Positive aquaporin-4 antibodies', 'Peripheral nerve demyelination'], correct: 0, explanation: 'McDonald criteria require lesions in different CNS regions and at different times, with alternatives excluded.', difficulty: 'Foundational' },
       { stem: 'Painful eye movement with reduced vision in one eye in a young adult suggests:', options: ['Optic neuritis', 'Acute angle-closure glaucoma', 'Retinal detachment', 'Pituitary apoplexy'], correct: 0, explanation: 'Typical demyelinating optic neuritis is unilateral and painful on eye movement.', difficulty: 'Foundational' },

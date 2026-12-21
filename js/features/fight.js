@@ -295,7 +295,7 @@ export function renderFight(root) {
           if (picked !== null) cls = k === q.correct ? ' right' : k === picked ? ' wrong' : ' dim';
           return `<button class="fx-opt${cls}" data-k="${k}" ${picked !== null ? 'disabled' : ''}><span class="fx-key">${'ABCD'[k]}</span>${esc(o)}</button>`;
         }).join('')}</div>
-        ${picked !== null ? `<p class="fx-expl">${esc(q.explanation || '')}</p><button class="btn btn-primary" id="fx-next" ${oa ? '' : 'disabled'}>${!oa ? `Waiting for ${esc(opp.nick)}…` : last ? 'See the result' : 'Next round'}</button>` : ''}
+        ${picked !== null ? `<p class="fx-expl">${esc(q.explanation || '')}</p>${q.src ? `<p class="q-src">Source: <a href="${esc(q.src.url)}" target="_blank" rel="noopener">${esc(q.src.label)}</a></p>` : ''}<button class="btn btn-primary" id="fx-next" ${oa ? '' : 'disabled'}>${!oa ? `Waiting for ${esc(opp.nick)}…` : last ? 'See the result' : 'Next round'}</button>` : ''}
       </section>`;
   }
 

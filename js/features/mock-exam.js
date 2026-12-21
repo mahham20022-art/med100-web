@@ -220,7 +220,7 @@ export function renderMockExam(root) {
           <h3>${esc(q.stem)}</h3>
           <p class="mock-answer-line"><span>Your answer</span><b>${a===null?'—':esc(q.options[a])}</b></p>
           <p class="mock-answer-line correct-line"><span>Correct answer</span><b>${esc(q.options[q.correct])}</b></p>
-          <p class="mock-explanation">${esc(q.explanation)}</p>
+          <p class="mock-explanation">${esc(q.explanation)}</p>${q.src ? `<p class="q-src">Source: <a href="${esc(q.src.url)}" target="_blank" rel="noopener">${esc(q.src.label)}</a></p>` : ''}
           <small class="mock-save-state" id="mock-save-${i}">${saves[i]==='saved'?'Saved':saves[i]==='failed'?'Not synced — attempt needs retry':saves[i]==='local'?'Guest · not saved':saves[i]==='saving'?'Still saving':'Not answered'}</small>
           ${saves[i]==='failed'?`<button type="button" class="mock-retry-save" data-retry-save="${i}">Retry save</button>`:''}
         </article>`;}).join('')}

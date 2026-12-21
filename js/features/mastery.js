@@ -190,6 +190,7 @@ function examTemplate(questions, index, answers, saveStates, answered, correct) 
         <div class="exam-explanation ${selected === q.correct ? 'is-right' : 'is-wrong'}">
           <div class="exam-explanation-heading">${selected === q.correct ? 'Correct answer' : 'Review this answer'}</div>
           <p>${esc(q.explanation)}</p>
+          ${q.src ? `<p class="q-src">Source: <a href="${esc(q.src.url)}" target="_blank" rel="noopener">${esc(q.src.label)}</a></p>` : ''}
         </div>
         <div class="exam-save-row">${status}${save === 'failed' ? '<button id="btn-retry-save" class="exam-retry">Retry save</button>' : ''}</div>
       ` : ''}
@@ -232,7 +233,8 @@ function reviewTemplate(day, questions, answers, correct, saveStates) {
             <h4>${esc(q.stem)}</h4>
             <div class="exam-review-answer"><span>Your answer</span><strong>${selected === null ? '—' : esc(q.options[selected])}</strong></div>
             <div class="exam-review-answer is-key"><span>Correct answer</span><strong>${esc(q.options[q.correct])}</strong></div>
-            <p>${esc(q.explanation)}</p>
+            <p>${esc(q.explanation)}</p>${q.src ? `<p class="q-src">Source: <a href="${esc(q.src.url)}" target="_blank" rel="noopener">${esc(q.src.label)}</a></p>` : ''}
+          ${q.src ? `<p class="q-src">Source: <a href="${esc(q.src.url)}" target="_blank" rel="noopener">${esc(q.src.label)}</a></p>` : ''}
             <div class="exam-review-save">${saveStates[i] === 'saved' ? 'Attempt saved' : saveStates[i] === 'failed' ? 'Attempt not synced' : saveStates[i] === 'local' ? 'Local practice only' : saveStates[i] === 'saving' ? 'Saving…' : 'Not answered'}</div>
           </article>`;
       }).join('')}

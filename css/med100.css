@@ -1119,3 +1119,4 @@ input[type=range]{width:100%;accent-color:var(--signal)}
 .fx-opt.right{animation:fxright .45s var(--ease)}@keyframes fxright{40%{transform:scale(1.03)}}
 .fx-opt.wrong{animation:fxwrong .35s steps(4)}@keyframes fxwrong{25%{translate:-5px 0}75%{translate:5px 0}}
 @media (prefers-reduced-motion:reduce){.cb,.cb *{animation:none!important}}
+.q-src{margin-top:8px;font-size:12px;line-height:1.45;color:var(--muted)}.q-src a{color:inherit;text-decoration:underline;text-underline-offset:2px}
