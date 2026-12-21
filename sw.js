@@ -3,7 +3,7 @@
 // but the old broken version kept showing" earlier in this same
 // project's history. Network-first means: online, you always get the
 // current deploy; offline, you fall back to whatever was last cached.
-const CACHE_NAME = 'med100-rhythm-v31';
+const CACHE_NAME = 'med100-rhythm-v32';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -41,6 +41,7 @@ const SHELL_FILES = [
   './js/data/curriculum.js',
   './js/data/questions.js',
   './js/data/bank/neurology.js',
+  './js/data/bank/cardiology.js',
   './js/core/move.js',
   './js/core/activity.js',
   './js/core/track.js',
