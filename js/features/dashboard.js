@@ -207,6 +207,7 @@ function template() {
     ${hasGuestProgress() && !dashboardLinkDismissed() ? `<div class="keep-wrap">${guestLinkCard({ dismissible: true })}</div>` : ''}
     ${rhythmPanel(total, current, nextDay, isDone)}
     ${dueSection()}
+    <section class="fx-wrap"><button class="fx-banner" data-go="/fight"><span class="fx-ico">🥊</span><span><strong>Medical Fight</strong><small>Five questions against another learner. Win to rank up.</small></span><span class="fx-arr">FIGHT</span></button></section>
     ${toolsSection(nextDay)}
     ${performanceSection()}
     ${activitySection()}

@@ -24,6 +24,7 @@ import { renderNotes } from './features/notes.js';
 import { renderProgress } from './features/analytics.js';
 import { renderAbout } from './features/about.js';
 import { renderIcu } from './features/icu.js';
+import { renderFight } from './features/fight.js';
 import { renderProfile } from './features/profile.js';
 import { ON_OLD_HOST, moveFromOldHost, takeIncomingMove, finishIncomingMove } from './core/move.js';
 import { toast } from './features/guest-link.js';
@@ -201,6 +202,11 @@ function registerRoutes() {
     title.textContent = 'ICU practice';
     updateNavHighlight();
     return renderIcu(view, { topic });
+  });
+  route('/fight', () => {
+    title.textContent = 'Medical Fight';
+    updateNavHighlight();
+    return renderFight(view);
   });
   route('/about', () => {
     title.textContent = 'About';
