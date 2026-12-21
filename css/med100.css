@@ -1006,3 +1006,22 @@ input[type=range]{width:100%;accent-color:var(--signal)}
 .fx-rk.now{color:var(--ink);border-color:var(--signal);box-shadow:0 0 0 3px var(--signal-bg)}.fx-rk.now span{background:var(--signal);color:#fff}
 .fx-chal{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--signal-bg);border:1px solid rgba(217,69,47,.3)}
 .fx-chal strong{display:block}.fx-chal small{color:var(--muted)}
+/* Medical Fight at the centre: dashboard arena + raised nav button */
+.arena{display:grid;gap:10px}
+.dash .arena{grid-column:1/-1}
+.arena-cb{display:block;cursor:pointer;padding:0;border:0;text-align:left}
+.arena-cb .cb-text img{max-width:80%}
+.arena-tag{position:absolute;z-index:6;top:10px;left:12px;padding:4px 8px;border-radius:6px;background:rgba(8,10,20,.75);color:#ffd25a;font:700 10.5px var(--f-mono);letter-spacing:.1em}
+.arena-tag::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#ff5a4a;animation:pulse 1s steps(2) infinite}
+.arena-row{display:flex;align-items:center;gap:12px}
+.arena-stat{flex:1;min-width:0}.arena-stat b{display:block;font:700 18px var(--f-display);letter-spacing:-.02em}.arena-stat small{color:var(--muted);font-size:12.5px}
+.arena-go{width:auto;min-width:150px}
+.nav-fight{position:relative}
+.nav-fight .nf-ring{display:grid;place-items:center;width:46px;height:46px;margin-top:-26px;border-radius:50%;background:var(--signal);color:#fff;
+  box-shadow:0 0 0 5px var(--ink),0 10px 22px -8px rgba(217,69,47,.8);transition:transform .15s var(--ease)}
+.nav-fight .nf-ring .nav-icon{width:22px;height:22px}
+.nav-fight:active .nf-ring{transform:scale(.92)}
+.nav-fight[aria-current="page"]{background:none}
+.nav-fight[aria-current="page"]::after{display:none}
+.nav-fight[aria-current="page"] .nf-ring{background:#ffd25a;color:#1a1020}
+@media (min-width:900px){.nav-fight .nf-ring{width:28px;height:28px;margin:0;box-shadow:none}.nav-fight .nf-ring .nav-icon{width:15px;height:15px}}

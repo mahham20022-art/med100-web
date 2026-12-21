@@ -1,6 +1,7 @@
 // Dashboard — "Rhythm". Today's day is the hero; the 100 days are a
 // rhythm strip the learner writes; numbers appear only when they say
 // something (no rows of zeros for a new learner).
+import { pixText } from '../core/pixfont.js';
 import { state, subscribe } from '../state.js';
 import { computeStreaks } from '../core/streaks.js';
 import { dailyStreak, activeDates } from '../core/activity.js';
@@ -153,6 +154,20 @@ function dueSection() {
     <button class="btn btn-primary btn-sm" data-go="/reviews">${due ? 'Recall' : 'Practise'}</button></div></section>`;
 }
 
+// Medical Fight sits at the centre of the dashboard: a live arcade cabinet with your rank.
+const FX_RANKS = ['Intern', 'Resident', 'Registrar', 'Consultant', 'Professor'];
+function arenaSection() {
+  let f = {}; try { f = JSON.parse(localStorage.getItem('med100_fight') || '{}'); } catch { /* private mode */ }
+  const rank = FX_RANKS[Math.min(Math.max(f.tier | 0, 0), 4)], wins = f.wins | 0, fights = f.fights | 0;
+  return `<section class="arena"><button class="cb arena-cb" data-go="/fight" aria-label="Open Medical Fight">
+      <div class="cb-floor"><div class="cb-spr me p-idle" style="background-image:url(img/fight/s-me.png)"></div><div class="cb-spr opp p-idle" style="background-image:url(img/fight/s-opp.png)"></div></div>
+      <div class="cb-text"><img src="${pixText('MEDICAL FIGHT', { scale: 5 })}" alt=""></div>
+      <span class="arena-tag">5 QUESTIONS · 1 OPPONENT</span></button>
+    <div class="arena-row"><div class="arena-stat"><b>${rank}</b><small>${fights ? `${wins} win${wins === 1 ? '' : 's'} · ${fights} fight${fights === 1 ? '' : 's'}` : 'Your rank'}</small></div>
+      <button class="btn btn-signal arena-go" data-go="/fight">${fights ? 'Fight again' : 'First fight'}</button></div>
+  </section>`;
+}
+
 function toolsSection(nextDay) {
   const d = Math.min(nextDay, TOTAL_DAYS);
   const items = [
@@ -160,6 +175,7 @@ function toolsSection(nextDay) {
     { route: '/mock-exam', ic: 'mcq', t: 'Mock exam', s: 'Timed, mixed topics' },
     { route: `/teaching/${d}`, ic: 'teaching', t: 'Teach it back', s: 'Explain today’s topic' },
     { route: '/challenge', ic: 'challenge', t: 'The plan', s: 'Five phases, 100 days' },
+    { route: '/notes', ic: 'teaching', t: 'Notes', s: 'Your own notes' },
   ];
   return `<section class="tools-wrap"><div class="tools">${items.map((i) =>
     `<button class="tool" data-go="${i.route}"><span class="tool-ic">${icon(i.ic)}</span><span><strong>${i.t}</strong><small>${i.s}</small></span></button>`).join('')}</div></section>`;
@@ -203,11 +219,11 @@ function template() {
   const nextDay = Math.min(total + 1, TOTAL_DAYS), today = getDay(nextDay), isDone = total >= TOTAL_DAYS;
   return `<div class="dash">
     ${hero(nextDay, today, isDone)}
+    ${arenaSection()}
     ${streakSection(nextDay)}
     ${hasGuestProgress() && !dashboardLinkDismissed() ? `<div class="keep-wrap">${guestLinkCard({ dismissible: true })}</div>` : ''}
     ${rhythmPanel(total, current, nextDay, isDone)}
     ${dueSection()}
-    <section class="fx-wrap"><button class="fx-banner" data-go="/fight"><img class="fx-spr" style="width:40px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAXCAYAAAAC9s/ZAAABM0lEQVR4Xq1TPQ8BQRB1olEQkqtIlAqNRElNzdUKP0Gt53f4BVRaFQoRUQlXiEhoCZcoT94mw37MHoWXTO5uZt7Mm9k9J2ZBLlcI5dDlcnK4VNYJcta5K/nXMM0WietVOTKAgroqIGEbYdLvGKFqb2RL/wBdjsNu6LpuyL3rFYwdgLQYeGwnKNCXaewACSR17x+EARxZATrLSyL5GEf3G8vkkuELgkAYEbg86ykA51bt+9YJ1JFGQed9vSyMVMg5xDMU+P6W7WrzG6ew3OxintcWRfLjuTAAPsQiAYnT2UpIbjSaisGHmH4CykVC0CaVUCyWlMtkjECQ5UZJtxb4Fey/kMlXBP92Xoun/P31X9ABglxIX6IyAoJct6gi/9sBuj+fj/cEyWRKmdcWV64ySFHg4i+Alt1UwZFzeAAAAABJRU5ErkJggg==" alt=""><span><strong>Medical Fight</strong><small>Five questions against another learner. Win to rank up.</small></span><span class="fx-arr">FIGHT</span></button></section>
     ${toolsSection(nextDay)}
     ${performanceSection()}
     ${activitySection()}
