@@ -109,6 +109,44 @@ const ago = (ts) => {
   return d <= 0 ? 'recorded today' : d === 1 ? 'recorded yesterday' : `recorded ${d} days ago`;
 };
 
+
+// ---- result card: a 1080×1350 image for WhatsApp / Instagram ---------------
+function loadImg(src) { return new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = bad; im.src = src; }); }
+async function resultCard({ win, me, opp, a, b }) {
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+  x.fillStyle = '#0b0d16'; x.fillRect(0, 0, W, H);
+  const [bg, sMe, sOpp, title, big] = await Promise.all([
+    loadImg('img/fight/bg.png'), loadImg(SHEET.me), loadImg(opp.bot ? SHEET.bot : SHEET.opp),
+    loadImg(pixText('MEDICAL FIGHT', { scale: 12 })), loadImg(pixText(win ? 'K.O.' : 'DEFEAT', { scale: 16 })),
+  ]);
+  x.drawImage(title, (W - title.width) / 2, 60);
+  const sy = 230, sh = 472; x.drawImage(bg, 0, sy, W, sh);
+  const fw = 40, fh = 44, k = 6, floor = sy + sh - 18;
+  const frame = (img, f, dx, flip) => {
+    x.save(); if (flip) { x.translate(dx + fw * k, 0); x.scale(-1, 1); dx = 0; }
+    x.drawImage(img, f * fw, 0, fw, fh, dx, floor - fh * k, fw * k, fh * k); x.restore();
+  };
+  frame(sMe, win ? 2 : 4, 150, false);
+  frame(sOpp, win ? 4 : 2, W - 150 - fw * k, true);
+  x.drawImage(big, (W - big.width) / 2, sy + 40);
+  for (let y = sy; y < sy + sh; y += 4) { x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(0, y, W, 1); }
+  const row = (y, name, cc, pts, lead) => {
+    x.fillStyle = lead ? '#1d2640' : '#121828'; x.fillRect(60, y, W - 120, 120);
+    x.fillStyle = lead ? '#ffd25a' : '#3a4462'; x.fillRect(60, y, 10, 120);
+    x.font = '700 54px system-ui,-apple-system,Segoe UI,sans-serif'; x.fillStyle = '#ffffff'; x.textBaseline = 'middle';
+    x.fillText(`${flag(cc)}  ${name}`, 100, y + 60);
+    x.font = '800 64px ui-monospace,Menlo,monospace'; x.fillStyle = lead ? '#ffd25a' : '#c8d2e4'; x.textAlign = 'right';
+    x.fillText(String(pts), W - 100, y + 62); x.textAlign = 'left';
+  };
+  row(760, me.nick, me.country, a, a >= b); row(900, opp.nick, opp.country, b, b > a);
+  x.font = '600 44px system-ui,-apple-system,Segoe UI,sans-serif'; x.fillStyle = '#e8ecf4'; x.textAlign = 'center';
+  x.fillText('Same 5 questions. Can you beat me?', W / 2, 1110);
+  x.font = '600 34px ui-monospace,Menlo,monospace'; x.fillStyle = '#7d8aa0';
+  x.fillText('med100.thetract.org  ·  free, from The Tract', W / 2, 1250);
+  return new Promise((ok) => c.toBlob((bl) => ok(bl), 'image/png'));
+}
+
 // ---- screen ----------------------------------------------------------------
 export function renderFight(root) {
   let prof = load();
@@ -205,7 +243,7 @@ export function renderFight(root) {
       <section class="panel fx-res ${win ? 'win' : 'lose'}"><div class="fx-big">${win ? 'You win' : 'You lose'}</div>
       <div class="fx-line">${a} – ${b}</div>
       <p>${opp.friend ? (win ? `You beat ${esc(opp.nick)}'s run.` : `${esc(opp.nick)} wins this one.`) : win ? (rank === RANKS.length - 1 && tierBefore === RANKS.length - 1 ? `Professor rank held. ${prof.wins | 0} wins.` : `Next up: <b>${RANKS[rank]}</b>.`) : `Missed questions are the ones to read up on.`}</p>
-      <button class="btn btn-primary" id="fx-share">Challenge a friend with your run</button>
+      <button class="btn btn-primary" id="fx-share">Share your result · challenge a friend</button>
       <p class="fx-small" id="fx-sharemsg" aria-live="polite">${esc(shareMsg)}</p>
       <p class="fx-small">${saved === true ? 'Your run is saved: you are now an opponent for someone else.' : saved === false ? 'Your run could not be saved this time.' : ''}</p>
       <button class="btn btn-signal" id="fx-again">${opp.friend ? 'Find a new opponent' : win ? 'Next opponent' : 'Fight again'}</button>
@@ -313,11 +351,24 @@ export function renderFight(root) {
     });
     $('#fx-share') && ($('#fx-share').onclick = async () => {
       const url = `${location.origin}${location.pathname}#/fight?c=${b64({ n: prof.nick, c: prof.country, t: rank, q: qs.map(qKey), a: mine.map((x) => [x.c ? 1 : 0, x.t]) })}`;
-      const text = `I scored ${scoreOf(mine)} in Med100 Medical Fight. Same 5 questions, can you beat me?`;
+      const a = scoreOf(mine), b = scoreOf(opp.answers);
+      const win = a > b || (a === b && mine.reduce((n, x) => n + x.t, 0) < opp.answers.reduce((n, x) => n + x.t, 0));
+      const text = `I scored ${a} in Med100 Medical Fight. Same 5 questions, can you beat me?`;
+      const m = $('#fx-sharemsg'); if (m) m.textContent = 'Preparing your card…';
       track('fight/challenge-sent');
-      try { if (navigator.share) { await navigator.share({ title: 'Medical Fight', text, url }); shareMsg = 'Sent.'; } else { await navigator.clipboard.writeText(`${text} ${url}`); shareMsg = 'Link copied. Paste it in WhatsApp.'; } }
-      catch (e) { if (e && e.name === 'AbortError') return; shareMsg = 'Could not share. Copy this link: ' + url; }
-      const m = $('#fx-sharemsg'); if (m) m.textContent = shareMsg;
+      let file = null;
+      try { const blob = await resultCard({ win, me: me(), opp, a, b }); file = new File([blob], 'medical-fight.png', { type: 'image/png' }); } catch { /* card is optional */ }
+      try {
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: `${text} ${url}` }); shareMsg = 'Sent.'; }
+        else if (navigator.share) { await navigator.share({ title: 'Medical Fight', text, url }); shareMsg = 'Sent.'; }
+        else { await navigator.clipboard.writeText(`${text} ${url}`); shareMsg = 'Link copied. Paste it in WhatsApp.'; }
+      } catch (e) { if (e && e.name === 'AbortError') { shareMsg = ''; } else shareMsg = 'Could not share. Copy this link: ' + url; }
+      if (m) m.textContent = shareMsg;
+      if (file && !shareMsg.startsWith('Sent')) {
+        const u = URL.createObjectURL(file), link = document.createElement('a');
+        link.href = u; link.download = 'medical-fight.png'; link.textContent = 'Save the result card'; link.className = 'fx-dl';
+        const old = root.querySelector('.fx-dl'); if (old) old.remove(); m && m.after(link);
+      }
     });
     $('#fx-lobby') && ($('#fx-lobby').onclick = () => { phase = 'lobby'; draw(); });
   }

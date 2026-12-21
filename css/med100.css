@@ -1054,3 +1054,4 @@ input[type=range]{width:100%;accent-color:var(--signal)}
 .nav-fight .nf-ring{animation:nfGlow 2s ease-in-out infinite}
 @keyframes nfGlow{50%{box-shadow:0 0 0 5px var(--ink),0 0 0 9px rgba(217,69,47,.35),0 10px 22px -8px rgba(217,69,47,.8)}}
 @media (prefers-reduced-motion:reduce){.attract *{animation:none!important}.at-pow{display:none}}
+.fx-dl{display:block;text-align:center;font-weight:600;color:var(--signal-2)}
