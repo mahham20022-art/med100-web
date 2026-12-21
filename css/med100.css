@@ -1025,3 +1025,32 @@ input[type=range]{width:100%;accent-color:var(--signal)}
 .nav-fight[aria-current="page"]::after{display:none}
 .nav-fight[aria-current="page"] .nf-ring{background:#ffd25a;color:#1a1020}
 @media (min-width:900px){.nav-fight .nf-ring{width:28px;height:28px;margin:0;box-shadow:none}.nav-fight .nf-ring .nav-icon{width:15px;height:15px}}
+/* Arena attract mode: a short demo fight on loop */
+.attract .cb-spr.at-me{animation:atMe 4.8s steps(1) infinite}
+.attract .cb-spr.at-opp{animation:atOpp 4.8s steps(1) infinite}
+@keyframes atMe{0%,18%{background-position:0 0}9%{background-position:25% 0}20%,30%{background-position:50% 0;translate:10% 0}32%,52%{background-position:0 0;translate:0 0}42%{background-position:25% 0}
+  54%,62%{background-position:75% 0;translate:-4% 0}64%,80%{background-position:0 0;translate:0 0}72%{background-position:25% 0}82%,92%{background-position:50% 0;translate:10% 0}94%,100%{background-position:0 0;translate:0 0}}
+@keyframes atOpp{0%,18%{background-position:0 0}9%{background-position:25% 0}20%,30%{background-position:75% 0;translate:-4% 0}32%,52%{background-position:0 0;translate:0 0}42%{background-position:25% 0}
+  54%,62%{background-position:50% 0;translate:-10% 0}64%,80%{background-position:0 0;translate:0 0}72%{background-position:25% 0}82%,92%{background-position:75% 0;translate:-4% 0}94%,100%{background-position:0 0;translate:0 0}}
+.at-pow{position:absolute;z-index:4;top:47%;opacity:0;pointer-events:none}
+.at-pow img{height:34px;image-rendering:pixelated}
+.at-pow.p1{right:30%;animation:atPow1 4.8s steps(1) infinite}
+.at-pow.p2{left:28%;animation:atPow2 4.8s steps(1) infinite}
+@keyframes atPow1{0%,19%{opacity:0}20%,30%{opacity:1}31%,81%{opacity:0}82%,92%{opacity:1}93%,100%{opacity:0}}
+@keyframes atPow2{0%,53%{opacity:0}54%,62%{opacity:1}63%,100%{opacity:0}}
+.attract .at-hp-opp i:nth-child(n+15){animation:atHpA 4.8s steps(1) infinite}
+.attract .at-hp-opp i:nth-child(n+9):nth-child(-n+14){animation:atHpB 4.8s steps(1) infinite}
+.attract .at-hp-me i:nth-child(n+16){animation:atHpC 4.8s steps(1) infinite}
+@keyframes atHpA{0%,19%{background:linear-gradient(#ffe27a,#f0a020)}20%,100%{background:#3a1010}}
+@keyframes atHpB{0%,81%{background:linear-gradient(#ffe27a,#f0a020)}82%,100%{background:#3a1010}}
+@keyframes atHpC{0%,53%{background:linear-gradient(#ffe27a,#f0a020)}54%,100%{background:#3a1010}}
+.at-title{align-items:start;padding-top:15%}
+.at-title img{animation:atTitle 4.8s steps(1) infinite!important;max-width:78%}
+@keyframes atTitle{0%,96%{opacity:1}97%,100%{opacity:.2}}
+.arena-press{position:absolute;z-index:6;left:0;right:0;bottom:7%;text-align:center;animation:arcBlink 1s steps(1) infinite}
+.arena-press img{height:22px;image-rendering:pixelated}
+.arena-cb{transition:transform .15s var(--ease)}.arena-cb:active{transform:scale(.985)}
+.arena-cb .cb-hud{padding:8px 10px 0}
+.nav-fight .nf-ring{animation:nfGlow 2s ease-in-out infinite}
+@keyframes nfGlow{50%{box-shadow:0 0 0 5px var(--ink),0 0 0 9px rgba(217,69,47,.35),0 10px 22px -8px rgba(217,69,47,.8)}}
+@media (prefers-reduced-motion:reduce){.attract *{animation:none!important}.at-pow{display:none}}

@@ -159,10 +159,13 @@ const FX_RANKS = ['Intern', 'Resident', 'Registrar', 'Consultant', 'Professor'];
 function arenaSection() {
   let f = {}; try { f = JSON.parse(localStorage.getItem('med100_fight') || '{}'); } catch { /* private mode */ }
   const rank = FX_RANKS[Math.min(Math.max(f.tier | 0, 0), 4)], wins = f.wins | 0, fights = f.fights | 0;
-  return `<section class="arena"><button class="cb arena-cb" data-go="/fight" aria-label="Open Medical Fight">
-      <div class="cb-floor"><div class="cb-spr me p-idle" style="background-image:url(img/fight/s-me.png)"></div><div class="cb-spr opp p-idle" style="background-image:url(img/fight/s-opp.png)"></div></div>
-      <div class="cb-text"><img src="${pixText('MEDICAL FIGHT', { scale: 5 })}" alt=""></div>
-      <span class="arena-tag">5 QUESTIONS · 1 OPPONENT</span></button>
+  return `<section class="arena"><button class="cb arena-cb attract" data-go="/fight" aria-label="Open Medical Fight">
+      <div class="cb-hud"><div class="cb-side me"><div class="cb-name">YOU</div><div class="cb-hp me at-hp-me">${'<i class="on"></i>'.repeat(20)}</div></div><div class="cb-clock"></div>
+        <div class="cb-side opp"><div class="cb-name">RIVAL</div><div class="cb-hp opp at-hp-opp">${'<i class="on"></i>'.repeat(20)}</div></div></div>
+      <div class="cb-floor"><div class="cb-spr me at-me" style="background-image:url(img/fight/s-me.png)"></div><div class="cb-spr opp at-opp" style="background-image:url(img/fight/s-opp.png)"></div></div>
+      <div class="at-pow p1"><img src="${pixText('POW!', { scale: 5 })}" alt=""></div><div class="at-pow p2"><img src="${pixText('OUCH!', { scale: 4, top: '#ff9a8a', bottom: '#d9452f' })}" alt=""></div>
+      <div class="cb-text at-title"><img src="${pixText('MEDICAL FIGHT', { scale: 5 })}" alt=""></div>
+      <span class="arena-press"><img src="${pixText('TAP TO FIGHT', { scale: 3, top: '#ffffff', bottom: '#c8d2e4' })}" alt=""></span></button>
     <div class="arena-row"><div class="arena-stat"><b>${rank}</b><small>${fights ? `${wins} win${wins === 1 ? '' : 's'} · ${fights} fight${fights === 1 ? '' : 's'}` : 'Your rank'}</small></div>
       <button class="btn btn-signal arena-go" data-go="/fight">${fights ? 'Fight again' : 'First fight'}</button></div>
   </section>`;
