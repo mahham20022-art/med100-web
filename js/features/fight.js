@@ -24,6 +24,18 @@ const LS = 'med100_fight';
 const COUNTRIES = 'SA SD EG AE KW QA BH OM JO LB SY IQ YE LY TN DZ MA PS IN PK BD LK NP AF IR TR NG GH KE ET TZ UG ZA SO ER DJ GB IE US CA AU NZ DE FR IT ES PT NL BE CH AT SE NO DK FI PL RO GR UA RU MY ID SG PH CN JP KR BR MX AR CO CL PE'.split(' ');
 
 const bank = () => getQuestionBank();
+// Friend challenges travel in the link itself: no server needed.
+const b64 = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64 = (x) => JSON.parse(decodeURIComponent(escape(atob(x.replace(/-/g, '+').replace(/_/g, '/')))));
+function readChallenge() {
+  try {
+    const m = location.hash.match(/[?&]c=([A-Za-z0-9_-]+)/); if (!m) return null;
+    const o = unb64(m[1]), ok = new Set(bank().map((q) => `${q.topicId}:${q.id}`));
+    if (!Array.isArray(o.q) || o.q.length !== 5 || !o.q.every((k) => ok.has(k)) || !Array.isArray(o.a) || o.a.length !== 5) return null;
+    const answers = o.a.map(([c, t]) => ({ c: !!c, t: Math.min(15000, Math.max(300, t | 0)) }));
+    return { friend: true, nick: String(o.n || 'A friend').slice(0, 18), country: /^[A-Z]{2}$/.test(o.c) ? o.c : '', tier: o.t | 0, qids: o.q, answers, score: answers.reduce((n, a) => n + (a.c ? 100 + Math.round(Math.max(0, 15000 - a.t) / 15000 * 100) : 0), 0) };
+  } catch { return null; }
+}
 const qKey = (q) => `${q.topicId}:${q.id}`;
 const flag = (cc) => cc === 'BOT' ? '🤖' : cc && cc.length === 2 ? String.fromCodePoint(...[...cc.toUpperCase()].map((c) => 127397 + c.charCodeAt(0))) : '🌍';
 let regionNames = null;
@@ -101,13 +113,16 @@ const ago = (ts) => {
 export function renderFight(root) {
   let prof = load();
   prof.tier = Math.min(Math.max(prof.tier | 0, 0), RANKS.length - 1);
+  let rank = Number.isInteger(prof.pick) ? Math.min(Math.max(prof.pick, 0), RANKS.length - 1) : prof.tier;
+  const challenge = readChallenge();
+  let shareMsg = '';
   let tierBefore = 0, muted = !!prof.muted, timer = null, phase = 'lobby', opp = null, qs = [], i = 0, mine = [], picked = null, t0 = 0, oppShown = false, saved = null, finishCalled = false;
 
   const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
   const me = () => ({ nick: prof.nick || 'You', country: prof.country || '' });
 
   function ladder() {
-    return `<ol class="fx-ladder">${RANKS.map((r, k) => `<li class="${k < prof.tier ? 'done' : k === prof.tier ? 'now' : ''}"><span>${k + 1}</span>${r}</li>`).join('')}</ol>`;
+    return `<ol class="fx-ladder" role="radiogroup" aria-label="Choose a rank">${RANKS.map((r, k) => `<li><button class="fx-rk${k < prof.tier ? ' done' : ''}${k === rank ? ' now' : ''}" data-rank="${k}" role="radio" aria-checked="${k === rank}"><span>${k + 1}</span>${r}</button></li>`).join('')}</ol>`;
   }
 
   function lobby() {
@@ -123,9 +138,12 @@ export function renderFight(root) {
           <label>Country<select id="fx-cc"><option value="">Choose…</option>${COUNTRIES.map((c) => `<option value="${c}"${prof.country === c ? ' selected' : ''}>${flag(c)} ${esc(countryName(c))}</option>`).join('')}</select></label>
           <p class="fx-small">Other players see this name and flag, never your email.</p></div>` :
           `<div class="fx-me"><span class="fx-flag">${flag(prof.country)}</span><div><strong>${esc(prof.nick)}</strong><small>${RANKS[prof.tier]} · ${prof.wins | 0} wins</small></div><button class="btn btn-ghost btn-sm" id="fx-edit">Edit</button></div>`}
-        <button class="btn btn-signal" id="fx-go">Find an opponent</button>
+        ${challenge ? `<div class="fx-chal"><span class="fx-flag">${flag(challenge.country)}</span><div><strong>${esc(challenge.nick)} challenged you</strong><small>Their score: ${challenge.score}. Same 5 questions.</small></div></div>
+        <button class="btn btn-signal" id="fx-accept">Accept the challenge</button>
+        <button class="btn btn-ghost" id="fx-go">Or find another opponent</button>` : `<button class="btn btn-signal" id="fx-go">Fight at ${RANKS[rank]}</button>`}
         <button class="fx-mute" id="fx-mute">${muted ? 'Sound off' : 'Sound on'}</button>
       </section>
+      <p class="fx-small">Want to play a friend? Finish a fight, then tap "Challenge a friend". They get the same five questions against your run.</p>
       <p class="fx-small">${ROUNDS} questions, ${LIMIT} seconds each. A right answer scores 100, plus up to 100 for speed. Opponents are recorded runs, never live; until a rank has real runs, you fight the Med100 practice bot.</p>`;
   }
 
@@ -186,21 +204,23 @@ export function renderFight(root) {
     return `${cabinet({ myPts: a, oppPts: b, poseMe: win ? 'idle' : 'ko', poseOpp: win ? 'ko' : 'idle', text: win ? 'K.O.' : 'DEFEAT', fx: win ? 'shake flash' : '' })}
       <section class="panel fx-res ${win ? 'win' : 'lose'}"><div class="fx-big">${win ? 'You win' : 'You lose'}</div>
       <div class="fx-line">${a} – ${b}</div>
-      <p>${win ? (prof.tier === RANKS.length - 1 && tierBefore === RANKS.length - 1 ? `Professor rank held. ${prof.wins | 0} wins.` : `Promoted to <b>${RANKS[prof.tier]}</b>.`) : `You stay at ${RANKS[prof.tier]}. Missed questions are the ones to read up on.`}</p>
+      <p>${opp.friend ? (win ? `You beat ${esc(opp.nick)}'s run.` : `${esc(opp.nick)} wins this one.`) : win ? (rank === RANKS.length - 1 && tierBefore === RANKS.length - 1 ? `Professor rank held. ${prof.wins | 0} wins.` : `Next up: <b>${RANKS[rank]}</b>.`) : `Missed questions are the ones to read up on.`}</p>
+      <button class="btn btn-primary" id="fx-share">Challenge a friend with your run</button>
+      <p class="fx-small" id="fx-sharemsg" aria-live="polite">${esc(shareMsg)}</p>
       <p class="fx-small">${saved === true ? 'Your run is saved: you are now an opponent for someone else.' : saved === false ? 'Your run could not be saved this time.' : ''}</p>
-      <button class="btn btn-signal" id="fx-again">${win ? 'Next opponent' : 'Fight again'}</button>
+      <button class="btn btn-signal" id="fx-again">${opp.friend ? 'Find a new opponent' : win ? 'Next opponent' : 'Fight again'}</button>
       <button class="btn btn-ghost" id="fx-lobby">Back</button></section>`;
   }
 
   function draw() {
-    root.innerHTML = `<div class="fx">${phase === 'lobby' ? lobby() : phase === 'search' ? `${ladder()}<div class="fx-search"><div class="fx-pulse"></div>Finding a ${RANKS[prof.tier]} opponent…</div>` : phase === 'intro' ? intro(1) : phase === 'intro2' ? intro(2) : phase === 'fight' ? arena() : result()}</div>`;
+    root.innerHTML = `<div class="fx">${phase === 'lobby' ? lobby() : phase === 'search' ? `${ladder()}<div class="fx-search"><div class="fx-pulse"></div>Finding a ${RANKS[rank]} opponent…</div>` : phase === 'intro' ? intro(1) : phase === 'intro2' ? intro(2) : phase === 'fight' ? arena() : result()}</div>`;
     wire();
   }
 
   function intro(step) {
     return `${cabinet({ myPts: 0, oppPts: 0, text: step === 2 ? 'FIGHT!' : 'ROUND 1', fx: step === 2 ? 'flash' : '' })}
-      <div class="fx-vsline"><span>${flag(me().country)} <b>${esc(me().nick)}</b> · ${RANKS[prof.tier]}</span><em>VS</em>
-      <span>${opp.bot ? 'Practice bot · no recorded runs at this rank yet' : `${flag(opp.country)} <b>${esc(opp.nick)}</b> · ${ago(opp.createdAt)}`}</span></div>`;
+      <div class="fx-vsline"><span>${flag(me().country)} <b>${esc(me().nick)}</b> · ${opp.friend ? 'friend challenge' : RANKS[rank]}</span><em>VS</em>
+      <span>${opp.bot ? 'Practice bot · no recorded runs at this rank yet' : opp.friend ? `${flag(opp.country)} <b>${esc(opp.nick)}</b> · their run` : `${flag(opp.country)} <b>${esc(opp.nick)}</b> · ${ago(opp.createdAt)}`}</span></div>`;
   }
 
   function startClock() {
@@ -224,12 +244,16 @@ export function renderFight(root) {
     draw();
   }
 
-  async function begin() {
-    phase = 'search'; draw(); track('fight/search');
-    const runs = await fetchRuns(prof.tier);
-    if (phase !== 'search') return;
-    const pool = runs && runs.length ? runs : null;
-    opp = pool ? pool[Math.floor(Math.random() * pool.length)] : botRun(prof.tier);
+  async function begin(vs) {
+    shareMsg = '';
+    if (vs) { opp = vs; track('fight/challenge-accepted'); }
+    else {
+      phase = 'search'; draw(); track('fight/search');
+      const runs = await fetchRuns(rank);
+      if (phase !== 'search') return;
+      const pool = runs && runs.length ? runs : null;
+      opp = pool ? pool[Math.floor(Math.random() * pool.length)] : botRun(rank);
+    }
     const byKey = new Map(bank().map((q) => [qKey(q), q]));
     // options shuffled per player: many bank questions list the right answer first
     qs = opp.qids.map((k) => { const q = byKey.get(k); const order = shuffle(q.options.map((_, n) => n)); return { ...q, options: order.map((n) => q.options[n]), correct: order.indexOf(q.correct) }; });
@@ -242,14 +266,18 @@ export function renderFight(root) {
   async function finish() {
     const a = scoreOf(mine), b = scoreOf(opp.answers);
     const ta = mine.reduce((n, x) => n + x.t, 0), tb = opp.answers.reduce((n, x) => n + x.t, 0);
-    const win = a > b || (a === b && ta < tb), tier = prof.tier; tierBefore = tier;
+    const win = a > b || (a === b && ta < tb), tier = rank; tierBefore = prof.tier;
     prof.fights = (prof.fights | 0) + 1;
-    if (win) { prof.wins = (prof.wins | 0) + 1; prof.tier = Math.min(prof.tier + 1, RANKS.length - 1); }
+    if (win && !opp.friend) {
+      prof.wins = (prof.wins | 0) + 1;
+      if (rank >= prof.tier) prof.tier = Math.min(rank + 1, RANKS.length - 1);
+      rank = Math.min(rank + 1, RANKS.length - 1); prof.pick = rank;
+    }
     save(prof); recordActivity();
-    track(`fight/${win ? 'win' : 'lose'}/${RANKS[tier].toLowerCase()}${opp.bot ? '-bot' : ''}`);
+    track(`fight/${win ? 'win' : 'lose'}/${opp.friend ? 'friend' : RANKS[tier].toLowerCase()}${opp.bot ? '-bot' : ''}`);
     phase = 'result'; draw();
     if (win) boom(muted);
-    if (state.user && prof.nick && prof.country) {
+    if (state.user && prof.nick && prof.country && !opp.friend) {
       saved = await saveRun({ uid: state.user.uid, nick: prof.nick, country: prof.country, tier, qids: qs.map(qKey), answers: mine, score: a });
       if (phase === 'result') draw();
     }
@@ -276,6 +304,21 @@ export function renderFight(root) {
       }
     });
     $('#fx-again') && ($('#fx-again').onclick = () => begin());
+    root.querySelectorAll('.fx-rk').forEach((b) => b.addEventListener('click', () => { rank = Number(b.dataset.rank); prof.pick = rank; save(prof); if (phase === 'lobby') draw(); }));
+    $('#fx-accept') && ($('#fx-accept').onclick = () => {
+      const n = $('#fx-nick'), c = $('#fx-cc');
+      if (n) { const v = n.value.trim().replace(/\s+/g, ' '); if (v.length < 2) { n.focus(); return; } prof.nick = v.slice(0, 18); }
+      if (c) { if (!c.value) { c.focus(); return; } prof.country = c.value; }
+      save(prof); audio(); begin(challenge);
+    });
+    $('#fx-share') && ($('#fx-share').onclick = async () => {
+      const url = `${location.origin}${location.pathname}#/fight?c=${b64({ n: prof.nick, c: prof.country, t: rank, q: qs.map(qKey), a: mine.map((x) => [x.c ? 1 : 0, x.t]) })}`;
+      const text = `I scored ${scoreOf(mine)} in Med100 Medical Fight. Same 5 questions, can you beat me?`;
+      track('fight/challenge-sent');
+      try { if (navigator.share) { await navigator.share({ title: 'Medical Fight', text, url }); shareMsg = 'Sent.'; } else { await navigator.clipboard.writeText(`${text} ${url}`); shareMsg = 'Link copied. Paste it in WhatsApp.'; } }
+      catch (e) { if (e && e.name === 'AbortError') return; shareMsg = 'Could not share. Copy this link: ' + url; }
+      const m = $('#fx-sharemsg'); if (m) m.textContent = shareMsg;
+    });
     $('#fx-lobby') && ($('#fx-lobby').onclick = () => { phase = 'lobby'; draw(); });
   }
 
