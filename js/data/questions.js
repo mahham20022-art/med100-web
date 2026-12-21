@@ -2,6 +2,7 @@ import { CURRICULUM } from './curriculum.js';
 import { LATER_QUESTIONS } from './days/index.js';
 import { NEURO_BANK } from './bank/neurology.js';
 import { CARDIO_BANK } from './bank/cardiology.js';
+import { RESP_BANK } from './bank/respiratory.js';
 // A curated MCQ bank, written to match curriculum.js's real days. Not
 // sourced from Firestore's `mcqs`/`mcqAnswers` collections: those are
 // server-write-only and currently empty (the Editorial publish pipeline
@@ -478,7 +479,7 @@ QUESTIONS_BY_TOPIC['em-shock-1'].push(
 
 Object.assign(QUESTIONS_BY_TOPIC, LATER_QUESTIONS);
 // Audited banks replace the original items for their topics (Dec 2026).
-Object.assign(QUESTIONS_BY_TOPIC, NEURO_BANK, CARDIO_BANK);
+Object.assign(QUESTIONS_BY_TOPIC, NEURO_BANK, CARDIO_BANK, RESP_BANK);
 
 export function getQuestionBank({ system = 'all', difficulty = 'all' } = {}) {
   return Object.entries(QUESTIONS_BY_TOPIC).flatMap(([topicId, items]) => {
