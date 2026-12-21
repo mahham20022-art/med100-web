@@ -35,9 +35,9 @@ const $ = (id) => document.getElementById(id);
 // The splash is the loading screen: it stays at least long enough for the
 // trace to finish writing (shorter for returning visitors), then fades.
 const SPLASH_T0 = performance.now();
-let SPLASH_MIN = 2050;
+let SPLASH_MIN = 2700;
 try {
-  if (localStorage.getItem('med100_seen') === '1') { SPLASH_MIN = 850; $('loading-screen').classList.add('is-quick'); }
+  if (localStorage.getItem('med100_seen') === '1') { SPLASH_MIN = 1300; $('loading-screen').classList.add('is-quick'); }
   localStorage.setItem('med100_seen', '1');
 } catch (e) { /* private mode */ }
 if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) SPLASH_MIN = 200;

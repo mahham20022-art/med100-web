@@ -960,3 +960,42 @@ input[type=range]{width:100%;accent-color:var(--signal)}
 #auth-screen.dz .btn+.btn{margin-top:-4px}
 #auth-screen.dz .auth-fine{text-align:center}
 @media (prefers-reduced-motion:reduce){.dz *{animation:none!important;opacity:1!important;transform:none!important}.dz-pop{display:none}}
+/* Daily dose splash v2: the pack flies in, the first dose bursts out, splits open and releases the name */
+#loading-screen.dz2 .sp-stage{position:relative;display:block;width:320px;height:360px;padding:0;perspective:900px}
+.dz2 .dz-pack{position:absolute;left:26px;top:70px;opacity:0;transform-origin:50% 100%;
+  animation:dz2In .7s cubic-bezier(.2,.9,.25,1.1) .05s forwards,dz2Out .5s cubic-bezier(.6,0,.8,.4) 1.35s forwards;overflow:hidden}
+.dz2 .dz-pack::after{content:"";position:absolute;inset:-20%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%);transform:translateX(-120%);animation:dz2Sheen .9s ease .35s forwards;pointer-events:none}
+@keyframes dz2In{0%{opacity:0;transform:rotateX(68deg) translateY(60px) scale(.75)}100%{opacity:1;transform:none}}
+@keyframes dz2Out{to{opacity:0;transform:translateY(90px) rotateX(-25deg) scale(.85)}}
+@keyframes dz2Sheen{to{transform:translateX(120%)}}
+.dz2 .dz-pack .s1{animation:dzPress .22s ease .85s forwards}
+.dz2 .dz-pack .s1 .cap{animation:dzHide .01s linear 1.0s forwards}
+.dz2 .dz-tear{animation:dzIn .01s linear 1.0s forwards}
+.dz2 .dz-flakes{position:absolute;left:60px;top:99px;width:0;height:0}
+.dz2 .dz-flakes i{position:absolute;width:6px;height:6px;background:#C5CAD2;border-radius:1px;opacity:0;animation:dz2Flake .6s cubic-bezier(.2,.8,.3,1) 1.0s forwards}
+@keyframes dz2Flake{0%{opacity:1;transform:rotate(var(--a)) translateX(0)}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--r)) rotate(220deg)}}
+.dz2 .dz-cap{position:absolute;z-index:3;left:145px;top:163px;width:30px;height:14px;display:flex;opacity:0;
+  transform:translate(-100px,-74px) scale(1);animation:dz2Cap 1.0s cubic-bezier(.3,0,.25,1) 1.0s forwards}
+.dz2 .dz-cap b{display:block;width:15px;height:14px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),inset 0 2px 0 rgba(255,255,255,.55)}
+.dz2 .h-l{background:var(--red);border-radius:7px 0 0 7px;animation:dz2L .55s cubic-bezier(.2,.9,.2,1) 1.95s forwards}
+.dz2 .h-r{background:#FFFDF8;border-radius:0 7px 7px 0;animation:dz2R .55s cubic-bezier(.2,.9,.2,1) 1.95s forwards}
+@keyframes dz2Cap{0%{opacity:1;transform:translate(-100px,-74px) scale(1) rotate(0)}35%{transform:translate(-40px,-150px) scale(2.2) rotate(380deg)}
+  75%{transform:translate(0,6px) scale(3.4) rotate(720deg)}88%{transform:translate(0,-6px) scale(3.3) rotate(720deg)}100%{opacity:1;transform:translate(0,0) scale(3.3) rotate(720deg)}}
+@keyframes dz2L{to{transform:translateX(-42px) rotate(-18deg);opacity:0}}
+@keyframes dz2R{to{transform:translateX(42px) rotate(18deg);opacity:0}}
+.dz2 .dz-grains{position:absolute;left:160px;top:170px;width:0;height:0}
+.dz2 .dz-grains i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:var(--red);opacity:0;animation:dz2Grain .8s cubic-bezier(.15,.8,.3,1) 2.0s forwards}
+.dz2 .dz-grains i:nth-child(even){background:#E8A33D}.dz2 .dz-grains i:nth-child(3n){background:#14212E}
+@keyframes dz2Grain{0%{opacity:1;transform:rotate(var(--a)) translateX(0)}70%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--r))}}
+.dz2 .dz-word{position:absolute;left:0;right:0;top:136px;text-align:center;opacity:0;transform:scale(.4);filter:blur(10px);animation:dz2Word .6s cubic-bezier(.2,.9,.25,1.15) 2.0s forwards}
+@keyframes dz2Word{to{opacity:1;transform:none;filter:none}}
+.dz2 .dz-sub{position:absolute;left:0;right:0;top:214px;text-align:center;opacity:0;transform:translateY(8px);animation:dzIn .5s var(--ease) 2.3s forwards}
+#loading-screen.dz2.is-quick .dz-pack{animation-duration:.4s,.35s;animation-delay:0s,.6s}
+#loading-screen.dz2.is-quick .dz-pack::after{animation-delay:.1s;animation-duration:.5s}
+#loading-screen.dz2.is-quick .s1{animation-delay:.3s}
+#loading-screen.dz2.is-quick .s1 .cap,#loading-screen.dz2.is-quick .dz-tear,#loading-screen.dz2.is-quick .dz-flakes i{animation-delay:.4s}
+#loading-screen.dz2.is-quick .dz-cap{animation-delay:.4s;animation-duration:.55s}
+#loading-screen.dz2.is-quick .h-l,#loading-screen.dz2.is-quick .h-r{animation-delay:.9s;animation-duration:.4s}
+#loading-screen.dz2.is-quick .dz-grains i,#loading-screen.dz2.is-quick .dz-word{animation-delay:.95s}
+#loading-screen.dz2.is-quick .dz-sub{animation-delay:1.1s}
+@media (prefers-reduced-motion:reduce){.dz2 .dz-pack,.dz2 .dz-cap,.dz2 .dz-flakes,.dz2 .dz-grains{display:none}.dz2 .dz-word{filter:none}}
