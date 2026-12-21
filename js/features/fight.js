@@ -13,6 +13,8 @@ import { esc } from '../core/dom.js';
 import { track } from '../core/track.js';
 import { getQuestionBank } from '../data/questions.js';
 
+// Original 8-bit sprites (drawn for Med100, 16 px wide; scaled with image-rendering: pixelated)
+const SPR = { me: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAXCAYAAAAC9s/ZAAABM0lEQVR4Xq1TPQ8BQRB1olEQkqtIlAqNRElNzdUKP0Gt53f4BVRaFQoRUQlXiEhoCZcoT94mw37MHoWXTO5uZt7Mm9k9J2ZBLlcI5dDlcnK4VNYJcta5K/nXMM0WietVOTKAgroqIGEbYdLvGKFqb2RL/wBdjsNu6LpuyL3rFYwdgLQYeGwnKNCXaewACSR17x+EARxZATrLSyL5GEf3G8vkkuELgkAYEbg86ykA51bt+9YJ1JFGQed9vSyMVMg5xDMU+P6W7WrzG6ew3OxintcWRfLjuTAAPsQiAYnT2UpIbjSaisGHmH4CykVC0CaVUCyWlMtkjECQ5UZJtxb4Fey/kMlXBP92Xoun/P31X9ABglxIX6IyAoJct6gi/9sBuj+fj/cEyWRKmdcWV64ySFHg4i+Alt1UwZFzeAAAAABJRU5ErkJggg==', opp: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAXCAYAAAAC9s/ZAAABMklEQVR4XmNkwAGkpOT+I0s9e/aIEZtSrIIgzYKMn1DUv//Ph9UQJnRTsWkGAZCB6K4CARZcXtjamoAhZVW1DpdyBADZ8mBBwX8REZH/2NjoJmCEAUjTsbYgrDaBXIAemBhhAFIAc+rNW/fAGASwaUYBIJuRAwnmfJB30MUxAhObYpDYly9fwBimAZs6nLEAAp7VbwiHOgzAbIR5BWSzbf4DMIa5AlkNTB+GC27duobVVlziGC7Yd+TMfze3ALj/YeEAEgPJIYcJBgA5EaYIpAEZgzSC5NBjACUhgSQJOVVNTQslMWEkJBg4deEGVjY6wGkAsQBrXhCQNgLr//D0HJhG5hPMC+gApAHZIPRARPECSBKbbfgMoV4YgGz//v0z3AecnLwo/sUlj5KUQZrwAWzyAFtx+CGGLg59AAAAAElFTkSuQmCC', bot: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAATCAYAAACZZ43PAAAA6ElEQVR4XmNgwAP+X4r6D8L41DDikpSSkkPR+OzZI6xqMQRhGpesWodidkxYEJiPbhCKASDN6BrRAcggZENYsHkhLMADLMzGxgWmf/36BqZXbdiBoZwJXwARA7C6AJtNuABWA2ABhg6whQ/WWMAVkOgBCAJwA2DRBwphEFtHxwjFAVeunIPLIUcn2ADk6IM5H1c6gInDXIM1FkCKHPn64C4AsXF5C6cXsLkA5j1kL8BjAVdaRwfo6rBGIwh0NLUQk44wAShA9x058x85N2ITgwGKkzKKAYRyIyhg0csJjOyM7ClYgOErXADitnyhZQT4NAAAAABJRU5ErkJggg==' };
 const ROUNDS = 5, LIMIT = 15; // questions per fight, seconds per question
 const RANKS = ['Intern', 'Resident', 'Registrar', 'Consultant', 'Professor'];
 const BOT_ACC = [0.5, 0.6, 0.7, 0.8, 0.9];
@@ -128,12 +130,19 @@ export function renderFight(root) {
       <div class="fx-bar"><span style="width:${Math.min(100, score / (ROUNDS * 2))}%"></span></div><div class="fx-score">${score}${tag ? ` <small>${tag}</small>` : ''}</div></div>`;
   }
 
+  function stage() {
+    let hitMe = false, hitOpp = false;
+    if (picked !== null) { hitOpp = mine[i].c; hitMe = opp.answers[i].c && !mine[i].c; }
+    return `<div class="fx-stage"><img class="fx-spr me${hitMe ? ' hit' : ''}" src="${SPR.me}" alt=""><span class="fx-pow">${picked !== null ? (hitOpp ? 'POW!' : hitMe ? 'OUCH' : 'MISS') : ''}</span><img class="fx-spr opp${opp.bot ? ' bot' : ''}${hitOpp ? ' hit' : ''}" src="${opp.bot ? SPR.bot : SPR.opp}" alt=""></div>`;
+  }
+
   function arena() {
     const q = qs[i], myScore = scoreOf(mine), oppScore = scoreOf(opp.answers.slice(0, i + (picked !== null ? 1 : 0)));
     const oa = opp.answers[i];
     const last = i === ROUNDS - 1;
     const ahead = myScore > scoreOf(opp.answers.slice(0, i));
-    return `<div class="fx-top">${fighter('me', me().nick, me().country, myScore)}<div class="fx-vs">VS</div>${fighter('opp', opp.nick, opp.country, oppScore, opp.bot ? 'bot' : '')}</div>
+    return `<div class="fx-top crt">${fighter('me', me().nick, me().country, myScore)}<div class="fx-vs">VS</div>${fighter('opp', opp.nick, opp.country, oppScore, opp.bot ? 'bot' : '')}</div>
+      ${stage()}
       <div class="fx-meta"><span>Round ${i + 1}/${ROUNDS}</span><span class="fx-clock" id="fx-clock">${LIMIT}</span><span id="fx-oppst">${picked !== null ? (oa.c ? `${esc(opp.nick)}: ✓ ${(oa.t / 1000).toFixed(1)}s` : `${esc(opp.nick)}: ✗`) : ''}</span></div>
       ${last && picked === null ? `<div class="fx-call ${ahead ? '' : 'behind'}" id="fx-call">${ahead ? 'FINISH HIM!' : 'LAST CHANCE'}</div>` : ''}
       <section class="panel fx-q"><p class="fx-stem">${esc(q.stem)}</p>
@@ -150,7 +159,7 @@ export function renderFight(root) {
     const a = scoreOf(mine), b = scoreOf(opp.answers);
     const ta = mine.reduce((n, x) => n + x.t, 0), tb = opp.answers.reduce((n, x) => n + x.t, 0);
     const win = a > b || (a === b && ta < tb);
-    return `<section class="panel fx-res ${win ? 'win' : 'lose'}"><div class="fx-big">${win ? 'You win' : 'You lose'}</div>
+    return `<section class="panel fx-res ${win ? 'win' : 'lose'}"><div class="fx-ko">${win ? 'K.O.' : 'DEFEAT'}</div><img class="fx-spr res${win ? '' : ' down'}" src="${SPR.me}" alt=""><div class="fx-big">${win ? 'You win' : 'You lose'}</div>
       <div class="fx-line">${a} – ${b}</div>
       <p>${win ? (prof.tier === RANKS.length - 1 ? `Professor rank held. ${prof.wins | 0} wins.` : `Promoted to <b>${RANKS[prof.tier]}</b>.`) : `You stay at ${RANKS[prof.tier]}. Missed questions are the ones to read up on.`}</p>
       <p class="fx-small">${saved === true ? 'Your run is saved: you are now an opponent for someone else.' : saved === false ? 'Your run could not be saved this time.' : ''}</p>
@@ -164,8 +173,8 @@ export function renderFight(root) {
   }
 
   function intro() {
-    return `<div class="fx-intro"><div class="fx-i-f">${flag(prof.country)}<b>${esc(me().nick)}</b><small>${RANKS[prof.tier]}</small></div><div class="fx-vs big">VS</div>
-      <div class="fx-i-f">${flag(opp.country)}<b>${esc(opp.nick)}</b><small>${opp.bot ? 'Practice bot · no recorded runs at this rank yet' : `${esc(countryName(opp.country) || '')} · ${ago(opp.createdAt)}`}</small></div>
+    return `<div class="fx-intro crt"><div class="fx-i-f"><img class="fx-spr me big" src="${SPR.me}" alt="">${flag(prof.country)}<b>${esc(me().nick)}</b><small>${RANKS[prof.tier]}</small></div><div class="fx-vs big">VS</div>
+      <div class="fx-i-f"><img class="fx-spr opp big${opp.bot ? ' bot' : ''}" src="${opp.bot ? SPR.bot : SPR.opp}" alt="">${opp.bot ? '' : flag(opp.country)}<b>${esc(opp.nick)}</b><small>${opp.bot ? 'Practice bot · no recorded runs at this rank yet' : `${esc(countryName(opp.country) || '')} · ${ago(opp.createdAt)}`}</small></div>
       <div class="fx-fight" id="fx-roundcall">ROUND 1</div></div>`;
   }
 

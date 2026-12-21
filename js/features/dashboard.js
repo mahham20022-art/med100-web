@@ -207,7 +207,7 @@ function template() {
     ${hasGuestProgress() && !dashboardLinkDismissed() ? `<div class="keep-wrap">${guestLinkCard({ dismissible: true })}</div>` : ''}
     ${rhythmPanel(total, current, nextDay, isDone)}
     ${dueSection()}
-    <section class="fx-wrap"><button class="fx-banner" data-go="/fight"><span class="fx-ico">🥊</span><span><strong>Medical Fight</strong><small>Five questions against another learner. Win to rank up.</small></span><span class="fx-arr">FIGHT</span></button></section>
+    <section class="fx-wrap"><button class="fx-banner" data-go="/fight"><img class="fx-spr" style="width:40px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAXCAYAAAAC9s/ZAAABM0lEQVR4Xq1TPQ8BQRB1olEQkqtIlAqNRElNzdUKP0Gt53f4BVRaFQoRUQlXiEhoCZcoT94mw37MHoWXTO5uZt7Mm9k9J2ZBLlcI5dDlcnK4VNYJcta5K/nXMM0WietVOTKAgroqIGEbYdLvGKFqb2RL/wBdjsNu6LpuyL3rFYwdgLQYeGwnKNCXaewACSR17x+EARxZATrLSyL5GEf3G8vkkuELgkAYEbg86ykA51bt+9YJ1JFGQed9vSyMVMg5xDMU+P6W7WrzG6ew3OxintcWRfLjuTAAPsQiAYnT2UpIbjSaisGHmH4CykVC0CaVUCyWlMtkjECQ5UZJtxb4Fey/kMlXBP92Xoun/P31X9ABglxIX6IyAoJct6gi/9sBuj+fj/cEyWRKmdcWV64ySFHg4i+Alt1UwZFzeAAAAABJRU5ErkJggg==" alt=""><span><strong>Medical Fight</strong><small>Five questions against another learner. Win to rank up.</small></span><span class="fx-arr">FIGHT</span></button></section>
     ${toolsSection(nextDay)}
     ${performanceSection()}
     ${activitySection()}
