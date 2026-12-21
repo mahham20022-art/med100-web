@@ -380,8 +380,23 @@ export const QUESTIONS_BY_TOPIC = {
   ],
 };
 
+// Most items were written with the right answer first. Every reader gets the
+// options in a fixed, per-question shuffled order (seeded by topic + id), so the
+// position of the answer carries no clue and stays the same between sessions.
+function seeded(str) { let h = 2166136261; for (let k = 0; k < str.length; k++) { h ^= str.charCodeAt(k); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 10000) / 10000; }; }
+const _mixed = new Map();
+function mixed(topicId, q) {
+  const key = `${topicId}:${q.id}`;
+  if (_mixed.has(key)) return _mixed.get(key);
+  const rnd = seeded(key), order = q.options.map((_, n) => n);
+  for (let k = order.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [order[k], order[j]] = [order[j], order[k]]; }
+  const out = { ...q, options: order.map((n) => q.options[n]), correct: order.indexOf(q.correct) };
+  _mixed.set(key, out);
+  return out;
+}
+
 export function getQuestionsForTopic(topicId) {
-  return QUESTIONS_BY_TOPIC[topicId] || [];
+  return (QUESTIONS_BY_TOPIC[topicId] || []).map((q) => mixed(topicId, q));
 }
 
 
@@ -466,7 +481,7 @@ export function getQuestionBank({ system = 'all', difficulty = 'all' } = {}) {
     const day = CURRICULUM.find((entry) => entry.topicId === topicId);
     if (!day || day.comingSoon || (system !== 'all' && day.system !== system)) return [];
     return items.map((question, index) => ({
-      ...question, topicId, day: day.day, topicTitle: day.title, system: day.system,
+      ...mixed(topicId, question), topicId, day: day.day, topicTitle: day.title, system: day.system,
       difficulty: question.difficulty || (index === 0 ? 'Foundational' : 'Intermediate'),
     })).filter((question) => difficulty === 'all' || question.difficulty === difficulty);
   });
