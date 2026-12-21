@@ -26,30 +26,37 @@
 <link rel="preload" href="fonts/InterDisplay-SemiBold.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/Inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script data-goatcounter="https://naaajm.goatcounter.com/count" data-goatcounter-settings='{"no_onload":true}' async src="https://gc.zgo.at/count.js"></script>
-<link rel="stylesheet" href="css/med100.css?v=12">
+<link rel="stylesheet" href="css/med100.css?v=13">
 </head>
 <body>
 
-<div id="loading-screen" role="status" aria-label="Loading Med100">
-  <div class="sp-glow" aria-hidden="true"><i class="g-cool"></i><i class="g-warm"></i></div>
+<div id="loading-screen" class="arc" role="status" aria-label="Loading Med100">
   <div class="sp-stage" aria-hidden="true">
-    <svg class="sp-mark" viewBox="0 0 80 80"><rect class="m-tile" x="3" y="3" width="74" height="74" rx="19"/><path class="m-m" pathLength="1" d="M17 54V27.5C17 24.5 20.6 23 22.8 25.1L39.8 42.1L57.2 24.8C59.5 22.5 63 24.2 63 27.4V54M17 54H63"/><path class="m-stem" d="M40 42V59"/></svg>
-    <div class="sp-word"><span class="sp-l sp-med l1">M</span><span class="sp-l sp-med l2">e</span><span class="sp-l sp-med l3">d</span><span class="sp-l sp-num l4">1</span><span class="sp-l sp-num l5">0</span><span class="sp-l sp-num l6">0</span></div>
-    <div class="sp-sub">Medicine, one day at a time</div>
+    <div class="arc-on"></div>
+    <img class="arc-logo" src="img/arcade/logo.png" alt="" width="344" height="120">
+    <div class="arc-sub">100 DAYS · ONE TOPIC A DAY</div>
+    <img class="arc-coin" src="img/arcade/insert-coin.png" alt="" width="219" height="39">
   </div>
-  <div aria-hidden="true" style="position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);text-align:center;pointer-events:none"><span class="tract-pb" style="display:inline-flex;flex-direction:column;align-items:center;gap:7px;text-decoration:none;color:inherit;font:600 10.5px/1.2 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;letter-spacing:.16em;text-transform:uppercase;opacity:.85;color:rgba(236,232,224,.8);opacity:1"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true" style="display:block;border-radius:7px;box-shadow:0 0 0 1px rgba(255,255,255,.22)"><rect width="100" height="100" fill="#14212E"/><path d="M18 27H82M44 27V64a14 14 0 0 0 14 14H70" stroke="#F5F6F3" stroke-width="7" fill="none"/><circle cx="75" cy="78" r="5.5" fill="#B66C4E"/></svg><span>Powered by The Tract</span></span></div>
+  <div class="arc-foot" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 100 100"><rect width="100" height="100" fill="#14212E"/><path d="M18 27H82M44 27V64a14 14 0 0 0 14 14H70" stroke="#F5F6F3" stroke-width="7" fill="none"/><circle cx="75" cy="78" r="5.5" fill="#B66C4E"/></svg><span>© 2026 THE TRACT</span></div>
 </div>
 
-<div id="auth-screen" class="hidden paper-grid">
-  <div class="auth-card">
-    <svg class="auth-mark" viewBox="0 0 80 80" aria-hidden="true"><rect x="3" y="3" width="74" height="74" rx="19" fill="#161A22"/><path d="M17 54V27.5C17 24.5 20.6 23 22.8 25.1L39.8 42.1L57.2 24.8C59.5 22.5 63 24.2 63 27.4V54M17 54H63" stroke="#FAF6EF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M40 42V59" stroke="#D9452F" stroke-width="5.5" stroke-linecap="round"/></svg>
-    <h1><span class="wm-med">Med</span><b class="wm-num">100</b></h1>
-    <p class="auth-tag">Master medicine, one day at a time.</p>
-    <svg class="auth-beat" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0,31 L8.4,31 C10.8,26 15.6,26 18.0,31 L22.2,31 L23.5,34 L26.4,9.0 L29.5,39 L31.7,31 L37.2,31 C40.8,23.5 48.0,23.5 51.6,31 L60.0,31 L68.4,31 C70.8,26 75.6,26 78.0,31 L82.2,31 L83.5,34 L86.4,9.0 L89.5,39 L91.7,31 L97.2,31 C100.8,23.5 108.0,23.5 111.6,31 L120.0,31 L128.4,31 C130.8,26 135.6,26 138.0,31 L142.2,31 L143.5,34 L146.4,9.0 L149.5,39 L151.7,31 L157.2,31 C160.8,23.5 168.0,23.5 171.6,31 L180.0,31 L188.4,31 C190.8,26 195.6,26 198.0,31 L202.2,31 L203.5,34 L206.4,9.0 L209.5,39 L211.7,31 L217.2,31 C220.8,23.5 228.0,23.5 231.6,31 L240.0,31 L248.4,31 C250.8,26 255.6,26 258.0,31 L262.2,31 L263.5,34 L266.4,9.0 L269.5,39 L271.7,31 L277.2,31 C280.8,23.5 288.0,23.5 291.6,31 L300.0,31"/></svg>
+<div id="auth-screen" class="hidden arc">
+  <div class="arc-title">
+    <img class="arc-logo" src="img/arcade/logo.png" alt="Med100" width="344" height="120">
+    <div class="arc-sub">100 DAYS OF CORE MEDICINE</div>
+    <div class="cb arc-attract" aria-hidden="true">
+      <div class="cb-floor"><div class="cb-spr me p-idle" style="background-image:url(img/fight/s-me.png)"></div><div class="cb-spr opp p-idle" style="background-image:url(img/fight/s-opp.png)"></div></div>
+    </div>
+    <ol class="arc-how">
+      <li><b>1</b>One topic a day, 100 days</li>
+      <li><b>2</b>Keep the streak alive</li>
+      <li><b>3</b>Fight doctors around the world</li>
+    </ol>
+    <img class="arc-press" src="img/arcade/press-start.png" alt="" width="268" height="52">
     <div id="auth-error" class="hidden"></div>
-    <button id="btn-google" class="btn btn-primary">Continue with Google</button>
-    <button id="btn-guest" class="btn btn-outline">Continue as guest</button>
-    <p class="auth-fine">Guest progress is tied to this browser.<br>A free study aid from <a href="https://thetract.org" target="_blank" rel="noopener">The Tract</a>, not medical advice.<br><a href="days/">Browse all 100 topics</a></p>
+    <button id="btn-google" class="arc-btn p1"><span>▶</span> START · SIGN IN WITH GOOGLE</button>
+    <button id="btn-guest" class="arc-btn p2"><span>▶</span> PLAY AS GUEST</button>
+    <p class="arc-fine">Guest progress is tied to this browser. A free study aid from <a href="https://thetract.org" target="_blank" rel="noopener">The Tract</a>, not medical advice. <a href="days/">Browse all 100 topics</a></p>
   </div>
 </div>
 

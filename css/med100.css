@@ -864,3 +864,43 @@ input[type=range]{width:100%;accent-color:var(--signal)}
 .fx-opt{display:flex;align-items:center}
 .fx-hero{margin-bottom:16px}
 @media (prefers-reduced-motion:reduce){.cb *,.cb{animation:none!important}}
+
+/* ---------- Arcade front door (splash + sign-in), Dec 2026 ---------- */
+.arc{background:#07080f!important;color:#e8ecf4}
+.arc::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.65))}
+.arc img{image-rendering:pixelated}
+#loading-screen.arc{position:fixed;inset:0;z-index:100;display:grid;place-items:center;transition:opacity .45s steps(4),visibility .45s}
+#loading-screen.arc .sp-stage{display:grid;justify-items:center;gap:18px;perspective:none}
+.arc-on{position:fixed;left:0;right:0;top:50%;height:2px;background:#fff;box-shadow:0 0 24px #9fd8ff;transform:scaleX(0);animation:arcOn .45s steps(6) forwards;pointer-events:none}
+@keyframes arcOn{0%{transform:scaleX(0)}50%{transform:scaleX(1);height:2px;opacity:1}100%{transform:scaleX(1) scaleY(400);opacity:0}}
+.arc-logo{width:min(78vw,344px);height:auto;opacity:0;animation:arcDrop .55s steps(6) .35s forwards}
+@keyframes arcDrop{0%{transform:translateY(-120px);opacity:1}70%{transform:translateY(8px);opacity:1}100%{transform:none;opacity:1}}
+.arc-sub{font:700 12px/1.2 var(--f-mono);letter-spacing:.22em;color:#9fb0c8;opacity:0;animation:arcIn .01s steps(1) .95s forwards}
+.arc-coin{width:min(56vw,219px);height:auto;opacity:0;animation:arcBlink .8s steps(1) 1.1s infinite}
+@keyframes arcIn{to{opacity:1}}
+@keyframes arcBlink{0%{opacity:1}50%{opacity:0}}
+.arc-foot{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);display:flex;flex-direction:column;align-items:center;gap:8px;font:700 10.5px var(--f-mono);letter-spacing:.2em;color:#7d8aa0}
+.arc-foot svg{border-radius:6px;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+#loading-screen.arc.is-quick .arc-logo{animation-delay:.05s;animation-duration:.35s}
+#loading-screen.arc.is-quick .arc-sub{animation-delay:.4s}
+#loading-screen.arc.is-quick .arc-on{animation-duration:.25s}
+#loading-screen.arc.is-leaving{opacity:0;visibility:hidden}
+#auth-screen.arc{position:fixed;inset:0;z-index:50;display:block;overflow:auto;padding:max(28px,env(safe-area-inset-top)) 18px 30px}
+.arc-title{position:relative;z-index:1;width:min(100%,440px);margin:0 auto;display:grid;justify-items:center;gap:14px;text-align:center}
+.arc-title .arc-logo{animation-delay:.05s}
+.arc-title .arc-sub{animation-delay:.5s}
+.arc-attract{width:100%;margin-top:6px}
+.arc-how{display:grid;gap:8px;width:100%;margin:4px 0 2px;text-align:left}
+.arc-how li{display:flex;align-items:center;gap:12px;padding:10px 12px;border:2px solid #1f2740;background:#0d1120;font:700 12.5px/1.3 var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:#d6deea}
+.arc-how b{display:grid;place-items:center;width:24px;height:24px;flex:none;background:#ffd25a;color:#1a1020;font:900 13px var(--f-mono);box-shadow:2px 2px 0 #d9452f}
+.arc-press{width:min(62vw,268px);height:auto;margin-top:6px;animation:arcBlink 1s steps(1) infinite}
+.arc-btn{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;gap:10px;font:800 13.5px var(--f-mono);letter-spacing:.06em;border:3px solid #000;cursor:pointer;transition:transform .08s steps(2)}
+.arc-btn.p1{background:#ffd25a;color:#1a1020;box-shadow:0 5px 0 #b97f10,0 5px 0 3px #000}
+.arc-btn.p2{background:#1a2238;color:#e8ecf4;box-shadow:0 5px 0 #0b0f1c,0 5px 0 3px #000}
+.arc-btn:active{transform:translateY(5px);box-shadow:none}
+.arc-btn span{font-size:11px}
+.arc-btn:focus-visible{outline:3px solid #7fd0ff;outline-offset:3px}
+.arc-fine{margin-top:6px;font-size:11.5px;line-height:1.55;color:#7d8aa0}
+.arc-fine a{color:#b8c6dc}
+#auth-screen.arc #auth-error.error-banner{width:100%;background:#3a1010;color:#ffb3a6;border:2px solid #d9452f;border-radius:0;font:600 12px var(--f-mono)}
+@media (prefers-reduced-motion:reduce){.arc *{animation:none!important;opacity:1!important}.arc-on{display:none}}
