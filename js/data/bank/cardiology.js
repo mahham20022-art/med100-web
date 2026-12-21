@@ -3,6 +3,7 @@
 const S = (label, url) => ({ label, url });
 const HF21 = S('McDonagh TA et al. 2021 ESC Guidelines for heart failure. Eur Heart J 2021 (and 2023 focused update)', 'https://doi.org/10.1093/eurheartj/ehab368');
 const HF23 = S('McDonagh TA et al. 2023 Focused Update of the 2021 ESC heart failure guidelines. Eur Heart J 2023', 'https://doi.org/10.1093/eurheartj/ehad195');
+const HF26 = S('2026 ESC Guidelines for the management of heart failure. Eur Heart J 2026', 'https://doi.org/10.1093/eurheartj/ehag100');
 const NG106 = S('NICE NG106: Chronic heart failure in adults: diagnosis and management', 'https://www.nice.org.uk/guidance/ng106');
 const ERC21 = S('Soar J et al. European Resuscitation Council Guidelines 2021: Adult advanced life support. Resuscitation 2021', 'https://doi.org/10.1016/j.resuscitation.2021.02.010');
 const ACS23 = S('Byrne RA et al. 2023 ESC Guidelines for the management of acute coronary syndromes. Eur Heart J 2023', 'https://doi.org/10.1093/eurheartj/ehad191');
@@ -22,7 +23,7 @@ export const CARDIO_BANK = {
   'cardio-hf-1': [
     q('q1', 'Foundational', 'A 76-year-old with hypertension has breathlessness, raised NT-proBNP and an ejection fraction of 58% with a stiff, thick left ventricle. The main mechanism of her heart failure is:',
       ['Impaired relaxation and filling with raised filling pressures', 'Reduced contractility with a dilated ventricle', 'Severe regurgitation through a normal valve', 'Bradycardia limiting cardiac output'], 0,
-      'HFpEF (LVEF ≥50%) is driven by diastolic dysfunction and raised filling pressures, often with hypertension, age, obesity and AF.', HF21),
+      'HFpEF (LVEF ≥50%) is driven by diastolic dysfunction and raised filling pressures, often with hypertension, age, obesity and AF.', HF26),
     q('q2', 'Foundational', 'Which symptom is more specific for heart failure than breathlessness on exertion?',
       ['Orthopnoea', 'Fatigue', 'Dry cough', 'Palpitations'], 0,
       'Orthopnoea and paroxysmal nocturnal dyspnoea are more specific, but every symptom needs objective confirmation (natriuretic peptide, echo).', HF21),
@@ -38,9 +39,15 @@ export const CARDIO_BANK = {
     q('q6', 'Intermediate', 'Which combination forms the four foundational drug classes for HFrEF?',
       ['ACE inhibitor or ARNI, beta-blocker, MRA, SGLT2 inhibitor', 'Loop diuretic, digoxin, nitrate, aspirin', 'Calcium channel blocker, statin, beta-blocker, ivabradine', 'Thiazide, ARB, amiodarone, warfarin'], 0,
       'All four reduce mortality and hospitalisation in HFrEF and should be started early; loop diuretics relieve congestion but do not change prognosis.', HF21),
-    q('q7', 'Advanced', 'Which drug class is now recommended in HFpEF (LVEF >40%) to reduce heart failure hospitalisation or cardiovascular death?',
-      ['SGLT2 inhibitors', 'Non-dihydropyridine calcium channel blockers', 'Digoxin', 'Alpha-blockers'], 0,
-      'The 2023 focused update recommends dapagliflozin or empagliflozin in HFmrEF and HFpEF (EMPEROR-Preserved, DELIVER).', HF23),
+    q('q7', 'Advanced', 'The 2026 ESC heart failure guideline gave which drug class a Class I recommendation in chronic heart failure regardless of ejection fraction?',
+      ['Mineralocorticoid receptor antagonists', 'Non-dihydropyridine calcium channel blockers', 'Alpha-blockers', 'Long-acting nitrates'], 0,
+      'The 2026 guideline recommends MRAs (Class I) in chronic HF independent of LVEF.', HF26),
+    q('q9', 'Intermediate', 'How does the 2026 ESC guideline classify heart failure by ejection fraction?',
+      ['Two phenotypes: HFrEF below 50% and HFpEF 50% or above', 'Three phenotypes: below 40%, 41–49% and 50% or above', 'Two phenotypes split at 35%', 'Four phenotypes, including HF with improved EF'], 0,
+      'The 2026 guideline removed the mildly reduced category (41–49%): HFrEF is LVEF <50% and HFpEF is ≥50%.', HF26),
+    q('q10', 'Advanced', 'In the 2026 ESC guideline, which treatment received a Class IIa recommendation for patients with HFpEF and obesity?',
+      ['Semaglutide or tirzepatide', 'Orlistat', 'Phentermine', 'Bariatric balloon therapy'], 0,
+      'GLP-1 receptor agonist-based therapy (semaglutide or tirzepatide) is Class IIa in HF with preserved LVEF and obesity.', HF26),
     q('q8', 'Foundational', 'A patient with acute pulmonary oedema is congested and normotensive. The first-line drug is:',
       ['An intravenous loop diuretic', 'An oral beta-blocker loading dose', 'Intravenous fluids', 'Oral verapamil'], 0,
       'IV loop diuretics relieve congestion; dose and response (urine output, sodium) are monitored early.', HF21),
