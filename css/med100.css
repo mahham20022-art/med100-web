@@ -904,3 +904,59 @@ input[type=range]{width:100%;accent-color:var(--signal)}
 .arc-fine a{color:#b8c6dc}
 #auth-screen.arc #auth-error.error-banner{width:100%;background:#3a1010;color:#ffb3a6;border:2px solid #d9452f;border-radius:0;font:600 12px var(--f-mono)}
 @media (prefers-reduced-motion:reduce){.arc *{animation:none!important;opacity:1!important}.arc-on{display:none}}
+
+/* ---------- Daily dose front door (splash + sign-in), Dec 2026 ---------- */
+.dz{--foil:#DADDE2;--foil-2:#C5CAD2;--red:#D9452F;--red-2:#B9341F;--cream:#F6F2EA;background:var(--cream)!important;color:var(--text)}
+.cap{display:block;width:34px;height:15px;border-radius:8px;background:linear-gradient(90deg,var(--red) 0 50%,#FFFDF8 50%);
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),inset 0 2px 0 rgba(255,255,255,.55),0 1px 0 rgba(0,0,0,.08)}
+.dz-pack{position:relative;display:grid;grid-template-columns:repeat(5,44px);gap:8px 6px;padding:14px 12px;border-radius:16px;
+  background:linear-gradient(135deg,#EEF0F3 0%,var(--foil) 40%,#E8EBEF 55%,var(--foil-2) 100%);box-shadow:0 1px 0 #fff inset,0 18px 34px -20px rgba(20,26,40,.45);
+  opacity:0;transform:translateY(16px);animation:dzIn .45s var(--ease) .05s forwards}
+.bl{display:grid;place-items:center;height:30px;border-radius:15px;background:radial-gradient(ellipse at 35% 25%,rgba(255,255,255,.95),rgba(255,255,255,.35) 45%,rgba(200,206,214,.35));
+  box-shadow:inset 0 0 0 1px rgba(120,128,140,.35),0 2px 3px -1px rgba(0,0,0,.18)}
+.bl .cap{width:30px;height:13px}
+.dz-pack .s1{animation:dzPress .25s ease 1.0s forwards}
+.dz-pack .s1 .cap{animation:dzHide .01s linear 1.15s forwards}
+.dz-tear{position:absolute;left:12px;top:14px;width:44px;height:30px;border-radius:15px;opacity:0;
+  background:repeating-linear-gradient(115deg,transparent 0 5px,rgba(90,96,110,.55) 5px 6px),#B9BFC8;animation:dzIn .01s linear 1.15s forwards}
+.sp-stage{position:relative}
+.dz-pop{position:absolute;left:calc(50% - 116px + 12px + 2px);top:62px;width:30px;height:13px;opacity:0;animation:dzPop .9s cubic-bezier(.3,0,.3,1) 1.15s forwards}
+@keyframes dzIn{to{opacity:1;transform:none}}
+@keyframes dzPress{50%{transform:scale(.86)}100%{transform:scale(1);opacity:.6}}
+@keyframes dzHide{to{opacity:0}}
+@keyframes dzPop{0%{opacity:1;transform:translate(0,0) rotate(0)}45%{transform:translate(60px,-120px) rotate(330deg)}78%{transform:translate(96px,-27px) rotate(720deg)}
+  88%{transform:translate(98px,-38px) rotate(720deg)}100%{opacity:1;transform:translate(100px,-27px) rotate(720deg)}}
+#loading-screen.dz{position:fixed;inset:0;z-index:100;display:grid;place-items:center;transition:opacity .5s var(--ease),visibility .5s}
+#loading-screen.dz .sp-stage{display:grid;justify-items:center;gap:14px;perspective:none;padding-top:40px}
+.dz-word{font:650 clamp(46px,13vw,64px)/1 var(--f-display);letter-spacing:-.05em;color:var(--ink);opacity:0;transform:translateY(10px);animation:dzIn .5s var(--ease) 1.55s forwards}
+.dz-word b{color:var(--red);font-weight:650}
+.dz-sub{font:500 13px/1.3 var(--f-ui);color:var(--muted);opacity:0;animation:dzIn .5s var(--ease) 1.75s forwards}
+.dz-foot{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);display:flex;flex-direction:column;align-items:center;gap:7px;font:600 10.5px var(--f-ui);letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+#loading-screen.dz.is-quick .dz-pack{animation-duration:.3s}
+#loading-screen.dz.is-quick .s1{animation-delay:.3s}#loading-screen.dz.is-quick .s1 .cap,#loading-screen.dz.is-quick .dz-tear{animation-delay:.4s}
+#loading-screen.dz.is-quick .dz-pop{animation-delay:.4s;animation-duration:.6s}
+#loading-screen.dz.is-quick .dz-word{animation-delay:.6s}#loading-screen.dz.is-quick .dz-sub{animation-delay:.7s}
+#loading-screen.dz.is-leaving{opacity:0;visibility:hidden}
+#auth-screen.dz{position:fixed;inset:0;z-index:50;overflow:auto;display:block;padding:max(28px,env(safe-area-inset-top)) 18px 28px}
+.dz-card{width:min(100%,420px);margin:0 auto;display:grid;gap:14px}
+.dz-word.sm{font-size:44px;animation-delay:0s;text-align:center}
+.dz-lead{text-align:center;font:500 17px/1.45 var(--f-ui);color:var(--ink-3)}
+.dz-mini{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;padding:12px;border-radius:16px;
+  background:linear-gradient(135deg,#EEF0F3,var(--foil) 40%,#E8EBEF 55%,var(--foil-2));box-shadow:0 1px 0 #fff inset,0 16px 30px -22px rgba(20,26,40,.5)}
+.dz-mini i{aspect-ratio:2.1/1;border-radius:99px;background:linear-gradient(90deg,var(--red) 0 50%,#FFFDF8 50%);box-shadow:inset 0 -2px 0 rgba(0,0,0,.12),0 0 0 1.5px rgba(255,255,255,.7);
+  opacity:0;animation:dzIn .3s var(--ease) forwards}
+.dz-mini i:nth-child(10n+1){animation-delay:.05s}.dz-mini i:nth-child(10n+2){animation-delay:.08s}.dz-mini i:nth-child(10n+3){animation-delay:.11s}.dz-mini i:nth-child(10n+4){animation-delay:.14s}.dz-mini i:nth-child(10n+5){animation-delay:.17s}
+.dz-mini i:nth-child(10n+6){animation-delay:.2s}.dz-mini i:nth-child(10n+7){animation-delay:.23s}.dz-mini i:nth-child(10n+8){animation-delay:.26s}.dz-mini i:nth-child(10n+9){animation-delay:.29s}.dz-mini i:nth-child(10n){animation-delay:.32s}
+.dz-mini i.now,.dz-legend i.now{background:#FFFDF8;box-shadow:inset 0 0 0 1.5px var(--red);animation:dzIn .3s forwards,dzBlink 1.2s ease-in-out .6s infinite}
+@keyframes dzBlink{50%{box-shadow:inset 0 0 0 1.5px var(--red),0 0 0 4px rgba(217,69,47,.22)}}
+.dz-legend{display:flex;justify-content:space-between;font:600 12px var(--f-mono);color:var(--muted);margin-top:-4px;padding:0 4px}
+.dz-legend span{display:inline-flex;align-items:center;gap:6px}.dz-legend i{display:inline-block;width:18px;height:9px;border-radius:9px}
+.dz-how{display:grid;gap:10px;margin:2px 0}
+.dz-how li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:14px;line-height:1.45;color:var(--ink-3)}
+.dz-how .cap{flex:none;width:26px;height:12px;margin-top:5px}
+.dz-how strong{color:var(--ink)}
+.dz-go{background:var(--red);color:#fff;box-shadow:0 12px 24px -12px rgba(217,69,47,.75)}
+.dz-go:hover:not(:disabled){background:var(--red-2)}
+#auth-screen.dz .btn+.btn{margin-top:-4px}
+#auth-screen.dz .auth-fine{text-align:center}
+@media (prefers-reduced-motion:reduce){.dz *{animation:none!important;opacity:1!important;transform:none!important}.dz-pop{display:none}}
