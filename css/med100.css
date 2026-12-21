@@ -1055,3 +1055,8 @@ input[type=range]{width:100%;accent-color:var(--signal)}
 @keyframes nfGlow{50%{box-shadow:0 0 0 5px var(--ink),0 0 0 9px rgba(217,69,47,.35),0 10px 22px -8px rgba(217,69,47,.8)}}
 @media (prefers-reduced-motion:reduce){.attract *{animation:none!important}.at-pow{display:none}}
 .fx-dl{display:block;text-align:center;font-weight:600;color:var(--signal-2)}
+.fx-room{display:grid;gap:12px;padding:22px 18px;text-align:center;justify-items:center}
+.fx-code{display:flex;gap:8px;margin:6px 0}
+.fx-code b{display:grid;place-items:center;width:54px;height:64px;border-radius:12px;background:var(--ink);color:#ffd25a;font:800 32px var(--f-mono);box-shadow:0 4px 0 #000}
+.fx-room .btn{max-width:320px}
+.btn#fx-next:disabled{opacity:.6}

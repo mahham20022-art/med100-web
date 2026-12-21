@@ -3,7 +3,7 @@
 // but the old broken version kept showing" earlier in this same
 // project's history. Network-first means: online, you always get the
 // current deploy; offline, you fall back to whatever was last cached.
-const CACHE_NAME = 'med100-rhythm-v26';
+const CACHE_NAME = 'med100-rhythm-v27';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -21,6 +21,7 @@ const SHELL_FILES = [
   './js/core/streaks.js',
   './js/features/dashboard.js',
   './js/features/fight.js',
+  './js/features/fight-live.js',
   './js/core/pixfont.js',
   './img/fight/bg.png',
   './img/arcade/logo.png',
@@ -88,7 +89,8 @@ self.addEventListener('fetch', (event) => {
   if (new URL(event.request.url).origin !== self.location.origin) return;
 
   event.respondWith(
-    fetch(event.request)
+    // no-cache: always revalidate with the server, so a deploy shows up on the next open
+    (event.request.mode === 'navigate' ? fetch(event.request.url, { cache: 'no-cache' }) : fetch(event.request, { cache: 'no-cache' }))
       .then((response) => {
         const copy = response.clone();
         caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));

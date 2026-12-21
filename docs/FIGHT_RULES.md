@@ -25,5 +25,26 @@ deploy from there will remove it.
     }
 ```
 
-Without this rule the fight still works, against the practice bot, and runs
+For live fights (two players at the same time), add this block too:
+
+```
+    // Medical Fight: live rooms. A room is open to signed-in players; the host creates it,
+    // one guest joins, each side writes only its own answers.
+    match /fightRooms/{code} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.host.uid == request.auth.uid
+        && request.resource.data.guest == null && request.resource.data.qids.size() == 5;
+      allow update: if request.auth != null && (
+        (resource.data.host.uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state','ah']))
+        || (resource.data.guest == null
+          && request.resource.data.guest.uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['guest']))
+        || (resource.data.guest != null && resource.data.guest.uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ag'])));
+      allow delete: if false;
+    }
+```
+
+Without these rules the fight still works, against the practice bot, and runs
 are not saved.

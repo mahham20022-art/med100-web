@@ -308,7 +308,7 @@ main().catch((error) => {
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch((error) => {
+    navigator.serviceWorker.register('./sw.js').then((reg) => reg.update().catch(() => {})).catch((error) => {
       console.error('Service worker registration failed:', error);
     });
   });
