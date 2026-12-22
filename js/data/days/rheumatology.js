@@ -145,7 +145,7 @@ Polymyalgia rheumatica (PMR) causes bilateral shoulder and hip girdle pain and s
       'Jaw claudication is one of the most specific symptoms of GCA',
       'PMR mimics include rheumatoid arthritis in older adults, myeloma and other cancers',
     ],
-    sources: [pm('British Society for Rheumatology guideline on diagnosis and treatment of giant cell arteritis 2020'), pm('2023 EULAR recommendations for the management of giant cell arteritis and other large vessel vasculitis'), pm('2015 Recommendations for the management of polymyalgia rheumatica: EULAR/ACR collaborative initiative')],
+    sources: [pm('British Society for Rheumatology guideline on diagnosis and treatment of giant cell arteritis 2020'), pm('EULAR recommendations for the use of imaging in large vessel vasculitis in clinical practice: 2023 update'), pm('2015 Recommendations for the management of polymyalgia rheumatica: EULAR/ACR collaborative initiative')],
     questions: [
       { stem: 'In suspected giant cell arteritis, glucocorticoids should be started:', options: ['Immediately, before confirmatory tests', 'Only after biopsy result', 'Only if vision is already lost', 'After three months'], correct: 0, explanation: 'Visual loss is often irreversible, so treatment should not be delayed.', difficulty: 'Foundational' },
       { stem: 'Which symptom is highly suggestive of GCA?', options: ['Jaw claudication', 'Bilateral hand tremor', 'Morning hand stiffness in a 30-year-old', 'Lower back pain after lifting'], correct: 0, explanation: 'Jaw claudication reflects ischaemia of masticatory muscles.', difficulty: 'Foundational' },
