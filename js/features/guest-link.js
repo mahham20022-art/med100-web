@@ -27,7 +27,7 @@ export function guestLinkCard({ dismissible }) {
     <div class="keep-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M16 7l3 3M14 9l2 2"/></svg></div>
     <div class="keep-copy">
       <strong>Save your key to keep ${esc(what())}</strong>
-      <span>Med100 has no passwords. This link is your account: open it on any device to continue. Keep it somewhere safe (notes, email to yourself). Anyone with it can see your progress.</span>
+      <span>No sign-up needed. This link is your account: open it on any device to continue. Keep it somewhere safe (notes, email to yourself). Anyone with it can see your progress.</span>
       <div class="keybox" data-keylink>${esc(keyLink())}</div>
       <div class="keep-actions">
         <button class="btn btn-primary btn-sm" data-copy>Copy key link</button>

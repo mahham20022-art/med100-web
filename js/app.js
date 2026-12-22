@@ -268,6 +268,10 @@ async function main() {
     } catch (e) { console.warn('[legacy] move failed', e); }
   }
   if (user) { begin(currentUser() || user, note); return; }
+  // No welcome screen: new visitors get a private key silently and land on the dashboard.
+  // Email sign-in and key links live in Profile. The old screen stays only as a fallback if this fails.
+  try { const u = await createAccount(); track('account/new'); begin(u); return; }
+  catch (error) { console.error(error); }
   showAuth();
 
   $('btn-google').addEventListener('click', async () => {

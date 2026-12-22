@@ -5,7 +5,8 @@ import { guestLinkCard, wireGuestLink } from './guest-link.js';
 
 import { keyLink, keySaved } from '../core/auth.js';
 import { isSynced, write, markKeySaved } from '../core/store.js';
-import { linkedEmail, addEmail, changePassword } from '../core/email-auth.js';
+import { linkedEmail, addEmail, changePassword, signInWithEmail } from '../core/email-auth.js';
+import { useKey, isKey } from '../core/auth.js';
 
 export function renderProfile(root, { onSignOut }) {
   const paint = () => {
@@ -33,6 +34,13 @@ export function renderProfile(root, { onSignOut }) {
           <form id="pf-em" class="auth-restore"><input id="pf-email" type="email" autocomplete="username" placeholder="you@example.com"><input id="pf-pass" type="password" autocomplete="new-password" placeholder="Password (8+ characters)"><button class="btn btn-primary btn-sm">Add email</button></form>`}
         <p class="keep-msg" data-emsg hidden></p>
       </div>
+      ${linkedEmail() ? '' : `<div class="card" data-have>
+        <strong>Already have a Med100 account?</strong>
+        <p class="fx-small">Open it on this device with your email or your key link.${state.completedDays.length ? ` The ${state.completedDays.length} day${state.completedDays.length === 1 ? '' : 's'} on this device stay${state.completedDays.length === 1 ? 's' : ''} with the current key${saved ? ', which you have saved' : '. Save its key link first if you want to keep them'}.` : ''}</p>
+        <form id="pf-si" class="auth-restore"><input id="pf-si-email" type="email" autocomplete="username" placeholder="you@example.com"><input id="pf-si-pass" type="password" autocomplete="current-password" placeholder="Password"><button class="btn btn-primary btn-sm">Sign in with email</button></form>
+        <details><summary class="fx-small">I have a key link</summary><form id="pf-key" class="auth-restore"><input id="pf-key-in" autocomplete="off" placeholder="Paste your key link"><button class="btn btn-outline btn-sm">Open</button></form></details>
+        <p class="keep-msg" data-hmsg hidden></p>
+      </div>`}
       <div data-out>
         <button id="btn-signout" class="btn btn-outline">Sign out of this device</button>
       </div>`;
@@ -46,6 +54,19 @@ export function renderProfile(root, { onSignOut }) {
       ev.preventDefault(); const b = ev.target.querySelector('button'); b.disabled = true; b.textContent = 'Saving…';
       try { await addEmail(root.querySelector('#pf-email').value, root.querySelector('#pf-pass').value); markKeySaved(); track('account/email-added'); paint(); }
       catch (e) { say(e.message, true); b.disabled = false; b.textContent = 'Add email'; }
+    });
+    const hmsg = root.querySelector('[data-hmsg]');
+    const hsay = (t) => { hmsg.hidden = false; hmsg.className = 'keep-msg is-bad'; hmsg.textContent = t; };
+    root.querySelector('#pf-si')?.addEventListener('submit', async (ev) => {
+      ev.preventDefault(); const b = ev.target.querySelector('button'); b.disabled = true; b.textContent = 'Signing in…';
+      try { await signInWithEmail(root.querySelector('#pf-si-email').value, root.querySelector('#pf-si-pass').value); track('account/email-signin'); location.reload(); }
+      catch (e) { hsay(e.message); b.disabled = false; b.textContent = 'Sign in with email'; }
+    });
+    root.querySelector('#pf-key')?.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const m = /([a-f0-9]{32})/i.exec(root.querySelector('#pf-key-in').value.trim()); const k = m ? m[1].toLowerCase() : '';
+      if (!isKey(k)) { hsay('That does not look like a Med100 key. Paste the whole key link you saved.'); return; }
+      try { await useKey(k); track('account/restore'); location.reload(); } catch (e) { hsay(e.message); }
     });
     root.querySelector('#pf-pw')?.addEventListener('submit', async (ev) => {
       ev.preventDefault(); const b = ev.target.querySelector('button'); b.disabled = true;
@@ -61,5 +82,5 @@ export function renderProfile(root, { onSignOut }) {
     });
   };
   paint();
-  return subscribe(() => { if (document.activeElement && root.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; if (root.querySelector('[data-emsg]:not([hidden])')) return; if (!root.querySelector('[data-out] .error-banner') && !root.querySelector('[data-msg]:not([hidden])')) paint(); });
+  return subscribe(() => { if (document.activeElement && root.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; if (root.querySelector('[data-emsg]:not([hidden]),[data-hmsg]:not([hidden])')) return; if (!root.querySelector('[data-out] .error-banner') && !root.querySelector('[data-msg]:not([hidden])')) paint(); });
 }
