@@ -168,6 +168,7 @@ function arenaSection() {
     <p class="arena-sub">Medical quiz duels · challenge doctors and medical students worldwide</p>
     <div class="arena-row"><div class="arena-stat"><b>${rank} <span class="arena-stars">${stars}</span></b><small>${fights ? `${wins} win${wins === 1 ? '' : 's'} · ${fights} fight${fights === 1 ? '' : 's'}` : '3 wins open Level 2'}</small></div>
       <button class="btn btn-signal arena-go" data-go="/fight">${fights ? 'Fight again' : 'First fight'}</button></div>
+    <a class="arena-board" href="#/board">🏆 High scores this week <span aria-hidden="true">›</span></a>
   </section>`;
 }
 

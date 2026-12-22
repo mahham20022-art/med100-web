@@ -96,8 +96,8 @@ async function ansHash(qid, text) {
 }
 function save(p) {
   try { localStorage.setItem(LS, JSON.stringify(p)); } catch { /* private mode */ }
-  const { nick, country, tier, stars, wins, fights, pick, muted, autoNick } = p;
-  try { write([{ op: 'set', coll: 'profile', id: 'me', body: { fight: { nick, country, tier, stars, wins, fights, pick, muted, autoNick: !!autoNick } }, merge: true }]); } catch { /* no account yet */ }
+  const { nick, country, tier, stars, wins, fights, pick, muted, autoNick, board } = p;
+  try { write([{ op: 'set', coll: 'profile', id: 'me', body: { fight: { nick, country, tier, stars, wins, fights, pick, muted, autoNick: !!autoNick, board: board !== false } }, merge: true }]); } catch { /* no account yet */ }
 }
 
 function shuffle(a) { return a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((x) => x[1]); }
@@ -314,8 +314,11 @@ export function renderFight(root) {
         ${roomErr ? `<p class="fx-small fx-err">${esc(roomErr)}</p>` : ''}
         <button class="fx-mute" id="fx-mute">${muted ? 'Sound off' : 'Sound on'}</button>
       </section>
+      <section class="panel fx-card fx-hs-card"><div class="panel-head"><h3>🏆 High scores</h3><a href="#/board">See the board</a></div>
+        <p class="fx-small">Your best round this week, against everyone. Countries too.</p>
+        <label class="fx-toggle"><input type="checkbox" id="fx-board" ${prof.board === false ? '' : 'checked'}> Show my name and flag on the board</label></section>
       <p class="fx-small">Want to play a friend? Finish a fight, then tap "Challenge a friend". They get the same five questions against your run.</p>
-      <p class="fx-small">${ROUNDS} questions. A right answer scores 100, plus up to 100 for speed. With no one online, you face recorded runs; until a level has runs, the Med100 practice bot.</p><p class="fx-small" style="opacity:.6">Rounds v32</p>`;
+      <p class="fx-small">${ROUNDS} questions. A right answer scores 100, plus up to 100 for speed. With no one online, you face recorded runs; until a level has runs, the Med100 practice bot.</p><p class="fx-small" style="opacity:.6">Rounds v33</p>`;
   }
 
   // ---- the cabinet: HUD + stage + overlay text ----
@@ -387,7 +390,7 @@ export function renderFight(root) {
       <p>${opp.live ? (win ? `You beat ${esc(opp.nick)} live.` : `${esc(opp.nick)} wins this one. Rematch?`) : opp.friend ? (win ? `You beat ${esc(opp.nick)}'s run.` : `${esc(opp.nick)} wins this one.`) : (starNote || (win ? 'Nice fight.' : 'Missed questions are the ones to read up on.'))}</p>${!opp.friend && !opp.live && starNote && !win ? '<p class="fx-small">Missed questions are the ones to read up on.</p>' : ''}
       <button class="btn btn-primary" id="fx-share">Share your result · challenge a friend</button>
       <p class="fx-small" id="fx-sharemsg" aria-live="polite">${esc(shareMsg)}</p>
-      <p class="fx-small">${saved === true ? 'Your run is saved: you are now an opponent for someone else.' : saved === false ? 'Your run could not be saved this time.' : ''}</p>
+      <p class="fx-small">${saved === true ? (opp.bot || opp.live ? 'Saved: your run is now an opponent for someone else, and the score counts on the board.' : 'Your score counts on the high-score board.') : saved === false ? 'Your score could not be saved this time.' : ''} <a href="#/board">High scores</a></p>
       <button class="btn btn-signal" id="fx-again">${opp.friend ? 'Find a new opponent' : win ? 'Next opponent' : 'Fight again'}</button>
       <button class="btn btn-ghost" id="fx-lobby">Back</button></section>`;
   }
@@ -512,15 +515,17 @@ export function renderFight(root) {
     if (win) boom(muted);
     // Only fresh question sets are saved as runs: replaying a recorded run and saving it again
     // is how the same five questions kept coming back.
-    if (prof.nick && prof.country && (opp.bot || opp.live)) {
+    // Replays (recorded runs, friend challenges) still count on the board, but are not kept as opponents.
+    if (prof.nick && prof.country) {
       await Promise.all(pending).catch(() => {});
-      saved = await saveRun({ uid: PLAYER().uid, nick: prof.nick, country: prof.country, tier, qids: qs.map(qKey), answers: mine, score: a });
+      saved = await saveRun({ uid: PLAYER().uid, nick: prof.nick, country: prof.country, tier: opp.live ? (opp.lvl | 0) : tier, qids: qs.map(qKey), answers: mine, score: a, replay: !(opp.bot || opp.live), board: prof.board !== false });
       if (phase === 'result') draw();
     }
   }
 
   function wire() {
     const $ = (s) => root.querySelector(s);
+    $('#fx-board') && ($('#fx-board').onchange = (e) => { prof.board = e.target.checked; save(prof); track(prof.board ? 'fight/board-on' : 'fight/board-off'); });
     $('#fx-mute') && ($('#fx-mute').onclick = () => { muted = !muted; prof.muted = muted; save(prof); draw(); });
     $('#fx-edit') && ($('#fx-edit').onclick = () => { prof.nick = ''; draw(); });
     $('#fx-go') && ($('#fx-go').onclick = () => {

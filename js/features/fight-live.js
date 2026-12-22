@@ -119,3 +119,10 @@ export async function saveRunLive(run) {
   if (!r.ok) throw new Error('save ' + r.status);
   return true;
 }
+
+// Leaderboard: best score this week (or all time), live wins, countries. Scores are judged on the server.
+export async function fetchBoard(period, me) {
+  const r = await fetch(`${HOST}/fight-api/board?period=${period === 'all' ? 'all' : 'week'}&me=${encodeURIComponent(me || '')}`, { cache: 'no-store' });
+  if (!r.ok) throw new Error('board ' + r.status);
+  return r.json();
+}
