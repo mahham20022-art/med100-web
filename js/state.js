@@ -5,7 +5,7 @@
 const listeners = new Set();
 
 export const state = {
-  user: null, // Firebase User | null
+  user: null, // { uid, displayName } from core/store.js | null
   authReady: false,
   completedDays: [],
   hasStartedAt: false,

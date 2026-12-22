@@ -1,10 +1,10 @@
 // Med100 moved from mahham20022-art.github.io/med100-web to
-// med100.thetract.org. Browser storage (including a guest's Firebase
-// session) belongs to one address, so a guest moving over would start
-// from zero. On the old address we export the guest's data and carry it
-// in the URL fragment (never sent to any server); the new address picks
-// it up, signs the visitor in as a guest again and writes it back.
-import { exportUserData, importUserData } from './sync.js';
+// med100.thetract.org. Browser storage belongs to one address, so on the
+// old address we read any earlier progress (old Firebase session, via the
+// one-time legacy module) and carry it in the URL fragment (never sent to
+// a server); the new address picks it up into the visitor's account.
+import { importUserData } from './sync.js';
+import { hasLegacySession, exportLegacy } from './legacy.js';
 
 export const NEW_ORIGIN = 'https://med100.thetract.org';
 export const ON_OLD_HOST = /\.github\.io$/.test(location.hostname);
@@ -13,10 +13,6 @@ const MAX = 400000;
 
 const b64url = (s) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64url = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
-// Firestore Timestamps -> plain ms numbers, so they survive JSON.
-const plain = (v) => (v && typeof v.toMillis === 'function') ? v.toMillis()
-  : Array.isArray(v) ? v.map(plain)
-  : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plain(x)])) : v;
 
 function notice() {
   const el = document.createElement('div');
@@ -26,13 +22,12 @@ function notice() {
   document.body.appendChild(el);
 }
 
-// Old host: called once auth has settled. Never returns if it redirects.
-export async function moveFromOldHost(user) {
+// Old host: never returns if it redirects.
+export async function moveFromOldHost() {
   const go = (frag) => location.replace(NEW_ORIGIN + '/' + (frag || location.hash || ''));
   notice();
-  if (!user || !user.isAnonymous) return go();
   let data = null;
-  try { data = plain(await exportUserData(user.uid)); } catch (e) { console.warn('export failed', e); }
+  try { if (await hasLegacySession()) { const r = await exportLegacy(); data = r && r.data; } } catch (e) { console.warn('export failed', e); }
   const has = data && ((data.progress.completedDays || []).length || data.notes.length || data.quizAttempts.length || data.teachingSessions.length || data.flashcardSchedule.length);
   if (!has) return go();
   const enc = b64url(JSON.stringify(data));

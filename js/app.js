@@ -1,5 +1,6 @@
-import { initFirebase } from './core/firebase.js';
-import { onAuthChange, signInWithGoogle, signInAsGuest, signOutUser } from './core/auth.js';
+import { currentUser, createAccount, useKey, takeKeyFromLink, signOutUser, isKey } from './core/auth.js';
+import { startStore } from './core/store.js';
+import { hasLegacySession, exportLegacy } from './core/legacy.js';
 import {
   subscribeChallengeProgress,
   subscribeNotes,
@@ -230,72 +231,66 @@ async function main() {
   const moving = !ON_OLD_HOST && takeIncomingMove();
   registerRoutes();
   wireNav();
+  if (ON_OLD_HOST) { await moveFromOldHost(); return; }
 
-  try {
-    await initFirebase();
-  } catch (error) {
-    console.error('Firebase initialization failed:', error);
-    showAuth();
-    authErrorBanner('Could not connect to Med100. Check your connection and reload. (' + error.message + ')');
-    return;
+  async function begin(user, note) {
+    teardownSubscriptions();
+    setState({ user, authReady: true, completedDays: [], notes: [], flashcardSchedule: [], quizAttempts: [], teachingSessions: [] });
+    startStore().then(() => { const u = currentUser(); if (u) setState({ user: u }); });
+    setupSubscriptions(user.uid);
+    showApp();
+    if (!routerStarted) { routerStarted = true; startRouter('/dashboard'); }
+    if (note) toast(note);
   }
 
-  let moveHandled = false, guestRequested = false;
-  onAuthChange((user) => {
-    if (ON_OLD_HOST) { if (!moveHandled) { moveHandled = true; moveFromOldHost(user); } return; }
-    if (moving && !moveHandled) {
-      if (!user) {
-        if (!guestRequested) { guestRequested = true; signInAsGuest().catch((e) => { console.error(e); showAuth(); }); }
-        return;
-      }
-      moveHandled = true;
-      finishIncomingMove(user.uid).then((r) => {
-        if (r) toast(r.failed && !r.ok ? 'We could not bring your earlier progress over.' : 'Welcome to med100.thetract.org — your progress came with you.');
-      });
-    }
-    teardownSubscriptions();
-    setState({
-      user,
-      authReady: true,
-      completedDays: [],
-      notes: [],
-      flashcardSchedule: [],
-      quizAttempts: [],
-      teachingSessions: [],
-    });
+  // A key link (#key=...) restores an account on this device.
+  const linked = takeKeyFromLink();
+  if (linked) { try { await useKey(linked); track('account/restore-link'); } catch (e) { console.error(e); } }
 
-    if (user) {
-      setupSubscriptions(user.uid);
-      showApp();
-      if (!routerStarted) {
-        routerStarted = true;
-        startRouter('/dashboard');
+  let user = currentUser(), note = linked ? 'Welcome back. Your progress is loading.' : '';
+  if (!user && (moving || await hasLegacySession())) user = await createAccount();
+  if (user && moving) {
+    const r = await finishIncomingMove(user.uid);
+    if (r) note = r.failed && !r.ok ? 'We could not bring your earlier progress over.' : 'Welcome to med100.thetract.org — your progress came with you.';
+  }
+  if (user && !moving && await hasLegacySession()) {
+    // One-time move off Firebase for people who signed in before the switch.
+    try {
+      const old = await exportLegacy();
+      if (old) {
+        const { importUserData } = await import('./core/sync.js');
+        await startStore();
+        await importUserData(user.uid, old.data);
+        await old.finish();
+        note = 'Med100 no longer uses Google sign-in. Your progress moved to your private Med100 key. Save your key link from Profile.';
+        track('account/legacy-moved');
       }
-    } else {
-      showAuth();
-    }
-  });
+    } catch (e) { console.warn('[legacy] move failed', e); }
+  }
+  if (user) { begin(currentUser() || user, note); return; }
+  showAuth();
 
   $('btn-google').addEventListener('click', async () => {
     clearAuthError();
-    try {
-      await signInWithGoogle();
-      track('signin/google');
-    } catch (error) {
-      console.error('Google sign-in failed:', error);
-      authErrorBanner('Google sign-in failed: ' + error.message);
-    }
+    try { const u = await createAccount(); track('account/new'); begin(u); }
+    catch (error) { console.error(error); authErrorBanner('Could not start: ' + error.message); }
   });
 
-  $('btn-guest').addEventListener('click', async () => {
+  $('btn-guest').addEventListener('click', () => {
     clearAuthError();
-    try {
-      await signInAsGuest();
-      track('signin/guest');
-    } catch (error) {
-      console.error('Guest sign-in failed:', error);
-      authErrorBanner('Guest sign-in failed: ' + error.message);
-    }
+    const box = $('auth-restore');
+    box.classList.remove('hidden');
+    box.querySelector('input').focus();
+  });
+  $('auth-restore').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    clearAuthError();
+    const raw = ev.target.querySelector('input').value.trim();
+    const m = /([a-f0-9]{32})/i.exec(raw);
+    const k = m ? m[1].toLowerCase() : '';
+    if (!isKey(k)) { authErrorBanner('That does not look like a Med100 key. Paste the whole key link you saved.'); return; }
+    try { const u = await useKey(k); track('account/restore'); begin(u, 'Welcome back. Your progress is loading.'); }
+    catch (error) { authErrorBanner(error.message); }
   });
 }
 

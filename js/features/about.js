@@ -22,7 +22,7 @@ export function renderAbout(root) {
       <p><strong>How it is written.</strong> Topics and questions are drafted with AI assistance from the guidelines and papers listed under each topic. The editor then checks each topic against those sources; only then does the page say so, with the date. Source editions were last brought up to date in November 2026. Med100 is a daily framework for building core understanding, not a stand-alone clinical reference: it leaves out doses, protocols and most trial detail on purpose.</p>
       <p><strong>Questions.</strong> The question bank is curated for practice. It is not a validated licensing examination and its scores do not predict exam results.</p>
       <p><strong>Teaching Mode.</strong> You rate your own explanation. No AI grades it.</p>
-      <p><strong>Your data.</strong> Progress, notes and answers are stored in your Med100 account. As a guest they are tied to this browser only; link a Google account from Profile to keep them.</p>
+      <p><strong>Your data.</strong> Progress, notes and answers are saved in this browser and on The Tract's server under a private Med100 key. There is no sign-up, email or password; your key link is your account, so save it from Profile to continue on another device. We do not use Google sign-in or Firebase.</p>
       <p><strong>Found an error?</strong> Write to <a href="mailto:contact@thetract.org?subject=Med100%20content">contact@thetract.org</a> with the day and the line. Corrections are made and dated on the page.</p>
     </div>`;
 }

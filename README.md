@@ -1,19 +1,18 @@
 # Med100 Web
 
 A structured 100-day medical learning journey — "Master medicine, one day
-at a time." Web companion to the native Med100 app (Android/iOS, separate
-repository, same Firebase project), built as a real modular web
-application: HTML5, modern CSS, vanilla JavaScript (ES modules), Firebase
-Web SDK. No build step, no framework, no bundler — deploys straight to
+at a time." Built as a real modular web application: HTML5, modern CSS, vanilla
+JavaScript (ES modules). No Firebase (removed Dec 2026): accounts are a
+private key kept in the browser, progress is local-first and syncs to
+The Tract's edge server (thetract repo, `_src/med100/store.js`); Medical
+Fight's live play uses the same server (`_src/fight/hub.js`). No build step, no framework, no bundler — deploys straight to
 GitHub Pages on every push to `main`.
 
 ## Why no framework
 Static-first by design: every file here is served as-is by GitHub Pages.
-Firebase's SDK is dynamically imported from Google's CDN at runtime (see
-`js/core/firebase.js`'s header comment for exactly why that's a dynamic
-`import()` inside a `try/catch`, not a static one) — the one external
-dependency, and it degrades to a real, visible error screen if unreachable
-rather than a silently blank page.
+There are no third-party runtime dependencies. `js/core/legacy.js` loads the
+old Firebase SDK once, only for people who still have a pre-switch Firebase
+session, to move their progress; delete it after 31 March 2027.
 
 ## Architecture
 ```
@@ -24,11 +23,11 @@ css/
   tokens.css                color/type/spacing tokens — the single source of truth
   base.css, layout.css, components.css, responsive.css
 js/
-  app.js                     entry point: Firebase init, auth wiring, route table
+  app.js                     entry point: account start/restore, route table
   router.js                  hash-based router (works on GitHub Pages with zero config)
   state.js                   tiny pub/sub store
   core/
-    firebase.js, auth.js, sync.js, storage.js, dom.js, streaks.js
+    store.js (accounts + sync), auth.js, sync.js, legacy.js (one-time move), storage.js, dom.js, streaks.js
   features/
     dashboard.js, challenge.js, topics.js, mastery.js,
     teaching.js, reviews.js, notes.js, analytics.js, profile.js
