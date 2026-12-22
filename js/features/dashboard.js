@@ -221,8 +221,8 @@ function template() {
   const { current, total } = computeStreaks(state.completedDays);
   const nextDay = Math.min(total + 1, TOTAL_DAYS), today = getDay(nextDay), isDone = total >= TOTAL_DAYS;
   return `<div class="dash">
-    ${hero(nextDay, today, isDone)}
     ${arenaSection()}
+    ${hero(nextDay, today, isDone)}
     ${streakSection(nextDay)}
     ${hasGuestProgress() && !dashboardLinkDismissed() ? `<div class="keep-wrap">${guestLinkCard({ dismissible: true })}</div>` : ''}
     ${rhythmPanel(total, current, nextDay, isDone)}
