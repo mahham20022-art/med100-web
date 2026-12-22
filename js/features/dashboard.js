@@ -154,19 +154,20 @@ function dueSection() {
     <button class="btn btn-primary btn-sm" data-go="/reviews">${due ? 'Recall' : 'Practise'}</button></div></section>`;
 }
 
-// Medical Fight sits at the centre of the dashboard: a live arcade cabinet with your rank.
-const FX_RANKS = ['Intern', 'Resident', 'Specialist', 'Consultant', 'Professor'];
+// Mortal Rounds sits at the top of the dashboard: a live arcade cabinet with your level and stars.
+const FX_RANKS = ['Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5'];
 function arenaSection() {
   let f = {}; try { f = JSON.parse(localStorage.getItem('med100_fight') || '{}'); } catch { /* private mode */ }
-  const rank = FX_RANKS[Math.min(Math.max(f.tier | 0, 0), 4)], wins = f.wins | 0, fights = f.fights | 0;
-  return `<section class="arena"><button class="cb arena-cb attract" data-go="/fight" aria-label="Open Medical Fight">
+  const lv = Math.min(Math.max(f.tier | 0, 0), 4), rank = FX_RANKS[lv], wins = f.wins | 0, fights = f.fights | 0, st = f.stars | 0;
+  const stars = lv === 4 ? `★ ${st}` : '★'.repeat(Math.min(st, 3)) + '☆'.repeat(Math.max(0, 3 - st));
+  return `<section class="arena"><button class="cb arena-cb attract" data-go="/fight" aria-label="Open Mortal Rounds">
       <div class="cb-hud"><div class="cb-side me"><div class="cb-name">YOU</div><div class="cb-hp me at-hp-me">${'<i class="on"></i>'.repeat(20)}</div></div><div class="cb-clock"></div>
         <div class="cb-side opp"><div class="cb-name">RIVAL</div><div class="cb-hp opp at-hp-opp">${'<i class="on"></i>'.repeat(20)}</div></div></div>
       <div class="cb-floor"><div class="cb-spr me at-me" style="background-image:url(img/fight/s-me.png)"></div><div class="cb-spr opp at-opp" style="background-image:url(img/fight/s-opp.png)"></div></div>
       <div class="at-pow p1"><img src="${pixText('POW!', { scale: 5 })}" alt=""></div><div class="at-pow p2"><img src="${pixText('OUCH!', { scale: 4, top: '#ff9a8a', bottom: '#d9452f' })}" alt=""></div>
-      <div class="cb-text at-title"><img src="${pixText('MEDICAL FIGHT', { scale: 5 })}" alt=""></div>
+      <div class="cb-text at-title"><img src="${pixText('MORTAL ROUNDS', { scale: 4 })}" alt=""></div>
       <span class="arena-press"><img src="${pixText('TAP TO FIGHT', { scale: 3, top: '#ffffff', bottom: '#c8d2e4' })}" alt=""></span></button>
-    <div class="arena-row"><div class="arena-stat"><b>${rank}</b><small>${fights ? `${wins} win${wins === 1 ? '' : 's'} · ${fights} fight${fights === 1 ? '' : 's'}` : 'Your rank'}</small></div>
+    <div class="arena-row"><div class="arena-stat"><b>${rank} <span class="arena-stars">${stars}</span></b><small>${fights ? `${wins} win${wins === 1 ? '' : 's'} · ${fights} fight${fights === 1 ? '' : 's'}` : '3 wins open Level 2'}</small></div>
       <button class="btn btn-signal arena-go" data-go="/fight">${fights ? 'Fight again' : 'First fight'}</button></div>
   </section>`;
 }

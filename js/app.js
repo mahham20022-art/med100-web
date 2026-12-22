@@ -205,7 +205,7 @@ function registerRoutes() {
     return renderIcu(view, { topic });
   });
   route('/fight', () => {
-    title.textContent = 'Medical Fight';
+    title.textContent = 'Mortal Rounds';
     updateNavHighlight();
     return renderFight(view);
   });

@@ -1,8 +1,10 @@
-// Medical Fight: five questions against another learner's recorded run.
+// Mortal Rounds (formerly Medical Fight): five questions against another learner's recorded run.
+// Levels 1–5 with stars: win at your top level = +1 star, loss = −1 star (never below the level),
+// 3 stars unlock the next level; past Level 5 stars keep counting. No real-world ranks.
 // Nobody is live. Each finished fight is saved (questions, right/wrong,
 // seconds per answer) and becomes an opponent for the next player at the
 // same rank, replayed answer by answer. Win and you move up the ladder.
-// Before real runs exist at a rank, the opponent is the Med100 practice
+// Before real runs exist at a level, the opponent is the Med100 practice
 // bot, and the screen says so. Runs, live rooms and who's online go through
 // The Tract's edge server (fight-live.js; no Firebase). If it is unreachable,
 // the fight still works against the bot and nothing is saved.
@@ -13,13 +15,17 @@ import { track } from '../core/track.js';
 import { getQuestionBank } from '../data/questions.js';
 import { ICU_QUESTIONS } from '../data/icu/questions.js';
 import { pixText } from '../core/pixfont.js';
+import { snapshot, write } from '../core/store.js';
 import { createRoom, peekRoom, joinRoom, startRoom, sendAnswer, watchRoom, heartbeat, goOffline, watchOnline, watchInvites, declineRoom, playerId, fetchRunsLive, saveRunLive } from './fight-live.js';
 
 const SHEET = { me: 'img/fight/s-me.png', opp: 'img/fight/s-opp.png', bot: 'img/fight/s-bot.png' };
 const POSE = { idle: 0, punch: 2, hit: 3, ko: 4 };
 
 const ROUNDS = 5; // questions per fight
-const RANKS = ['Intern', 'Resident', 'Specialist', 'Consultant', 'Professor'];
+const RANKS = ['Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5'];
+const STARS_UP = 3; // stars needed to unlock the next level
+const TOP = RANKS.length - 1;
+const starLine = (n, of = STARS_UP) => '★'.repeat(Math.min(n, of)) + '☆'.repeat(Math.max(0, of - n));
 // Each level sets the question difficulty and the seconds per question.
 const LEVELS = [
   { diff: ['Foundational'], secs: 20, blurb: 'Core facts' },
@@ -65,8 +71,17 @@ const flag = (cc) => cc === 'BOT' ? '🤖' : cc && cc.length === 2 ? String.from
 let regionNames = null;
 const countryName = (cc) => { try { regionNames = regionNames || new Intl.DisplayNames(['en'], { type: 'region' }); return regionNames.of(cc); } catch { return cc; } };
 
-function load() { try { return JSON.parse(localStorage.getItem(LS) || '{}'); } catch { return {}; } }
-function save(p) { try { localStorage.setItem(LS, JSON.stringify(p)); } catch { /* private mode */ } }
+function load() {
+  let p = {}; try { p = JSON.parse(localStorage.getItem(LS) || '{}'); } catch { /* private mode */ }
+  const remote = (snapshot().profile || {}).fight;
+  if (remote && ((remote.tier | 0) > (p.tier | 0) || ((remote.tier | 0) === (p.tier | 0) && (remote.stars | 0) > (p.stars | 0)))) p = { ...p, ...remote };
+  return p;
+}
+function save(p) {
+  try { localStorage.setItem(LS, JSON.stringify(p)); } catch { /* private mode */ }
+  const { nick, country, tier, stars, wins, fights, pick, muted } = p;
+  try { write([{ op: 'set', coll: 'profile', id: 'me', body: { fight: { nick, country, tier, stars, wins, fights, pick, muted } }, merge: true }]); } catch { /* no account yet */ }
+}
 
 function shuffle(a) { return a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((x) => x[1]); }
 
@@ -139,7 +154,7 @@ async function resultCard({ win, me, opp, a, b }) {
   x.fillStyle = '#0b0d16'; x.fillRect(0, 0, W, H);
   const [bg, sMe, sOpp, title, big] = await Promise.all([
     loadImg('img/fight/bg.png'), loadImg(SHEET.me), loadImg(opp.bot ? SHEET.bot : SHEET.opp),
-    loadImg(pixText('MEDICAL FIGHT', { scale: 12 })), loadImg(pixText(win ? 'K.O.' : 'DEFEAT', { scale: 16 })),
+    loadImg(pixText('MORTAL ROUNDS', { scale: 12 })), loadImg(pixText(win ? 'K.O.' : 'DEFEAT', { scale: 16 })),
   ]);
   x.drawImage(title, (W - title.width) / 2, 60);
   const sy = 230, sh = 472; x.drawImage(bg, 0, sy, W, sh);
@@ -172,7 +187,7 @@ async function resultCard({ win, me, opp, a, b }) {
 export function renderFight(root) {
   let prof = load();
   prof.tier = Math.min(Math.max(prof.tier | 0, 0), RANKS.length - 1);
-  let rank = Number.isInteger(prof.pick) ? Math.min(Math.max(prof.pick, 0), RANKS.length - 1) : prof.tier;
+  let rank = Number.isInteger(prof.pick) ? Math.min(Math.max(prof.pick, 0), prof.tier) : prof.tier;
   const challenge = readChallenge();
   let shareMsg = '', draftNick = '', draftCc = '';
   const roomCode = (location.hash.match(ROOM_RE) || [])[1] || null;
@@ -210,23 +225,26 @@ export function renderFight(root) {
     if (invites.length && (phase === 'lobby' || phase === 'result')) { tick(muted, true); try { navigator.vibrate && navigator.vibrate(120); } catch { /* none */ } }
   }   // room: { code, role: 'ah'|'ag', unsub, data }
   if (roomCode) peekRoom(roomCode).then((d) => { roomHost = d ? d.host : false; if (phase === 'lobby') draw(); }).catch(() => { roomHost = false; roomErr = 'Live play server unreachable right now.'; if (phase === 'lobby') draw(); });
-  let tierBefore = 0, muted = !!prof.muted, timer = null, phase = 'lobby', opp = null, qs = [], i = 0, mine = [], picked = null, t0 = 0, oppShown = false, saved = null, finishCalled = false;
+  let starNote = '', tierBefore = 0, muted = !!prof.muted, timer = null, phase = 'lobby', opp = null, qs = [], i = 0, mine = [], picked = null, t0 = 0, oppShown = false, saved = null, finishCalled = false;
 
   const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
   const me = () => ({ nick: prof.nick || 'You', country: prof.country || '' });
 
   function ladder() {
-    return `<div class="fx-levels" role="radiogroup" aria-label="Choose your level">${RANKS.map((r, k) => `<button class="fx-lv${k === rank ? ' now' : ''}${k < prof.tier ? ' done' : ''}" data-rank="${k}" role="radio" aria-checked="${k === rank}">
+    return `<div class="fx-levels" role="radiogroup" aria-label="Choose your level">${RANKS.map((r, k) => {
+      const locked = k > prof.tier, top = k === prof.tier;
+      return `<button class="fx-lv${k === rank ? ' now' : ''}${k < prof.tier ? ' done' : ''}${locked ? ' locked' : ''}" data-rank="${k}" role="radio" aria-checked="${k === rank}" ${locked ? 'aria-disabled="true"' : ''}>
       <span class="lv-n">LV${k + 1}</span><span class="lv-t"><b>${r}</b><small>${LEVELS[k].blurb} · ${LEVELS[k].secs}s</small></span>
-      <span class="lv-pips">${'<i class="on"></i>'.repeat(k + 1)}${'<i></i>'.repeat(4 - k)}</span>${k < prof.tier ? '<span class="lv-ok">✓</span>' : ''}</button>`).join('')}</div>`;
+      ${locked ? '<span class="lv-lock" aria-label="Locked">🔒</span>' : top ? `<span class="lv-stars" aria-label="${prof.stars | 0} stars">${k === TOP ? `★ ${prof.stars | 0}` : starLine(prof.stars | 0)}</span>` : '<span class="lv-ok">✓</span>'}</button>`;
+    }).join('')}</div>`;
   }
 
   function lobby() {
     const need = !prof.nick || !prof.country;
     const hero = `<div class="cb fx-hero"><div class="cb-floor"><div class="cb-spr me p-idle" style="background-image:url(${SHEET.me})"></div><div class="cb-spr opp p-idle" style="background-image:url(${SHEET.opp})"></div></div>
-      <div class="cb-text"><img src="${pixText('MEDICAL FIGHT', { scale: 5 })}" alt="Medical Fight"></div></div>`;
-    return `<div id="fx-inv">${invitesHtml()}</div>${hero}<div class="page-heading"><span class="page-eyebrow">Medical Fight</span><h2>Five questions. One opponent.</h2>
-      <p>Pick a doctor who is online and fight live, or face a recorded run. Same five questions for both of you. Win and you move up a rank.</p></div>
+      <div class="cb-text"><img src="${pixText('MORTAL ROUNDS', { scale: 4 })}" alt="Mortal Rounds"></div></div>`;
+    return `<div id="fx-inv">${invitesHtml()}</div>${hero}<div class="page-heading"><span class="page-eyebrow">Mortal Rounds</span><h2>Five questions. One opponent.</h2>
+      <p>Pick a doctor who is online and fight live, or face a recorded run. Same five questions for both of you. Win at your top level to earn a star; three stars open the next level.</p></div>
       ${ladder()}
       <section class="panel fx-card fx-onl-card"><div class="panel-head"><h3><i class="fx-dot"></i>Online now</h3></div><div id="fx-onl">${onlineHtml()}</div></section>
       <section class="panel fx-card">
@@ -234,7 +252,7 @@ export function renderFight(root) {
           <label>Fighter name<input id="fx-nick" maxlength="18" placeholder="e.g. Dr Sara" value="${esc(prof.nick || draftNick)}"></label>
           <label>Country<select id="fx-cc"><option value="">Choose…</option>${COUNTRIES.map((c) => `<option value="${c}"${(prof.country || draftCc) === c ? ' selected' : ''}>${flag(c)} ${esc(countryName(c))}</option>`).join('')}</select></label>
           <p class="fx-small">Other players see this name and flag, never your email.</p></div>` :
-          `<div class="fx-me"><span class="fx-flag">${flag(prof.country)}</span><div><strong>${esc(prof.nick)}</strong><small>${RANKS[prof.tier]} · ${prof.wins | 0} wins</small></div><button class="btn btn-ghost btn-sm" id="fx-edit">Edit</button></div>`}
+          `<div class="fx-me"><span class="fx-flag">${flag(prof.country)}</span><div><strong>${esc(prof.nick)}</strong><small>${RANKS[prof.tier]} · ${prof.tier === TOP ? '★ ' + (prof.stars | 0) : starLine(prof.stars | 0)} · ${prof.wins | 0} wins</small></div><button class="btn btn-ghost btn-sm" id="fx-edit">Edit</button></div>`}
         ${roomCode ? (roomHost ? `<div class="fx-chal"><span class="fx-flag">${flag(roomHost.country)}</span><div><strong>${esc(roomHost.nick)} is waiting in room ${roomCode}</strong><small>Live: you both play the same 5 questions now.</small></div></div>
         <button class="btn btn-signal" id="fx-join">Join the live fight</button>` : roomHost === false ? `<p class="fx-small">Room ${roomCode} was not found or has closed. ${esc(roomErr)}</p>` : `<p class="fx-small">Opening room ${roomCode}…</p>`) : ''}
         ${challenge ? `<div class="fx-chal"><span class="fx-flag">${flag(challenge.country)}</span><div><strong>${esc(challenge.nick)} challenged you</strong><small>Their score: ${challenge.score}. Same 5 questions.</small></div></div>
@@ -245,7 +263,7 @@ export function renderFight(root) {
         <button class="fx-mute" id="fx-mute">${muted ? 'Sound off' : 'Sound on'}</button>
       </section>
       <p class="fx-small">Want to play a friend? Finish a fight, then tap "Challenge a friend". They get the same five questions against your run.</p>
-      <p class="fx-small">${ROUNDS} questions. A right answer scores 100, plus up to 100 for speed. With no one online, you face recorded runs; until a rank has runs, the Med100 practice bot.</p><p class="fx-small" style="opacity:.6">Fight v31</p>`;
+      <p class="fx-small">${ROUNDS} questions. A right answer scores 100, plus up to 100 for speed. With no one online, you face recorded runs; until a level has runs, the Med100 practice bot.</p><p class="fx-small" style="opacity:.6">Rounds v32</p>`;
   }
 
   // ---- the cabinet: HUD + stage + overlay text ----
@@ -314,7 +332,7 @@ export function renderFight(root) {
       <div id="fx-inv">${invitesHtml()}</div>
       <section class="panel fx-res ${win ? 'win' : 'lose'}"><div class="fx-big">${win ? 'You win' : 'You lose'}</div>
       <div class="fx-line">${a} – ${b}</div>
-      <p>${opp.live ? (win ? `You beat ${esc(opp.nick)} live.` : `${esc(opp.nick)} wins this one. Rematch?`) : opp.friend ? (win ? `You beat ${esc(opp.nick)}'s run.` : `${esc(opp.nick)} wins this one.`) : win ? (rank === RANKS.length - 1 && tierBefore === RANKS.length - 1 ? `Professor rank held. ${prof.wins | 0} wins.` : `Next up: <b>${RANKS[rank]}</b>.`) : `Missed questions are the ones to read up on.`}</p>
+      <p>${opp.live ? (win ? `You beat ${esc(opp.nick)} live.` : `${esc(opp.nick)} wins this one. Rematch?`) : opp.friend ? (win ? `You beat ${esc(opp.nick)}'s run.` : `${esc(opp.nick)} wins this one.`) : (starNote || (win ? 'Nice fight.' : 'Missed questions are the ones to read up on.'))}</p>${!opp.friend && !opp.live && starNote && !win ? '<p class="fx-small">Missed questions are the ones to read up on.</p>' : ''}
       <button class="btn btn-primary" id="fx-share">Share your result · challenge a friend</button>
       <p class="fx-small" id="fx-sharemsg" aria-live="polite">${esc(shareMsg)}</p>
       <p class="fx-small">${saved === true ? 'Your run is saved: you are now an opponent for someone else.' : saved === false ? 'Your run could not be saved this time.' : ''}</p>
@@ -366,7 +384,7 @@ export function renderFight(root) {
   function intro(step) {
     return `${cabinet({ myPts: 0, oppPts: 0, text: step === 2 ? 'FIGHT!' : 'ROUND 1', fx: step === 2 ? 'flash' : 'enter' })}
       <div class="fx-vsline"><span>${flag(me().country)} <b>${esc(me().nick)}</b> · ${opp.live ? 'live' : opp.friend ? 'friend challenge' : RANKS[rank]}</span><em>VS</em>
-      <span>${opp.bot ? 'Practice bot · no recorded runs at this rank yet' : opp.live ? `${flag(opp.country)} <b>${esc(opp.nick)}</b> · live now` : opp.friend ? `${flag(opp.country)} <b>${esc(opp.nick)}</b> · their run` : `${flag(opp.country)} <b>${esc(opp.nick)}</b> · ${ago(opp.createdAt)}`}</span></div>`;
+      <span>${opp.bot ? 'Practice bot · no recorded runs at this level yet' : opp.live ? `${flag(opp.country)} <b>${esc(opp.nick)}</b> · live now` : opp.friend ? `${flag(opp.country)} <b>${esc(opp.nick)}</b> · their run` : `${flag(opp.country)} <b>${esc(opp.nick)}</b> · ${ago(opp.createdAt)}`}</span></div>`;
   }
 
   function startClock() {
@@ -420,13 +438,20 @@ export function renderFight(root) {
     const ta = mine.reduce((n, x) => n + x.t, 0), tb = opp.answers.reduce((n, x) => n + x.t, 0);
     const win = a > b || (a === b && ta < tb), tier = rank; tierBefore = prof.tier;
     prof.fights = (prof.fights | 0) + 1;
-    if (win && !opp.friend) {
-      prof.wins = (prof.wins | 0) + 1;
-      if (rank >= prof.tier) prof.tier = Math.min(rank + 1, RANKS.length - 1);
-      rank = Math.min(rank + 1, RANKS.length - 1); prof.pick = rank;
+    starNote = '';
+    if (!opp.friend) {
+      if (win) prof.wins = (prof.wins | 0) + 1;
+      if (rank === prof.tier) {
+        if (win) {
+          prof.stars = (prof.stars | 0) + 1;
+          if (prof.tier < TOP && prof.stars >= STARS_UP) { prof.tier += 1; prof.stars = 0; rank = prof.tier; starNote = `LEVEL UP! <b>${RANKS[prof.tier]}</b> unlocked: harder questions, ${LEVELS[prof.tier].secs} seconds each.`; }
+          else starNote = prof.tier === TOP ? `+1 star · <b>★ ${prof.stars}</b> at Level 5.` : `+1 star · <b>${starLine(prof.stars)}</b> · ${STARS_UP - prof.stars} more to ${RANKS[prof.tier + 1]}.`;
+        } else if ((prof.stars | 0) > 0) { prof.stars -= 1; starNote = `−1 star · ${prof.tier === TOP ? '★ ' + prof.stars : starLine(prof.stars)}. Win the next one to get it back.`; }
+      } else if (win) starNote = `Practice win at ${RANKS[rank]}. Stars come from your top level (${RANKS[prof.tier]}).`;
+      prof.pick = rank;
     }
     save(prof); recordActivity();
-    track(`fight/${win ? 'win' : 'lose'}/${opp.live ? 'live' : opp.friend ? 'friend' : RANKS[tier].toLowerCase()}${opp.bot ? '-bot' : ''}`);
+    track(`fight/${win ? 'win' : 'lose'}/${opp.live ? 'live' : opp.friend ? 'friend' : 'lv' + (tier + 1)}${opp.bot ? '-bot' : ''}`);
     phase = 'result'; leaveRoom(); draw();
     if (win) boom(muted);
     if (prof.nick && prof.country && !opp.friend) {
@@ -481,13 +506,14 @@ export function renderFight(root) {
     });
     $('#fx-leave') && ($('#fx-leave').onclick = () => { leaveRoom(); phase = 'lobby'; draw(); });
     $('#fx-roomshare') && ($('#fx-roomshare').onclick = async () => {
-      const url = `${location.origin}${location.pathname}#/fight?room=${room.code}`, text = `Medical Fight, live: join my room ${room.code}`;
+      const url = `${location.origin}${location.pathname}#/fight?room=${room.code}`, text = `Mortal Rounds, live: join my room ${room.code}`;
       let msg = '';
-      try { if (navigator.share) { await navigator.share({ title: 'Medical Fight', text, url }); msg = 'Sent. Waiting for them to join.'; } else { await navigator.clipboard.writeText(`${text} ${url}`); msg = 'Link copied. Paste it in WhatsApp.'; } }
+      try { if (navigator.share) { await navigator.share({ title: 'Mortal Rounds', text, url }); msg = 'Sent. Waiting for them to join.'; } else { await navigator.clipboard.writeText(`${text} ${url}`); msg = 'Link copied. Paste it in WhatsApp.'; } }
       catch (e) { if (e && e.name === 'AbortError') return; msg = url; }
       const m = $('#fx-roommsg'); if (m) m.textContent = msg;
     });
     root.querySelectorAll('.fx-lv').forEach((b) => b.addEventListener('click', () => {
+      if (b.classList.contains('locked')) { b.classList.add('nudge'); setTimeout(() => b.classList.remove('nudge'), 400); return; }
       const n = $('#fx-nick'), c = $('#fx-cc'); if (n) draftNick = n.value; if (c) draftCc = c.value;
       rank = Number(b.dataset.rank); prof.pick = rank; save(prof);
       if (phase === 'lobby') { root.querySelectorAll('.fx-lv').forEach((x) => { const on = Number(x.dataset.rank) === rank; x.classList.toggle('now', on); x.setAttribute('aria-checked', on); }); const g = $('#fx-go'); if (g && !challenge && !roomCode) g.textContent = `Fight at ${RANKS[rank]}`; }
@@ -502,14 +528,14 @@ export function renderFight(root) {
       const url = `${location.origin}${location.pathname}#/fight?c=${b64({ n: prof.nick, c: prof.country, t: rank, q: qs.map(qKey), a: mine.map((x) => [x.c ? 1 : 0, x.t]) })}`;
       const a = scoreOf(mine), b = scoreOf(opp.answers);
       const win = a > b || (a === b && mine.reduce((n, x) => n + x.t, 0) < opp.answers.reduce((n, x) => n + x.t, 0));
-      const text = `I scored ${a} in Med100 Medical Fight. Same 5 questions, can you beat me?`;
+      const text = `I scored ${a} in Mortal Rounds on Med100. Same 5 questions, can you beat me?`;
       const m = $('#fx-sharemsg'); if (m) m.textContent = 'Preparing your card…';
       track('fight/challenge-sent');
       let file = null;
       try { const blob = await resultCard({ win, me: me(), opp, a, b }); file = new File([blob], 'medical-fight.png', { type: 'image/png' }); } catch { /* card is optional */ }
       try {
         if (file && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: `${text} ${url}` }); shareMsg = 'Sent.'; }
-        else if (navigator.share) { await navigator.share({ title: 'Medical Fight', text, url }); shareMsg = 'Sent.'; }
+        else if (navigator.share) { await navigator.share({ title: 'Mortal Rounds', text, url }); shareMsg = 'Sent.'; }
         else { await navigator.clipboard.writeText(`${text} ${url}`); shareMsg = 'Link copied. Paste it in WhatsApp.'; }
       } catch (e) { if (e && e.name === 'AbortError') { shareMsg = ''; } else shareMsg = 'Could not share. Copy this link: ' + url; }
       if (m) m.textContent = shareMsg;

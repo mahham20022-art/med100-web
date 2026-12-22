@@ -1129,3 +1129,11 @@ input[type=range]{width:100%;accent-color:var(--signal)}
 .keyrow{display:flex;gap:8px;flex-wrap:wrap}
 .pf-name{font:inherit;border:1px solid rgba(0,0,0,.15);border-radius:8px;padding:5px 8px;width:150px;text-align:right;background:transparent;color:inherit}
 .auth-note{font-size:12px;opacity:.7}
+
+/* Mortal Rounds levels: locked levels and stars */
+.fx-lv.locked{opacity:.45;filter:grayscale(1);cursor:not-allowed}
+.fx-lv .lv-lock{font-size:16px;margin-left:auto}
+.fx-lv .lv-stars{margin-left:auto;font:700 15px/1 system-ui,sans-serif;color:#f5b301;letter-spacing:1px;white-space:nowrap}
+.fx-lv.nudge{animation:lvnudge .35s}
+@keyframes lvnudge{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+.arena-stars{color:#f5b301;font-size:.85em;letter-spacing:1px;margin-left:4px}
