@@ -41,6 +41,7 @@ export function renderProfile(root, { onSignOut }) {
         <details><summary class="fx-small">I have a key link</summary><form id="pf-key" class="auth-restore"><input id="pf-key-in" autocomplete="off" placeholder="Paste your key link"><button class="btn btn-outline btn-sm">Open</button></form></details>
         <p class="keep-msg" data-hmsg hidden></p>
       </div>`}
+      ${window.TractInstall && !matchMedia('(display-mode: standalone)').matches && !navigator.standalone ? `<div class="card"><strong>Put Med100 on your home screen</strong><p class="fx-small">Opens full screen in one tap, like an app. Your streak and Mortal Rounds stay one tap away.</p><button class="btn btn-outline btn-sm" id="pf-install">Add to home screen</button></div>` : ''}
       <div data-out>
         <button id="btn-signout" class="btn btn-outline">Sign out of this device</button>
       </div>`;
@@ -68,6 +69,7 @@ export function renderProfile(root, { onSignOut }) {
       if (!isKey(k)) { hsay('That does not look like a Med100 key. Paste the whole key link you saved.'); return; }
       try { await useKey(k); track('account/restore'); location.reload(); } catch (e) { hsay(e.message); }
     });
+    root.querySelector('#pf-install')?.addEventListener('click', () => { try { window.TractInstall.show(); track('install/profile'); } catch { /* not ready */ } });
     root.querySelector('#pf-pw')?.addEventListener('submit', async (ev) => {
       ev.preventDefault(); const b = ev.target.querySelector('button'); b.disabled = true;
       try { await changePassword(root.querySelector('#pf-old').value, root.querySelector('#pf-new').value); say('Password changed.'); ev.target.reset(); }
