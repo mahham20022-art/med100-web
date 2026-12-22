@@ -5,7 +5,7 @@ import { pixText } from '../core/pixfont.js';
 import { state, subscribe } from '../state.js';
 import { computeStreaks } from '../core/streaks.js';
 import { dailyStreak, activeDates } from '../core/activity.js';
-import { icuTopicLabel } from '../data/icu/questions.js';
+import { icuTopicLabel } from '../data/icu/topics.js';
 import { getDay, getDayByTopicId } from '../data/curriculum.js';
 import { getQuestionsForTopic } from '../data/questions.js';
 import { relativeTime } from '../core/time.js';

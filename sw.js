@@ -3,7 +3,14 @@
 // but the old broken version kept showing" earlier in this same
 // project's history. Network-first means: online, you always get the
 // current deploy; offline, you fall back to whatever was last cached.
-const CACHE_NAME = 'med100-rhythm-v53';
+// Two caches. The shell (HTML, manifest, images) is network-first, as below, and is
+// renamed per build. Content-hashed files in build/ never change once written, so
+// they are cache-first and kept across deploys: a deploy re-downloads only the
+// chunks that changed. scripts/build.mjs fills BUILD, SHELL_FILES and HASHED_FILES
+// in CI; the lists below are for running the plain source locally.
+const BUILD = 'dev';
+const CACHE_NAME = 'med100-shell-' + BUILD;
+const ASSETS = 'med100-assets';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -63,6 +70,7 @@ const SHELL_FILES = [
   './js/data/days/early-sources.js',
   './js/data/days/related.js',
   './js/data/icu/questions.js',
+  './js/data/icu/topics.js',
   './js/features/icu.js',
   './js/data/days/cardiology.js',
   './js/data/days/pulmonology.js',
@@ -78,37 +86,49 @@ const SHELL_FILES = [
   './js/data/days/emergency.js',
   './js/data/demo-data.js',
 ];
+const HASHED_FILES = [];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_FILES)).catch((err) => {
-      console.error('[sw] precache failed:', err);
+  event.waitUntil(Promise.all([
+    caches.open(CACHE_NAME).then((c) => c.addAll(SHELL_FILES)),
+    caches.open(ASSETS).then(async (c) => {
+      const have = new Set((await c.keys()).map((r) => new URL(r.url).pathname));
+      const need = HASHED_FILES.filter((f) => !have.has(new URL(f, self.location).pathname));
+      return c.addAll(need);
     }),
-  );
+  ]).catch((err) => console.error('[sw] precache failed:', err)));
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((names) =>
-      Promise.all(names.filter((n) => n.startsWith('med100-') && n !== CACHE_NAME).map((n) => caches.delete(n))),
-    ),
-  );
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names.filter((n) => n.startsWith('med100-') && n !== CACHE_NAME && n !== ASSETS).map((n) => caches.delete(n)));
+    if (HASHED_FILES.length) {
+      const keep = new Set(HASHED_FILES.map((f) => new URL(f, self.location).pathname));
+      const c = await caches.open(ASSETS);
+      await Promise.all((await c.keys()).filter((r) => !keep.has(new URL(r.url).pathname)).map((r) => c.delete(r)));
+    }
+  })());
   self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  // Never intercept cross-origin requests (Firebase/gstatic/fonts) —
-  // only the app's own same-origin shell files are cached here.
-  if (new URL(event.request.url).origin !== self.location.origin) return;
-
+  const url = new URL(event.request.url);
+  // Never intercept cross-origin requests; only the app's own files are cached here.
+  if (url.origin !== self.location.origin) return;
+  // API calls (accounts, live play) always go to the network.
+  if (/^\/(med-api|acct-api|fight-api)\//.test(url.pathname)) return;
+  if (url.pathname.includes('/build/')) {
+    event.respondWith(caches.open(ASSETS).then(async (c) => (await c.match(event.request)) || fetch(event.request).then((r) => { if (r.ok) c.put(event.request, r.clone()); return r; })));
+    return;
+  }
   event.respondWith(
     // no-cache: always revalidate with the server, so a deploy shows up on the next open
     (event.request.mode === 'navigate' ? fetch(event.request.url, { cache: 'no-cache' }) : fetch(event.request, { cache: 'no-cache' }))
       .then((response) => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        if (response.ok) { const copy = response.clone(); caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)); }
         return response;
       })
       .catch(() => caches.match(event.request)),

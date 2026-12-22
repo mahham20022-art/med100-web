@@ -4,7 +4,8 @@
 // references, balanced answer positions). ICU_EDITS lists every change. Not yet reviewed
 // by the editor: set ICU_REVIEW when he signs it off.
 export const ICU_REVIEW = { status: 'unreviewed' };
-export const ICU_TOPICS = [{"name":"RSI / Airway","slug":"rsi-airway"},{"name":"ABG / Acid-Base","slug":"abg-acid-base"},{"name":"Sepsis","slug":"sepsis"},{"name":"ARDS","slug":"ards"},{"name":"Hemodynamics","slug":"hemodynamics"},{"name":"Scores","slug":"scores"},{"name":"Toxicology","slug":"toxicology"},{"name":"Neurology","slug":"neurology"},{"name":"Electrolytes","slug":"electrolytes"},{"name":"Cardiac Arrest / ACLS","slug":"cardiac-arrest-acls"},{"name":"Cardiac","slug":"cardiac"},{"name":"Antibiotics","slug":"antibiotics"},{"name":"CRRT / Renal","slug":"crrt-renal"},{"name":"Thrombolysis","slug":"thrombolysis"},{"name":"Transfusion","slug":"transfusion"},{"name":"OB Emergencies","slug":"ob-emergencies"},{"name":"Burns","slug":"burns"},{"name":"Trauma","slug":"trauma"},{"name":"Endocrine Emergencies","slug":"endocrine-emergencies"},{"name":"GI Emergencies","slug":"gi-emergencies"},{"name":"Nutrition","slug":"nutrition"},{"name":"Weaning","slug":"weaning"},{"name":"Delirium / Sedation","slug":"delirium-sedation"}];
+import { ICU_TOPICS, icuTopicLabel } from './topics.js';
+export { ICU_TOPICS, icuTopicLabel };
 export const ICU_QUESTIONS = [
  {
   "id": "rsi-01",
@@ -2127,4 +2128,3 @@ export const ICU_EDITS = [
   "when": "2026-12"
  }
 ];
-export const icuTopicLabel = (topicId) => { const s = String(topicId || '').replace(/^icu:/, ''); const t = ICU_TOPICS.find((x) => x.slug === s); return t ? 'ICU · ' + t.name : null; };

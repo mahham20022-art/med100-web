@@ -18,18 +18,24 @@ import { renderDashboard } from './features/dashboard.js';
 import { renderChallenge } from './features/challenge.js';
 import { renderTopics, renderTopicDetail } from './features/topics.js';
 import { renderMastery } from './features/mastery.js';
-import { renderMockExam } from './features/mock-exam.js';
 import { renderTeaching } from './features/teaching.js';
 import { renderReviews } from './features/reviews.js';
 import { renderNotes } from './features/notes.js';
 import { renderProgress } from './features/analytics.js';
 import { renderAbout } from './features/about.js';
-import { renderIcu } from './features/icu.js';
-import { renderFight } from './features/fight.js';
 import { renderProfile } from './features/profile.js';
 import { ON_OLD_HOST, moveFromOldHost, takeIncomingMove, finishIncomingMove } from './core/move.js';
 import { toast } from './features/guest-link.js';
 import { track } from './core/track.js';
+import { loadBanks } from './data/questions.js';
+
+// Heavy screens load their code (and the question banks) only when opened.
+// If the reader moves on while it loads, the stale screen is not drawn.
+const lazy = (load) => async (...args) => { const at = location.hash; const [fn] = await Promise.all([load(), loadBanks()]); if (location.hash !== at) return; return fn(...args); };
+const renderMockExam = lazy(async () => (await import('./features/mock-exam.js')).renderMockExam);
+const renderIcu = lazy(async () => (await import('./features/icu.js')).renderIcu);
+const renderFight = lazy(async () => (await import('./features/fight.js')).renderFight);
+const withBanks = (fn) => lazy(async () => fn);
 
 const $ = (id) => document.getElementById(id);
 
@@ -167,7 +173,7 @@ function registerRoutes() {
   route('/mastery/:day', ({ day }) => {
     title.textContent = 'Question Practice';
     updateNavHighlight();
-    return renderMastery(view, day);
+    return withBanks(renderMastery)(view, day);
   });
   route('/teaching/:day', ({ day }) => {
     title.textContent = 'Teaching Mode';
@@ -177,7 +183,7 @@ function registerRoutes() {
   route('/reviews', () => {
     title.textContent = 'Review Queue';
     updateNavHighlight();
-    return renderReviews(view);
+    return withBanks(renderReviews)(view);
   });
   route('/notes', () => {
     title.textContent = 'Notes';
@@ -240,6 +246,9 @@ async function main() {
     setupSubscriptions(user.uid);
     showApp();
     if (!routerStarted) { routerStarted = true; startRouter('/dashboard'); }
+    // Warm the question banks once the first screen is up; screens that count questions redraw once.
+    const warm = () => loadBanks().then(() => { if (['/dashboard', '/progress'].includes(currentRoutePath())) navigate(currentRoutePath()); }).catch(() => {});
+    (window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(warm);
     if (note) toast(note);
   }
 

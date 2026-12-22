@@ -1,17 +1,5 @@
 import { CURRICULUM } from './curriculum.js';
 import { LATER_QUESTIONS } from './days/index.js';
-import { NEURO_BANK } from './bank/neurology.js';
-import { CARDIO_BANK } from './bank/cardiology.js';
-import { RESP_BANK } from './bank/respiratory.js';
-import { RENAL_BANK } from './bank/renal.js';
-import { ENDO_BANK } from './bank/endocrine.js';
-import { ID_BANK } from './bank/infectious.js';
-import { GI_BANK } from './bank/gastro.js';
-import { RHEUM_BANK } from './bank/rheumatology.js';
-import { HEME_BANK } from './bank/haematology.js';
-import { PSYCH_BANK } from './bank/psychiatry.js';
-import { OBGYN_BANK } from './bank/obgyn.js';
-import { EM_BANK } from './bank/emergency.js';
 // A curated MCQ bank, written to match curriculum.js's real days. Not
 // sourced from Firestore's `mcqs`/`mcqAnswers` collections: those are
 // server-write-only and currently empty (the Editorial publish pipeline
@@ -488,7 +476,20 @@ QUESTIONS_BY_TOPIC['em-shock-1'].push(
 
 Object.assign(QUESTIONS_BY_TOPIC, LATER_QUESTIONS);
 // Audited banks replace the original items for their topics (Dec 2026).
-Object.assign(QUESTIONS_BY_TOPIC, NEURO_BANK, CARDIO_BANK, RESP_BANK, RENAL_BANK, ENDO_BANK, ID_BANK, GI_BANK, RHEUM_BANK, HEME_BANK, PSYCH_BANK, OBGYN_BANK, EM_BANK);
+// The 12 specialty banks (most of the app's weight) load on demand, in parallel,
+// as their own chunks: the dashboard and lessons never wait for them.
+let _banks = null, _banksLoaded = false;
+export const banksLoaded = () => _banksLoaded;
+export function loadBanks() {
+  return _banks || (_banks = Promise.all([
+    import('./bank/neurology.js'), import('./bank/cardiology.js'), import('./bank/respiratory.js'), import('./bank/renal.js'),
+    import('./bank/endocrine.js'), import('./bank/infectious.js'), import('./bank/gastro.js'), import('./bank/rheumatology.js'),
+    import('./bank/haematology.js'), import('./bank/psychiatry.js'), import('./bank/obgyn.js'), import('./bank/emergency.js'),
+  ]).then((mods) => {
+    for (const m of mods) for (const v of Object.values(m)) if (v && typeof v === 'object' && !Array.isArray(v)) Object.assign(QUESTIONS_BY_TOPIC, v);
+    _mixed.clear(); _banksLoaded = true;
+  }).catch((e) => { _banks = null; throw e; }));
+}
 
 export function getQuestionBank({ system = 'all', difficulty = 'all' } = {}) {
   return Object.entries(QUESTIONS_BY_TOPIC).flatMap(([topicId, items]) => {
