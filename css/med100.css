@@ -1167,3 +1167,4 @@ input[type=range]{width:100%;accent-color:var(--signal)}
 .first-steps li a::before{counter-increment:fs;content:counter(fs);position:absolute;left:18px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;font:700 14px var(--f-ui)}
 .first-steps li.done a::before{content:"✓";background:#1f8a4c}
 .first-steps b{font-size:15.5px}.first-steps span{font-size:13.5px;color:var(--muted)}
+.cb-rec{font-size:10px;letter-spacing:.08em;padding:1px 4px;border:1px solid currentColor;border-radius:3px;opacity:.8;vertical-align:1px}

@@ -146,8 +146,37 @@ async function fetchRuns(tier) {
 async function saveRun(run) {
   try { return await saveRunLive(run); } catch (e) { console.warn('[fight] run not saved', e && e.message); return false; }
 }
+// Questions you have already met in Mortal Rounds (last 400) are kept out of new fights
+// until you have seen the whole pool for your level.
+// The list travels with the account (profile.me.fightSeen), so a second phone or browser signed
+// in to the same account does not meet the same five questions again.
+const SEEN_K = 'med100_fight_seen';
+const seenList = () => {
+  let a = []; try { a = JSON.parse(localStorage.getItem(SEEN_K) || '[]'); } catch { /* private mode */ }
+  const r = ((snapshot().profile || {}).fightSeen) || [];
+  return [...new Set([...r, ...a])].slice(-400);
+};
+const seenSet = () => new Set(seenList());
+function markSeen(qids) {
+  const a = [...new Set([...seenList(), ...qids])].slice(-400);
+  try { localStorage.setItem(SEEN_K, JSON.stringify(a)); } catch { /* private mode */ }
+  try { write([{ op: 'set', coll: 'profile', id: 'me', body: { fightSeen: a }, merge: true }]); } catch { /* offline: kept locally */ }
+}
+function drawQs(lv) {
+  const pool = poolFor(lv), seen = seenSet(), fresh = pool.filter((q) => !seen.has(qKey(q)));
+  return shuffle(fresh.length >= ROUNDS ? fresh : pool).slice(0, ROUNDS);
+}
+// A recorded run is worth facing only if you have not already met its questions,
+// and runs that share one question set count once.
+function freshRuns(runs) {
+  const seen = seenSet(), sets = new Set();
+  return runs.filter((r) => {
+    const k = [...r.qids].sort().join('|'); if (sets.has(k)) return false; sets.add(k);
+    return r.qids.filter((q) => seen.has(q)).length <= 1;
+  });
+}
 function botRun(tier) {
-  const qs = shuffle(poolFor(tier)).slice(0, ROUNDS);
+  const qs = drawQs(tier);
   const acc = BOT_ACC[tier];
   const sec = LEVELS[tier].secs;
   const answers = qs.map(() => ({ c: Math.random() < acc, t: Math.round(sec * (0.3 + Math.random() * 0.55) * 1000) }));
@@ -156,10 +185,13 @@ function botRun(tier) {
 const pts = (a) => a && a.c ? 100 + Math.round(Math.max(0, LIMIT * 1000 - a.t) / (LIMIT * 1000) * 100) : 0;
 const scoreOf = (answers) => answers.reduce((n, a) => n + pts(a), 0);
 const ROOM_RE = /[?&]room=([A-Z0-9]{4})/;
+// Recorded runs must never look live. (createdAt is a number since the Firebase move; the old
+// Firestore check returned '' and the label vanished.)
 const ago = (ts) => {
-  const ms = ts && typeof ts.toMillis === 'function' ? ts.toMillis() : 0; if (!ms) return '';
+  const ms = typeof ts === 'number' ? ts : ts && typeof ts.toMillis === 'function' ? ts.toMillis() : 0;
+  if (!ms) return 'recorded run, not live';
   const d = Math.floor((Date.now() - ms) / 86400000);
-  return d <= 0 ? 'recorded today' : d === 1 ? 'recorded yesterday' : `recorded ${d} days ago`;
+  return `recorded run from ${d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'}, not live`;
 };
 
 
@@ -301,7 +333,7 @@ export function renderFight(root) {
       <div class="cb-hud">
         <div class="cb-side me"><div class="cb-name">${flag(me().country)} <b>${esc(me().nick)}</b></div>${bar(hp(oppPts), 'me')}</div>
         <div class="cb-clock" id="fx-clock">${clock}</div>
-        <div class="cb-side opp"><div class="cb-name"><b>${esc(opp.nick)}</b> ${flag(opp.country)}</div>${bar(hp(myPts), 'opp')}</div>
+        <div class="cb-side opp"><div class="cb-name">${!opp.live && !opp.bot ? '<small class="cb-rec">REPLAY</small> ' : ''}<b>${esc(opp.nick)}</b> ${flag(opp.country)}</div>${bar(hp(myPts), 'opp')}</div>
       </div>
       <div class="cb-floor">${spr('me', poseMe)}${spr('opp', poseOpp)}</div>
       ${fx.includes('spark') ? `<div class="cb-spark ${fx.includes('spark-me') ? 'at-me' : 'at-opp'}">${'<i></i>'.repeat(8)}</div>` : ''}
@@ -442,10 +474,12 @@ export function renderFight(root) {
       phase = 'search'; draw(); track('fight/search');
       const runs = await fetchRuns(rank);
       if (phase !== 'search') return;
-      const pool = runs && runs.length ? runs : null;
+      const fr = runs ? freshRuns(runs) : [];
+      const pool = fr.length ? fr : null;
       opp = pool ? pool[Math.floor(Math.random() * pool.length)] : botRun(rank);
     }
     LIMIT = LEVELS[Math.min(Math.max((opp.live ? opp.lvl : opp.friend ? opp.tier : rank) | 0, 0), 4)].secs;
+    markSeen(opp.qids);
     const byKey = new Map(bank().map((q) => [qKey(q), q]));
     // options shuffled per player: many bank questions list the right answer first
     qs = opp.qids.map((k) => { const q = byKey.get(k); const order = shuffle(q.options.map((_, n) => n)); return { ...q, options: order.map((n) => q.options[n]), correct: order.indexOf(q.correct) }; });
@@ -476,7 +510,9 @@ export function renderFight(root) {
     track(`fight/${win ? 'win' : 'lose'}/${opp.live ? 'live' : opp.friend ? 'friend' : 'lv' + (tier + 1)}${opp.bot ? '-bot' : ''}`);
     phase = 'result'; leaveRoom(); draw();
     if (win) boom(muted);
-    if (prof.nick && prof.country && !opp.friend) {
+    // Only fresh question sets are saved as runs: replaying a recorded run and saving it again
+    // is how the same five questions kept coming back.
+    if (prof.nick && prof.country && (opp.bot || opp.live)) {
       await Promise.all(pending).catch(() => {});
       saved = await saveRun({ uid: PLAYER().uid, nick: prof.nick, country: prof.country, tier, qids: qs.map(qKey), answers: mine, score: a });
       if (phase === 'result') draw();
@@ -513,7 +549,7 @@ export function renderFight(root) {
     $('#fx-live') && ($('#fx-live').onclick = async () => {
       if (!ready()) return;
       try {
-        const qids = shuffle(poolFor(rank)).slice(0, ROUNDS).map(qKey);
+        const qids = drawQs(rank).map(qKey);
         const code = await createRoom(PLAYER(), me(), qids, null, rank);
         room = { code, role: 'ah', data: null }; phase = 'room'; draw(); track('fight/live-create');
         room.unsub = watchRoom(code, onRoom, () => { roomErr = 'Lost the connection to the room.'; });
@@ -576,7 +612,7 @@ export function renderFight(root) {
     if (inv) {
       inv.disabled = true; audio();
       try {
-        const qids = shuffle(poolFor(rank)).slice(0, ROUNDS).map(qKey);
+        const qids = drawQs(rank).map(qKey);
         const code = await createRoom(PLAYER(), me(), qids, inv.dataset.invite, rank);
         room = { code, role: 'ah', data: null, to: inv.dataset.invite, toNick: inv.dataset.nick }; roomErr = ''; phase = 'room'; draw(); track('fight/live-invite');
         room.unsub = watchRoom(code, onRoom, () => {});
