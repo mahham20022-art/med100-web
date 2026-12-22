@@ -2,6 +2,7 @@
 // rhythm strip the learner writes; numbers appear only when they say
 // something (no rows of zeros for a new learner).
 import { packGrid } from '../core/pack.js';
+import { familyHtml } from './family.js';
 import { pixText } from '../core/pixfont.js';
 import { state, subscribe } from '../state.js';
 import { computeStreaks } from '../core/streaks.js';
@@ -228,6 +229,7 @@ function template() {
     ${toolsSection(nextDay)}
     ${performanceSection()}
     ${activitySection()}
+    <div class="panel">${familyHtml({ compact: true })}<p class="dash-about"><a href="#/about">About Med100</a> · <a href="https://thetract.org" target="_blank" rel="noopener">thetract.org</a></p></div>
   </div>`;
 }
 
