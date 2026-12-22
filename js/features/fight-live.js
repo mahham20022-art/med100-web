@@ -1,76 +1,121 @@
-// Live rooms for Medical Fight: two players, same five questions, at the same time.
-// A room is one Firestore doc, fightRooms/{CODE}; each side writes its own answers
-// (ah = host, ag = guest) and both listen with onSnapshot. Needs the fightRooms
-// rule in docs/FIGHT_RULES.md. No server code.
-import { getDb, getSdk } from '../core/firebase.js';
+// Live play for Medical Fight, without Firebase. One WebSocket to The Tract's edge server
+// (Durable Object "FightHub", source in thetract repo _src/fight/hub.js), deployed from GitHub.
+// Same API the fight screen used with Firestore: rooms, who's online, invites, recorded runs.
+// Players are anonymous browser ids (or the signed-in uid); only nickname + flag are shared.
 
-const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const ref = (code) => { const s = getSdk().store; return s.doc(getDb(), 'fightRooms', code); };
+const HOST = (typeof window !== 'undefined' && window.MED100_FIGHT_HOST) || 'https://med100.thetract.org'; // override only for local tests
+const WS_URL = HOST.replace(/^http/, 'ws') + '/fight-api/ws';
+const PID_KEY = 'med100_fight_pid';
 
-export async function createRoom(user, me, qids, to = null, lvl = 0) {
-  const s = getSdk().store;
-  for (let tries = 0; tries < 5; tries++) {
-    const code = Array.from({ length: 4 }, () => ABC[Math.floor(Math.random() * ABC.length)]).join('');
-    const r = ref(code);
-    const snap = await s.getDoc(r);
-    if (snap.exists()) continue;
-    await s.setDoc(r, { host: { uid: user.uid, nick: me.nick, country: me.country }, guest: null, to, qids, lvl, state: 'wait', ah: {}, ag: {}, createdAt: s.serverTimestamp() });
-    return code;
+export function playerId(user) {
+  if (user && user.uid) return user.uid;
+  let id = '';
+  try { id = localStorage.getItem(PID_KEY) || ''; } catch { /* private mode */ }
+  if (id.length < 8) {
+    id = 'p_' + Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
+    try { localStorage.setItem(PID_KEY, id); } catch { /* private mode */ }
   }
-  throw new Error('no free room code');
+  return id;
 }
 
-export async function peekRoom(code) {
-  const snap = await getSdk().store.getDoc(ref(code));
-  return snap.exists() ? snap.data() : null;
+let ws = null, ready = null, hello = null, retry = 0, retryTimer = null;
+const reqs = new Map(), roomSubs = new Map(), onlineSubs = new Set(), inviteSubs = new Set();
+let lastOnline = null, lastInvites = [];
+const wanted = () => hello || roomSubs.size || onlineSubs.size || inviteSubs.size;
+
+function connect() {
+  if (ws && ws.readyState <= 1) return ready;
+  ready = new Promise((ok, bad) => {
+    let opened = false;
+    try { ws = new WebSocket(WS_URL); } catch (e) { bad(e); return; }
+    ws.onopen = () => {
+      opened = true; retry = 0;
+      if (hello) ws.send(JSON.stringify(hello));
+      for (const code of roomSubs.keys()) ws.send(JSON.stringify({ t: 'watch', code }));
+      ok();
+    };
+    ws.onmessage = (ev) => {
+      let m; try { m = JSON.parse(ev.data); } catch { return; }
+      if ((m.t === 'ok' || m.t === 'err') && reqs.has(m.req)) {
+        const p = reqs.get(m.req); reqs.delete(m.req);
+        m.t === 'ok' ? p.ok(m.data) : p.bad(new Error(m.error || 'server error'));
+      } else if (m.t === 'room') { const subs = roomSubs.get(m.code); if (subs) subs.forEach((cb) => cb(m.room)); }
+      else if (m.t === 'online') { lastOnline = m.list || []; onlineSubs.forEach((cb) => cb(lastOnline)); }
+      else if (m.t === 'invites') { lastInvites = m.list || []; inviteSubs.forEach((cb) => cb(lastInvites)); }
+    };
+    ws.onerror = () => { if (!opened) bad(new Error('Live play server unreachable')); };
+    ws.onclose = () => {
+      for (const [, p] of reqs) p.bad(new Error('connection closed'));
+      reqs.clear();
+      if (!opened) bad(new Error('Live play server unreachable'));
+      ws = null;
+      if (wanted() && !retryTimer) retryTimer = setTimeout(() => { retryTimer = null; connect().catch(() => {}); }, Math.min(15000, 1000 * 2 ** retry++));
+    };
+  });
+  return ready;
 }
 
-export async function joinRoom(code, user, me) {
-  await getSdk().store.updateDoc(ref(code), { guest: { uid: user.uid, nick: me.nick, country: me.country } });
+async function call(msg) {
+  await connect();
+  const req = Math.random().toString(36).slice(2, 10);
+  return new Promise((ok, bad) => {
+    reqs.set(req, { ok, bad });
+    ws.send(JSON.stringify({ ...msg, req }));
+    setTimeout(() => { if (reqs.delete(req)) bad(new Error('timeout')); }, 8000);
+  });
 }
 
-export async function startRoom(code) {
-  await getSdk().store.updateDoc(ref(code), { state: 'go' });
-}
-
-export async function sendAnswer(code, role, i, a) {
-  await getSdk().store.updateDoc(ref(code), { [`${role}.${i}`]: { c: !!a.c, t: Math.round(a.t) } });
-}
-
+// ---- rooms ----
+export function createRoom(user, me, qids, to = null, lvl = 0) { return call({ t: 'create', qids, to, lvl }); }
+export function peekRoom(code) { return call({ t: 'peek', code }); }
+export function joinRoom(code) { return call({ t: 'join', code }); }
+export function startRoom(code) { return call({ t: 'start', code }); }
+export function sendAnswer(code, role, i, a) { return call({ t: 'answer', code, role, i, a: { c: !!a.c, t: Math.round(a.t) } }); }
+export function declineRoom(code) { return call({ t: 'decline', code }); }
 export function watchRoom(code, cb, onErr) {
-  return getSdk().store.onSnapshot(ref(code), (snap) => cb(snap.exists() ? snap.data() : null), onErr);
+  if (!roomSubs.has(code)) roomSubs.set(code, new Set());
+  roomSubs.get(code).add(cb);
+  connect().then(() => ws && ws.send(JSON.stringify({ t: 'watch', code }))).catch((e) => onErr && onErr(e));
+  return () => {
+    const s = roomSubs.get(code); if (!s) return;
+    s.delete(cb);
+    if (!s.size) { roomSubs.delete(code); if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'unwatch', code })); }
+    idleClose();
+  };
 }
 
-// ---- who's online: fightLobby/{uid}, refreshed every 20 s while the fight screen is open ----
-const ONLINE_MS = 60000;
+// ---- who's online + invites (pushed by the server; the 20 s heartbeat just refreshes "busy") ----
 export async function heartbeat(user, me, rank, busy = false) {
-  const s = getSdk().store;
-  await s.setDoc(s.doc(getDb(), 'fightLobby', user.uid), { nick: me.nick, country: me.country, rank, busy, seen: s.serverTimestamp() });
+  hello = { t: 'hello', pid: playerId(user), nick: me.nick, country: me.country, rank, busy };
+  await connect();
+  ws.send(JSON.stringify(hello));
 }
-export async function goOffline(user) {
-  const s = getSdk().store;
-  await s.deleteDoc(s.doc(getDb(), 'fightLobby', user.uid));
+export async function goOffline() {
+  hello = null;
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'bye' }));
+  idleClose();
 }
-export function watchOnline(myUid, cb, onErr) {
-  const s = getSdk().store;
-  const since = s.Timestamp.fromMillis(Date.now() - ONLINE_MS);
-  const q = s.query(s.collection(getDb(), 'fightLobby'), s.where('seen', '>', since), s.limit(40));
-  return s.onSnapshot(q, (snap) => {
-    const now = Date.now();
-    cb(snap.docs.filter((d) => d.id !== myUid).map((d) => ({ uid: d.id, ...d.data() }))
-      .filter((p) => p.seen && typeof p.seen.toMillis === 'function' && now - p.seen.toMillis() < ONLINE_MS));
-  }, onErr);
+export function watchOnline(myUid, cb) {
+  const f = (list) => cb(list.filter((p) => p.uid !== myUid));
+  onlineSubs.add(f);
+  if (lastOnline) f(lastOnline);
+  return () => { onlineSubs.delete(f); idleClose(); };
 }
-// ---- invites: a room created with `to`, waiting for that player to accept ----
-export function watchInvites(myUid, cb, onErr) {
-  const s = getSdk().store;
-  const q = s.query(s.collection(getDb(), 'fightRooms'), s.where('to', '==', myUid), s.limit(10));
-  return s.onSnapshot(q, (snap) => {
-    const now = Date.now();
-    cb(snap.docs.map((d) => ({ code: d.id, ...d.data() }))
-      .filter((r) => r.state === 'wait' && !r.guest && r.createdAt && typeof r.createdAt.toMillis === 'function' && now - r.createdAt.toMillis() < 120000));
-  }, onErr);
+export function watchInvites(myUid, cb) {
+  inviteSubs.add(cb);
+  if (lastInvites.length) cb(lastInvites);
+  return () => { inviteSubs.delete(cb); idleClose(); };
 }
-export async function declineRoom(code) {
-  await getSdk().store.updateDoc(ref(code), { state: 'declined' });
+function idleClose() { if (!wanted() && ws) { try { ws.close(); } catch { /* closed */ } ws = null; lastOnline = null; lastInvites = []; } }
+
+// ---- recorded runs (HTTP) ----
+export async function fetchRunsLive(tier) {
+  const r = await fetch(`${HOST}/fight-api/runs?tier=${tier}`, { cache: 'no-store' });
+  if (!r.ok) throw new Error('runs ' + r.status);
+  return r.json();
+}
+export async function saveRunLive(run) {
+  const r = await fetch(`${HOST}/fight-api/runs`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(run) });
+  if (!r.ok) throw new Error('save ' + r.status);
+  return true;
 }

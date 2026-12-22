@@ -3,18 +3,17 @@
 // seconds per answer) and becomes an opponent for the next player at the
 // same rank, replayed answer by answer. Win and you move up the ladder.
 // Before real runs exist at a rank, the opponent is the Med100 practice
-// bot, and the screen says so. Runs are stored in Firestore `fightRuns`
-// (needs the rule in docs/FIGHT_RULES.md); if the rule is missing, the
-// fight still works against the bot and nothing is saved.
+// bot, and the screen says so. Runs, live rooms and who's online go through
+// The Tract's edge server (fight-live.js; no Firebase). If it is unreachable,
+// the fight still works against the bot and nothing is saved.
 import { state } from '../state.js';
-import { getDb, getSdk } from '../core/firebase.js';
 import { recordActivity } from '../core/activity.js';
 import { esc } from '../core/dom.js';
 import { track } from '../core/track.js';
 import { getQuestionBank } from '../data/questions.js';
 import { ICU_QUESTIONS } from '../data/icu/questions.js';
 import { pixText } from '../core/pixfont.js';
-import { createRoom, peekRoom, joinRoom, startRoom, sendAnswer, watchRoom, heartbeat, goOffline, watchOnline, watchInvites, declineRoom } from './fight-live.js';
+import { createRoom, peekRoom, joinRoom, startRoom, sendAnswer, watchRoom, heartbeat, goOffline, watchOnline, watchInvites, declineRoom, playerId, fetchRunsLive, saveRunLive } from './fight-live.js';
 
 const SHEET = { me: 'img/fight/s-me.png', opp: 'img/fight/s-opp.png', bot: 'img/fight/s-bot.png' };
 const POSE = { idle: 0, punch: 2, hit: 3, ko: 4 };
@@ -47,6 +46,8 @@ const LS = 'med100_fight';
 const COUNTRIES = 'SA SD EG AE KW QA BH OM JO LB SY IQ YE LY TN DZ MA PS IN PK BD LK NP AF IR TR NG GH KE ET TZ UG ZA SO ER DJ GB IE US CA AU NZ DE FR IT ES PT NL BE CH AT SE NO DK FI PL RO GR UA RU MY ID SG PH CN JP KR BR MX AR CO CL PE'.split(' ');
 
 const bank = () => [...getQuestionBank(), ...icuPool()];
+// Who am I in live play: the signed-in uid, or an anonymous id kept in this browser.
+const PLAYER = () => ({ uid: playerId(state.user) });
 // Friend challenges travel in the link itself: no server needed.
 const b64 = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64 = (x) => JSON.parse(decodeURIComponent(escape(atob(x.replace(/-/g, '+').replace(/_/g, '/')))));
@@ -104,19 +105,14 @@ function call(text, muted) {
 // ---- runs ------------------------------------------------------------------
 async function fetchRuns(tier) {
   try {
-    const s = getSdk().store;
-    const snap = await s.getDocs(s.query(s.collection(getDb(), 'fightRuns'), s.where('tier', '==', tier), s.limit(60)));
-    const me = state.user && state.user.uid;
+    const runs = await fetchRunsLive(tier);
+    const me = PLAYER().uid;
     const ok = new Set(bank().map(qKey));
-    return snap.docs.map((d) => d.data()).filter((r) => r.uid !== me && Array.isArray(r.qids) && r.qids.length === ROUNDS && r.qids.every((k) => ok.has(k)) && Array.isArray(r.answers));
-  } catch (e) { console.warn('[fight] runs not readable (rule missing?)', e && e.code); return null; }
+    return runs.filter((r) => r.uid !== me && Array.isArray(r.qids) && r.qids.length === ROUNDS && r.qids.every((k) => ok.has(k)) && Array.isArray(r.answers));
+  } catch (e) { console.warn('[fight] runs not readable', e && e.message); return null; }
 }
 async function saveRun(run) {
-  try {
-    const s = getSdk().store;
-    await s.addDoc(s.collection(getDb(), 'fightRuns'), { ...run, createdAt: s.serverTimestamp() });
-    return true;
-  } catch (e) { console.warn('[fight] run not saved (rule missing?)', e && e.code); return false; }
+  try { return await saveRunLive(run); } catch (e) { console.warn('[fight] run not saved', e && e.message); return false; }
 }
 function botRun(tier) {
   const qs = shuffle(poolFor(tier)).slice(0, ROUNDS);
@@ -183,12 +179,12 @@ export function renderFight(root) {
   let room = null, roomHost = null, roomErr = '';
   let online = null, invites = [], presenceErr = '', unsubOnline = null, unsubInv = null, hb = null;
   function startPresence() {
-    if (hb || !state.user || !prof.nick || !prof.country) return;
-    const beat = () => heartbeat(state.user, me(), rank, phase !== 'lobby' && phase !== 'result').catch((e) => { presenceErr = 'Online play is not switched on yet (Firebase rule missing).'; online = online || []; paintOnline(); stopPresence(); });
+    if (hb || !prof.nick || !prof.country) return;
+    const beat = () => heartbeat(PLAYER(), me(), rank, phase !== 'lobby' && phase !== 'result').catch((e) => { presenceErr = 'Live play server unreachable. Recorded runs and the bot still work.'; online = online || []; paintOnline(); stopPresence(); });
     beat(); hb = setInterval(beat, 20000);
     try {
-      unsubOnline = watchOnline(state.user.uid, (list) => { online = list; paintOnline(); }, () => { presenceErr = presenceErr || 'Could not load who is online.'; online = online || []; paintOnline(); });
-      unsubInv = watchInvites(state.user.uid, (list) => { invites = list; paintInvites(); }, () => {});
+      unsubOnline = watchOnline(PLAYER().uid, (list) => { online = list; paintOnline(); }, () => { presenceErr = presenceErr || 'Could not load who is online.'; online = online || []; paintOnline(); });
+      unsubInv = watchInvites(PLAYER().uid, (list) => { invites = list; paintInvites(); }, () => {});
     } catch { presenceErr = 'Online play is not available right now.'; }
   }
   function stopPresence() {
@@ -197,7 +193,6 @@ export function renderFight(root) {
     if (unsubInv) { unsubInv(); unsubInv = null; }
   }
   function onlineHtml() {
-    if (!state.user) return '<p class="fx-small">Sign in to see who is online.</p>';
     if (!prof.nick || !prof.country) return '<p class="fx-small">Pick a fighter name and country to see who is online.</p>';
     if (online === null) return '<p class="fx-small">Looking for players online…</p>';
     const list = online.length ? `<ul class="fx-online">${online.map((p) => `<li><span class="fx-flag">${flag(p.country)}</span><div><b>${esc(p.nick)}</b><small>${RANKS[p.rank | 0] || ''}${p.busy ? ' · in a fight' : ' · online'}</small></div>
@@ -214,7 +209,7 @@ export function renderFight(root) {
     const el = root.querySelector('#fx-inv'); if (el) el.innerHTML = invitesHtml();
     if (invites.length && (phase === 'lobby' || phase === 'result')) { tick(muted, true); try { navigator.vibrate && navigator.vibrate(120); } catch { /* none */ } }
   }   // room: { code, role: 'ah'|'ag', unsub, data }
-  if (roomCode) peekRoom(roomCode).then((d) => { roomHost = d ? d.host : false; if (phase === 'lobby') draw(); }).catch(() => { roomHost = false; roomErr = 'Live rooms need the Firebase rule (see docs/FIGHT_RULES.md).'; if (phase === 'lobby') draw(); });
+  if (roomCode) peekRoom(roomCode).then((d) => { roomHost = d ? d.host : false; if (phase === 'lobby') draw(); }).catch(() => { roomHost = false; roomErr = 'Live play server unreachable right now.'; if (phase === 'lobby') draw(); });
   let tierBefore = 0, muted = !!prof.muted, timer = null, phase = 'lobby', opp = null, qs = [], i = 0, mine = [], picked = null, t0 = 0, oppShown = false, saved = null, finishCalled = false;
 
   const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
@@ -250,7 +245,7 @@ export function renderFight(root) {
         <button class="fx-mute" id="fx-mute">${muted ? 'Sound off' : 'Sound on'}</button>
       </section>
       <p class="fx-small">Want to play a friend? Finish a fight, then tap "Challenge a friend". They get the same five questions against your run.</p>
-      <p class="fx-small">${ROUNDS} questions. A right answer scores 100, plus up to 100 for speed. With no one online, you face recorded runs; until a rank has runs, the Med100 practice bot.</p><p class="fx-small" style="opacity:.6">Fight v30</p>`;
+      <p class="fx-small">${ROUNDS} questions. A right answer scores 100, plus up to 100 for speed. With no one online, you face recorded runs; until a rank has runs, the Med100 practice bot.</p><p class="fx-small" style="opacity:.6">Fight v31</p>`;
   }
 
   // ---- the cabinet: HUD + stage + overlay text ----
@@ -434,8 +429,8 @@ export function renderFight(root) {
     track(`fight/${win ? 'win' : 'lose'}/${opp.live ? 'live' : opp.friend ? 'friend' : RANKS[tier].toLowerCase()}${opp.bot ? '-bot' : ''}`);
     phase = 'result'; leaveRoom(); draw();
     if (win) boom(muted);
-    if (state.user && prof.nick && prof.country && !opp.friend) {
-      saved = await saveRun({ uid: state.user.uid, nick: prof.nick, country: prof.country, tier, qids: qs.map(qKey), answers: mine, score: a });
+    if (prof.nick && prof.country && !opp.friend) {
+      saved = await saveRun({ uid: PLAYER().uid, nick: prof.nick, country: prof.country, tier, qids: qs.map(qKey), answers: mine, score: a });
       if (phase === 'result') draw();
     }
   }
@@ -469,20 +464,18 @@ export function renderFight(root) {
     };
     $('#fx-live') && ($('#fx-live').onclick = async () => {
       if (!ready()) return;
-      if (!state.user) { roomErr = 'Sign in first to play live.'; draw(); return; }
       try {
         const qids = shuffle(poolFor(rank)).slice(0, ROUNDS).map(qKey);
-        const code = await createRoom(state.user, me(), qids, null, rank);
+        const code = await createRoom(PLAYER(), me(), qids, null, rank);
         room = { code, role: 'ah', data: null }; phase = 'room'; draw(); track('fight/live-create');
         room.unsub = watchRoom(code, onRoom, () => { roomErr = 'Lost the connection to the room.'; });
-      } catch (e) { console.warn('[fight] live room', e && e.code); roomErr = 'Live rooms are not switched on yet (the Firebase rule is missing).'; draw(); }
+      } catch (e) { console.warn('[fight] live room', e && e.message); roomErr = 'Live play server unreachable right now.'; draw(); }
     });
     $('#fx-join') && ($('#fx-join').onclick = async () => {
       if (!ready()) return;
-      if (!state.user) { roomErr = 'Sign in first to play live.'; draw(); return; }
       try {
         room = { code: roomCode, role: 'ag', data: null }; phase = 'room'; draw();
-        await joinRoom(roomCode, state.user, me()); track('fight/live-join');
+        await joinRoom(roomCode, PLAYER(), me()); track('fight/live-join');
         room.unsub = watchRoom(roomCode, onRoom, () => {});
       } catch (e) { leaveRoom(); phase = 'lobby'; roomErr = 'Could not join the room.'; draw(); }
     });
@@ -535,16 +528,16 @@ export function renderFight(root) {
       inv.disabled = true; audio();
       try {
         const qids = shuffle(poolFor(rank)).slice(0, ROUNDS).map(qKey);
-        const code = await createRoom(state.user, me(), qids, inv.dataset.invite, rank);
+        const code = await createRoom(PLAYER(), me(), qids, inv.dataset.invite, rank);
         room = { code, role: 'ah', data: null, to: inv.dataset.invite, toNick: inv.dataset.nick }; roomErr = ''; phase = 'room'; draw(); track('fight/live-invite');
         room.unsub = watchRoom(code, onRoom, () => {});
         setTimeout(() => { if (room && room.code === code && phase === 'room' && !(room.data && room.data.guest)) { roomErr = `${inv.dataset.nick} didn't answer.`; leaveRoom(); phase = 'lobby'; draw(); } }, 60000);
-      } catch { inv.disabled = false; roomErr = 'Could not send the invite (Firebase rule missing?).'; draw(); }
+      } catch { inv.disabled = false; roomErr = 'Could not send the invite. Check your connection.'; draw(); }
     } else if (acc) {
       const code = acc.dataset.accept; audio();
       try {
         room = { code, role: 'ag', data: null }; phase = 'room'; draw();
-        await joinRoom(code, state.user, me()); track('fight/live-accept');
+        await joinRoom(code, PLAYER(), me()); track('fight/live-accept');
         room.unsub = watchRoom(code, onRoom, () => {});
       } catch { leaveRoom(); phase = 'lobby'; roomErr = 'That invite has expired.'; draw(); }
     } else if (dec) {
@@ -553,5 +546,5 @@ export function renderFight(root) {
   });
 
   draw();
-  return () => { stop(); leaveRoom(); stopPresence(); if (state.user) goOffline(state.user).catch(() => {}); phase = 'gone'; try { speechSynthesis.cancel(); } catch { /* none */ } };
+  return () => { stop(); leaveRoom(); stopPresence(); goOffline().catch(() => {}); phase = 'gone'; try { speechSynthesis.cancel(); } catch { /* none */ } };
 }
