@@ -51,10 +51,11 @@ footer{padding-top:28px;padding-bottom:40px;color:#5B6170;font-size:14px;border-
 
 const MARK = '<svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#161A22"/><path d="M14 44V20l18 16 18-16v24" fill="none" stroke="#FAF6EF" stroke-width="5" stroke-linejoin="round"/><circle cx="32" cy="36" r="3.5" fill="#D9452F"/></svg>';
 
-function page({ path, title, desc, body, R, ld }) {
+function page({ path, title, desc, body, R, ld, img = 'icons/og-1200x630.jpg' }) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${E(title)}</title><meta name="description" content="${E(desc)}"><link rel="canonical" href="${BASE}/${path}">
 <meta property="og:type" content="article"><meta property="og:title" content="${E(title)}"><meta property="og:description" content="${E(desc)}"><meta property="og:url" content="${BASE}/${path}"><meta property="og:site_name" content="Med100 · The Tract">
+<meta property="og:image" content="${BASE}/${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${E(title)}"><meta name="twitter:description" content="${E(desc)}"><meta name="twitter:image" content="${BASE}/${img}">
 <meta name="author" content="The Tract · Independent Neurology Press"><meta name="theme-color" content="#FAF6EF">
 <link rel="icon" type="image/svg+xml" href="${R}icons/med100-mark.svg"><style>${CSS.replace(/__R__/g, R)}</style>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
@@ -112,7 +113,7 @@ const rb = `<div class="eyebrow">Med100 <span>· Mortal Rounds</span></div><h1>M
 <h2>Real questions, with sources</h2><p>${QCOUNT} questions across 12 specialties plus intensive care, each with an explanation and the guideline or paper behind it, audited in December 2026 and awaiting clinical review. After every round you see why the answer is right and where it comes from.</p>
 <h2>Fair play</h2><ul><li>Live opponents are real people who are online now; recorded runs are labelled as recorded, and the practice bot is labelled as a bot.</li><li>No sign-up needed. Players are shown by a nickname and a country flag only.</li><li>Free, no ads, from <a href="https://thetract.org/">The Tract</a>.</li></ul>
 <a class="open" href="../#/fight">Start your first round</a>`;
-writeFileSync('rounds/index.html', page({ path: 'rounds/', title: 'Mortal Rounds — medical quiz duels against doctors and medical students | Med100', desc: `Mortal Rounds: challenge doctors and medical students worldwide in live 5-question medical quiz duels. ${QCOUNT} sourced questions, five levels, stars to win. Free, from Med100 and The Tract.`, body: rb, R: '../',
+writeFileSync('rounds/index.html', page({ path: 'rounds/', title: 'Mortal Rounds — medical quiz duels against doctors and medical students | Med100', desc: `Mortal Rounds: challenge doctors and medical students worldwide in live 5-question medical quiz duels. ${QCOUNT} sourced questions, five levels, stars to win. Free, from Med100 and The Tract.`, body: rb, R: '../', img: 'media/mortal-rounds-og.jpg',
   ld: { '@context': 'https://schema.org', '@graph': [{ '@type': 'VideoObject', name: 'Mortal Rounds trailer', description: 'Medical quiz duels against doctors and medical students worldwide: five questions, one opponent, the same clock.', thumbnailUrl: `${BASE}/media/mortal-rounds-trailer.jpg`, contentUrl: `${BASE}/media/mortal-rounds-trailer.mp4`, uploadDate: '2026-12-22', duration: 'PT24S', publisher: PUB }, { '@type': 'VideoGame', name: 'Mortal Rounds', url: `${BASE}/rounds/`, description: 'Medical quiz duels: challenge doctors and medical students around the world. Five questions, one opponent.', genre: ['Quiz', 'Educational'], gamePlatform: 'Web browser', playMode: ['MultiPlayer', 'SinglePlayer'], isAccessibleForFree: true, audience: { '@type': 'Audience', audienceType: 'Medical students and doctors' }, publisher: PUB, isPartOf: { '@type': 'WebApplication', name: 'Med100', url: `${BASE}/` } }] } }));
 
 const urls = [`${BASE}/`, `${BASE}/rounds/`, `${BASE}/days/`, ...days.map((d) => `${BASE}/days/${slugOf(d)}/`)];
