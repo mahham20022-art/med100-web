@@ -5,7 +5,7 @@
   "display": "standalone",
   "background_color": "#161A22",
   "theme_color": "#FAF6EF",
-  "description": "100-day structured medical study challenge",
+  "description": "100 days of core medicine, 780 questions with sources, and Mortal Rounds: live medical quiz duels against doctors and medical students",
   "icons": [
     { "src": "icons/Icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/Icon-512.png", "sizes": "512x512", "type": "image/png" },

@@ -243,8 +243,8 @@ export function renderFight(root) {
     const need = !prof.nick || !prof.country;
     const hero = `<div class="cb fx-hero"><div class="cb-floor"><div class="cb-spr me p-idle" style="background-image:url(${SHEET.me})"></div><div class="cb-spr opp p-idle" style="background-image:url(${SHEET.opp})"></div></div>
       <div class="cb-text"><img src="${pixText('MORTAL ROUNDS', { scale: 4 })}" alt="Mortal Rounds"></div></div>`;
-    return `<div id="fx-inv">${invitesHtml()}</div>${hero}<div class="page-heading"><span class="page-eyebrow">Mortal Rounds</span><h2>Five questions. One opponent.</h2>
-      <p>Pick a doctor who is online and fight live, or face a recorded run. Same five questions for both of you. Win at your top level to earn a star; three stars open the next level.</p></div>
+    return `<div id="fx-inv">${invitesHtml()}</div>${hero}<div class="page-heading"><span class="page-eyebrow">Mortal Rounds · medical quiz duels</span><h2>Challenge doctors and medical students worldwide.</h2>
+      <p>Five questions, one opponent. Pick someone who is online and fight live, or face a recorded run. Same questions for both of you. Win at your top level to earn a star; three stars open the next level.</p></div>
       ${ladder()}
       <section class="panel fx-card fx-onl-card"><div class="panel-head"><h3><i class="fx-dot"></i>Online now</h3></div><div id="fx-onl">${onlineHtml()}</div></section>
       <section class="panel fx-card">

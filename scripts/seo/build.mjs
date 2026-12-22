@@ -6,8 +6,10 @@ import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { CURRICULUM, isReviewed, SOURCES_AS_OF } from '../../js/data/curriculum.js';
 import { QUESTIONS_BY_TOPIC } from '../../js/data/questions.js';
 import { relatedFor } from '../../js/data/days/related.js';
+import { ICU_QUESTIONS } from '../../js/data/icu/questions.js';
 
 const BASE = 'https://med100.thetract.org';
+const QCOUNT = Object.values(QUESTIONS_BY_TOPIC).reduce((n, q) => n + q.length, 0) + ICU_QUESTIONS.length;
 const TODAY = new Date().toISOString().slice(0, 10);
 const E = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const inline = (s) => E(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
@@ -90,13 +92,28 @@ ${relatedFor(d.topicId).length ? `<h2>Go further on The Tract</h2><ul>${relatedF
 
 const systems = [...new Set(days.map((d) => d.system))].sort();
 const idx = `<div class="eyebrow">Med100 <span>· 100 days</span></div><h1>100 days of core medicine, one topic a day</h1>
-<p>A free study companion for medical students and junior doctors from <a href="https://thetract.org/">The Tract</a>. Each day has learning objectives, core material, key concepts, clinical pearls and four questions with explanations, with the guidelines and papers behind it. No drug doses or treatment protocols. ${systems.length} specialties: ${systems.map(E).join(', ')}.</p>
+<p>A free study companion for medical students and junior doctors from <a href="https://thetract.org/">The Tract</a>. Each day has learning objectives, core material, key concepts, clinical pearls and questions with explanations, with the guidelines and papers behind them. Then test yourself against other doctors in <a href="../rounds/">Mortal Rounds</a>. ${systems.length} specialties: ${systems.map(E).join(', ')}.</p>
 <a class="open" href="../">Start the 100-day challenge</a>
 <h2>All topics</h2><ul class="idx">${days.map((d) => `<li><b>Day ${d.day}</b><span><a href="${slugOf(d)}/">${E(d.title)}</a><small>${E(d.system)}</small></span></li>`).join('')}</ul>`;
-writeFileSync('days/index.html', page({ path: 'days/', title: 'All 100 topics | Med100 — 100 days of core medicine', desc: 'Med100: 100 daily topics across 12 specialties of internal medicine, emergency medicine, psychiatry and obstetrics, with 400 questions and sources. Free, from The Tract.', body: idx, R: '../',
+writeFileSync('days/index.html', page({ path: 'days/', title: 'All 100 topics | Med100 — 100 days of core medicine', desc: `Med100: 100 daily topics across 12 specialties of internal medicine, emergency medicine, psychiatry and obstetrics, with ${QCOUNT} questions and sources, plus Mortal Rounds medical quiz duels. Free, from The Tract.`, body: idx, R: '../',
   ld: { '@context': 'https://schema.org', '@type': 'Course', name: 'Med100', description: '100 days of core medicine, one topic a day.', provider: PUB, url: `${BASE}/`, isAccessibleForFree: true, inLanguage: 'en', hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online', courseWorkload: 'P100D' } } }));
 
-const urls = [`${BASE}/`, `${BASE}/days/`, ...days.map((d) => `${BASE}/days/${slugOf(d)}/`)];
+// Mortal Rounds landing page: the game lives at /#/fight (hash route), which search engines
+// cannot index, so this static page explains it and links in.
+mkdirSync('rounds', { recursive: true });
+const LV = [['Level 1', 'Core facts', 20], ['Level 2', 'Core + applied', 15], ['Level 3', 'Applied reasoning', 12], ['Level 4', 'Harder cases', 10], ['Level 5', 'Hardest, fastest', 8]];
+const rb = `<div class="eyebrow">Med100 <span>· Mortal Rounds</span></div><h1>Mortal Rounds: medical quiz duels</h1>
+<p><b>Challenge doctors and medical students around the world.</b> Five questions, one opponent, the same questions for both of you. A right answer scores 100 points, plus up to 100 more for speed. Play someone who is online right now, send a friend a live room, or face a recorded run from another learner.</p>
+<a class="open" href="../#/fight">Play Mortal Rounds</a>
+<h2>Climb five levels</h2><p>Everyone starts at Level 1. Win at your top level to earn a star; lose and you drop a star, never a level. Three stars open the next level, where questions get harder and the clock gets shorter. Past Level 5, stars keep counting.</p>
+<ul class="idx">${LV.map(([n, d, s]) => `<li><b>${n}</b><span>${d}<small>${s} seconds per question</small></span></li>`).join('')}</ul>
+<h2>Real questions, with sources</h2><p>${QCOUNT} questions across 12 specialties plus intensive care, each with an explanation and the guideline or paper behind it, audited in December 2026 and awaiting clinical review. After every round you see why the answer is right and where it comes from.</p>
+<h2>Fair play</h2><ul><li>Live opponents are real people who are online now; recorded runs are labelled as recorded, and the practice bot is labelled as a bot.</li><li>No sign-up needed. Players are shown by a nickname and a country flag only.</li><li>Free, no ads, from <a href="https://thetract.org/">The Tract</a>.</li></ul>
+<a class="open" href="../#/fight">Start your first round</a>`;
+writeFileSync('rounds/index.html', page({ path: 'rounds/', title: 'Mortal Rounds — medical quiz duels against doctors and medical students | Med100', desc: `Mortal Rounds: challenge doctors and medical students worldwide in live 5-question medical quiz duels. ${QCOUNT} sourced questions, five levels, stars to win. Free, from Med100 and The Tract.`, body: rb, R: '../',
+  ld: { '@context': 'https://schema.org', '@type': 'VideoGame', name: 'Mortal Rounds', url: `${BASE}/rounds/`, description: 'Medical quiz duels: challenge doctors and medical students around the world. Five questions, one opponent.', genre: ['Quiz', 'Educational'], gamePlatform: 'Web browser', playMode: ['MultiPlayer', 'SinglePlayer'], isAccessibleForFree: true, audience: { '@type': 'Audience', audienceType: 'Medical students and doctors' }, publisher: PUB, isPartOf: { '@type': 'WebApplication', name: 'Med100', url: `${BASE}/` } } }));
+
+const urls = [`${BASE}/`, `${BASE}/rounds/`, `${BASE}/days/`, ...days.map((d) => `${BASE}/days/${slugOf(d)}/`)];
 writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${u}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 writeFileSync('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${BASE}/sitemap.xml\n`);
 console.log(`SEO pages: ${days.length} days + index, sitemap with ${urls.length} URLs`);

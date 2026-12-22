@@ -1137,3 +1137,4 @@ input[type=range]{width:100%;accent-color:var(--signal)}
 .fx-lv.nudge{animation:lvnudge .35s}
 @keyframes lvnudge{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
 .arena-stars{color:#f5b301;font-size:.85em;letter-spacing:1px;margin-left:4px}
+.arena-sub{margin:10px 2px 2px;font-size:13px;line-height:1.35;color:var(--muted,#5B6170)}

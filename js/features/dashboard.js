@@ -167,6 +167,7 @@ function arenaSection() {
       <div class="at-pow p1"><img src="${pixText('POW!', { scale: 5 })}" alt=""></div><div class="at-pow p2"><img src="${pixText('OUCH!', { scale: 4, top: '#ff9a8a', bottom: '#d9452f' })}" alt=""></div>
       <div class="cb-text at-title"><img src="${pixText('MORTAL ROUNDS', { scale: 4 })}" alt=""></div>
       <span class="arena-press"><img src="${pixText('TAP TO FIGHT', { scale: 3, top: '#ffffff', bottom: '#c8d2e4' })}" alt=""></span></button>
+    <p class="arena-sub">Medical quiz duels · challenge doctors and medical students worldwide</p>
     <div class="arena-row"><div class="arena-stat"><b>${rank} <span class="arena-stars">${stars}</span></b><small>${fights ? `${wins} win${wins === 1 ? '' : 's'} · ${fights} fight${fights === 1 ? '' : 's'}` : '3 wins open Level 2'}</small></div>
       <button class="btn btn-signal arena-go" data-go="/fight">${fights ? 'Fight again' : 'First fight'}</button></div>
   </section>`;
