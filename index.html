@@ -26,7 +26,7 @@
 <link rel="preload" href="fonts/InterDisplay-SemiBold.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/Inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script data-goatcounter="https://naaajm.goatcounter.com/count" data-goatcounter-settings='{"no_onload":true}' async src="https://gc.zgo.at/count.js"></script>
-<link rel="stylesheet" href="css/med100.css?v=21">
+<link rel="stylesheet" href="css/med100.css?v=22">
 </head>
 <body>
 
@@ -55,9 +55,11 @@
     </ul>
     <div id="auth-error" class="hidden"></div>
     <button id="btn-google" class="btn dz-go">Take your first dose</button>
-    <button id="btn-guest" class="btn btn-outline">I already have a Med100 key</button>
+    <button id="btn-email" class="btn btn-outline">Sign in with email</button>
+    <form id="auth-email" class="auth-restore hidden"><label for="em-email">Email</label><input id="em-email" type="email" autocomplete="username" placeholder="you@example.com"><label for="em-pass">Password</label><input id="em-pass" type="password" autocomplete="current-password" placeholder="At least 8 characters"><button class="btn btn-outline" type="submit">Sign in</button><small class="auth-note">New here? Tap "Take your first dose", then add an email from Profile.</small></form>
+    <button id="btn-guest" class="btn btn-ghost">I have a Med100 key link</button>
     <form id="auth-restore" class="auth-restore hidden"><label for="restore-key">Paste your key link</label><input id="restore-key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="med100.thetract.org/#key=…"><button class="btn btn-outline" type="submit">Continue</button></form>
-    <p class="auth-fine">No sign-up, no email. Your progress is saved with a private key; keep your key link to continue on another device.<br>A free study aid from <a href="https://thetract.org" target="_blank" rel="noopener">The Tract</a>, not medical advice.<br><a href="days/">Browse all 100 topics</a></p>
+    <p class="auth-fine">Play without signing up, or add an email and password later to sign in on other devices.<br>A free study aid from <a href="https://thetract.org" target="_blank" rel="noopener">The Tract</a>, not medical advice.<br><a href="days/">Browse all 100 topics</a></p>
   </div>
 </div>
 

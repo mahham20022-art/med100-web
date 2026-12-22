@@ -45,7 +45,7 @@ export async function useKey(k, { fresh = false } = {}) {
   if (fresh) ls.del(SAVED); else ls.set(SAVED, '1');
   return currentUser();
 }
-export function forgetKey() { [KEY, UID, DATA, QUEUE, SAVED].forEach(ls.del); data = empty(); queue = []; pulled = false; }
+export function forgetKey() { [KEY, UID, DATA, QUEUE, SAVED, 'med100_email'].forEach(ls.del); data = empty(); queue = []; pulled = false; }
 // "#key=…" links restore an account on a new device.
 export function takeKeyFromLink() {
   const m = /[#&]key=([a-f0-9]{32})/.exec(location.hash);

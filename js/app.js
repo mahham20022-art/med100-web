@@ -276,6 +276,22 @@ async function main() {
     catch (error) { console.error(error); authErrorBanner('Could not start: ' + error.message); }
   });
 
+  $('btn-email').addEventListener('click', () => {
+    clearAuthError();
+    $('auth-email').classList.remove('hidden');
+    $('em-email').focus();
+  });
+  $('auth-email').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    clearAuthError();
+    const btn = ev.target.querySelector('button'); btn.disabled = true; btn.textContent = 'Signing in…';
+    try {
+      const { signInWithEmail } = await import('./core/email-auth.js');
+      const u = await signInWithEmail($('em-email').value, $('em-pass').value);
+      track('account/email-signin'); begin(u, 'Signed in. Your progress is loading.');
+    } catch (error) { authErrorBanner(error.message); btn.disabled = false; btn.textContent = 'Sign in'; }
+  });
+
   $('btn-guest').addEventListener('click', () => {
     clearAuthError();
     const box = $('auth-restore');
