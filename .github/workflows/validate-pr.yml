@@ -24,4 +24,4 @@ jobs:
             node --check --input-type=module < "$file"
           done < <(find js -type f -name '*.js' -print)
       - name: Validate local imports and HTML assets
-        run: node scripts/validate-static.mjs
+        run: node scripts/validate-static.mjs && node scripts/audit/questions.mjs

@@ -26,6 +26,8 @@ jobs:
         run: node scripts/seo/build.mjs
       - name: Validate app, curriculum and question bank
         run: node scripts/validate-static.mjs
+      - name: Audit the full question bank (780 questions; blocking problems stop the deploy)
+        run: node scripts/audit/questions.mjs
       - name: Bundle and minify (hashed files in build/, index.html and sw.js rewritten)
         run: npm i --no-save --no-audit --no-fund esbuild@0.28.2 && node scripts/build.mjs
       - uses: actions/upload-pages-artifact@v3

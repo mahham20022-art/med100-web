@@ -117,6 +117,29 @@ export async function startStore() {
   flush();
 }
 export const isSynced = () => pulled && !queue.length;
+
+// Change this account's key (if the old link may have been seen by someone else): every
+// document is copied to a new key on the server, the email sign-in (if any) is pointed at the
+// new key, and only then is the old key's copy wiped. The old link stops working.
+export async function rotateKey(rekeyEmail) {
+  const old = getKey(); if (!old) throw new Error('No account on this device yet.');
+  await flush(); if (queue.length) throw new Error('Still saving your progress. Try again in a moment.');
+  const remote = await api('/data');
+  const ops = [];
+  if (remote.progress && Object.keys(remote.progress).length) ops.push({ op: 'set', coll: 'progress', id: 'state', body: remote.progress });
+  if (remote.profile && Object.keys(remote.profile).length) ops.push({ op: 'set', coll: 'profile', id: 'me', body: remote.profile });
+  for (const c of ['notes', 'flashcardSchedule', 'quizAttempts', 'teachingSessions']) for (const { id, ...body } of remote[c] || []) ops.push({ op: 'set', coll: c, id, body });
+  const k = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  for (let n = 0; n < ops.length; n += 300) {
+    const r = await fetch(API + '/med-api/ops', { method: 'POST', headers: { 'content-type': 'application/json', 'x-med-key': k }, body: JSON.stringify({ ops: ops.slice(n, n + 300) }), cache: 'no-store' });
+    if (!r.ok) throw new Error('Could not copy your progress (' + r.status + '). Nothing was changed.');
+  }
+  if (rekeyEmail) await rekeyEmail(k);
+  await api('/wipe', { method: 'POST', body: '{}' });
+  ls.set(KEY, k); ls.set(UID, await uidFor(k)); ls.del(SAVED);
+  data = { ...empty(), ...remote }; save(); emit();
+  return currentUser();
+}
 if (typeof window !== 'undefined') {
   window.addEventListener('online', () => flush());
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });

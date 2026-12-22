@@ -48,5 +48,19 @@ sw = sw.replace(/const BUILD = '[^']*';/, `const BUILD = '${id}';`)
   .replace(/const HASHED_FILES = \[[\s\S]*?\];/, `const HASHED_FILES = ${JSON.stringify(built, null, 1)};`);
 writeFileSync('sw.js', sw);
 
+// Mortal Rounds answer key for the live server: { "topic:id": first 12 hex of
+// SHA-256("med100:" + qid + "|" + right option text) }, the same hash the app sends.
+{
+  const { QUESTIONS_BY_TOPIC, loadBanks } = await import('../js/data/questions.js');
+  const { ICU_QUESTIONS } = await import('../js/data/icu/questions.js');
+  await loadBanks();
+  const h = (qid, text) => createHash('sha256').update('med100:' + qid + '|' + text).digest('hex').slice(0, 12);
+  const key = {};
+  for (const [topic, qs] of Object.entries(QUESTIONS_BY_TOPIC)) for (const q of qs) key[`${topic}:${q.id}`] = h(`${topic}:${q.id}`, q.options[q.correct]);
+  for (const q of ICU_QUESTIONS) { const qid = `icu:${q.topicSlug}:${q.id}`; key[qid] = h(qid, q.options[q.correct]); }
+  writeFileSync('fight-key.json', JSON.stringify(key));
+  console.log(`fight-key.json: ${Object.keys(key).length} questions`);
+}
+
 const gz = (f) => require('node:zlib').gzipSync(readFileSync(f)).length;
 console.log(`build ${id}: ${built.length} files; first screen ${[entry, ...firstChunks].map((f) => `${f} ${(gz(f) / 1024).toFixed(0)}KB gz`).join(', ')}`);

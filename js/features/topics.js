@@ -7,7 +7,6 @@ import { computeStreaks } from '../core/streaks.js';
 import { dailyStreak } from '../core/activity.js';
 import { esc, qsa } from '../core/dom.js';
 import { navigate } from '../router.js';
-import { beatLine } from '../core/rhythm.js';
 import { readingMinutes } from './dashboard.js';
 
 export function renderTopics(root) {
@@ -228,7 +227,7 @@ function detailTemplate(day) {
   if (day.comingSoon) {
     return `<div class="topic">${back}<div class="soon">
       <span class="eyebrow">Day ${String(day.day).padStart(2, '0')}</span>
-      <svg class="topic-beat" viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0,24 L300,24"/></svg>
+      <hr class="topic-rule">
       <h2>This day is being written.</h2>
       <p>The 100-day structure is in place; this topic’s content isn’t published yet. Nothing is shown in its place.</p>
     </div></div>`;
@@ -244,11 +243,11 @@ function detailTemplate(day) {
     ${back}
     <div class="topic-kicker"><b>Day ${pad}</b><span>${esc(day.system)}</span><span>≈ ${mins} min</span></div>
     <h1>${esc(day.title)}</h1>
-    <svg class="topic-beat" viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="${beatLine(300, 3).replace(/,(\d+(?:\.\d+)?)/g, (m, y) => ',' + (+y - 7).toFixed(1))}"/></svg>
-    ${isDone ? '<div class="topic-status"><span class="ok">✓ Day complete</span><span>· written into your rhythm</span></div>' : ''}
+    <hr class="topic-rule">
+    ${isDone ? '<div class="topic-status"><span class="ok">✓ Day complete</span><span>· dose taken</span></div>' : ''}
     ${isReviewed(day)
-      ? `<p class="review-note is-ok">✓ Checked against the sources below by ${esc(day.review.by)} · ${esc(day.review.date)}</p>`
-      : `<p class="review-note">Not yet clinically reviewed. Use it as a study aid and check anything you would act on against current guidelines. <a href="#/about">Why</a></p>`}
+      ? `<p class="review-note is-ok">✓ Reviewed by a specialist against the sources below · ${esc(day.review.date)}</p>`
+      : `<p class="review-note">Specialist review in progress. Until it is marked reviewed, use it as a study aid and check anything you would act on against current guidelines. <a href="#/about">How we review</a></p>`}
 
     <section class="sec"><div class="sec-h"><span>01</span><h2>By the end you can</h2></div>
       <ol class="objectives">${day.objectives.map((o) => `<li>${esc(o)}</li>`).join('')}</ol></section>
@@ -271,7 +270,7 @@ function detailTemplate(day) {
     <div class="topic-actions">
       <button id="btn-mastery" class="btn btn-outline">Test yourself</button>
       <button id="btn-teach" class="btn btn-outline">Teach it back</button>
-      ${isDone ? '' : isCurrent ? `<button id="btn-complete" class="btn btn-signal wide"><span class="dot" style="background:#fff;box-shadow:none"></span>Write day ${day.day} into my rhythm</button>` : ''}
+      ${isDone ? '' : isCurrent ? `<button id="btn-complete" class="btn btn-signal wide"><span class="dot" style="background:#fff;box-shadow:none"></span>Mark day ${day.day} done</button>` : ''}
     </div>
   </article>`;
 }

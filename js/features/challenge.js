@@ -4,7 +4,7 @@ import { CURRICULUM } from '../data/curriculum.js';
 import { markDayComplete } from '../core/sync.js';
 import { esc } from '../core/dom.js';
 import { navigate } from '../router.js';
-import { rhythmStrip } from '../core/rhythm.js';
+import { packGrid } from '../core/pack.js';
 
 const TOTAL_DAYS = 100;
 
@@ -66,12 +66,11 @@ function template() {
     <div class="page-heading">
       <span class="page-eyebrow">YOUR 100-DAY PLAN</span>
       <h2>The Challenge</h2>
-      <p>Each finished day writes one beat. Five phases, one rhythm.</p>
+      <p>One dose a day for 100 days, in five phases. Each finished day pops one capsule.</p>
     </div>
-    <section class="panel rhythm-wrap" style="margin-bottom:16px">
+    <section class="panel pack-wrap" style="margin-bottom:16px">
       <div class="panel-head"><h3>${total}<span style="font:500 15px var(--f-ui);color:var(--muted)"> / ${TOTAL_DAYS} days</span></h3>${total < TOTAL_DAYS && !currentDay?.comingSoon ? `<button id="btn-mark-done" type="button">Mark day ${nextDay} done</button>` : total < TOTAL_DAYS ? `<span class="challenge-content-pending">Next topic is being prepared</span>` : ''}</div>
-      ${rhythmStrip({ completed: state.completedDays, skipped: state.skippedDays || [], today: total >= TOTAL_DAYS ? 0 : nextDay, cols: 10, id: 'rcn' }).replace('rs-box', 'rs-box narrow')}
-      ${rhythmStrip({ completed: state.completedDays, skipped: state.skippedDays || [], today: total >= TOTAL_DAYS ? 0 : nextDay, cols: 25, id: 'rcw' }).replace('rs-box', 'rs-box wide')}
+      ${packGrid({ completed: state.completedDays, skipped: state.skippedDays || [], now: total >= TOTAL_DAYS ? 0 : nextDay })}
     </section>
     ${phaseMarkup}
   `;

@@ -75,4 +75,19 @@ export async function changePassword(oldPassword, newPassword) {
   const saltV = randHex(16), saltK = randHex(16);
   await post('/change', { email, verifier, saltV, saltK, newVerifier: b64(await pbkdf2(newPassword, saltV, 'bits')), blob: await seal(newPassword, saltK, getKey()) });
 }
+// After a key change: same password, the sealed key now opens the new key.
+export async function rekeyEmail(password, newKey) {
+  const email = linkedEmail(); if (!email) return;
+  const s = await post('/salts', { email });
+  const verifier = b64(await pbkdf2(password, s.saltV, 'bits'));
+  const saltV = randHex(16), saltK = randHex(16);
+  await post('/change', { email, verifier, saltV, saltK, newVerifier: b64(await pbkdf2(password, saltV, 'bits')), blob: await seal(password, saltK, newKey) });
+}
+// Take the email off this account (the key link keeps working).
+export async function removeEmail(password) {
+  const email = linkedEmail(); if (!email) return;
+  const s = await post('/salts', { email });
+  await post('/remove', { email, verifier: b64(await pbkdf2(password, s.saltV, 'bits')) });
+  remember('');
+}
 export function forgetEmailLocally() { remember(''); }

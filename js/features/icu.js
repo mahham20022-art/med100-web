@@ -42,7 +42,7 @@ export function renderIcu(root, params = {}) {
     const reviewed = ICU_REVIEW.status === 'reviewed';
     return `<div class="page-heading"><span class="page-eyebrow">ICU practice</span><h2>${ICU_QUESTIONS.length} critical care questions</h2>
       <p>Airway, sepsis, ARDS, shock, toxicology, neurocritical care and more, each with a worked explanation and a source.</p></div>
-      <p class="icu-note">${reviewed ? `Checked by ${esc(ICU_REVIEW.by)} · ${esc(ICU_REVIEW.date)}. ` : 'Not yet reviewed by the editor. '}ICU level: these questions include doses. Check anything you would act on against current guidelines and your local protocols.</p>
+      <p class="icu-note">${reviewed ? `Reviewed by a critical care specialist · ${esc(ICU_REVIEW.date)}. ` : 'Specialist review in progress. '}ICU level: these questions include doses. Check anything you would act on against current guidelines and your local protocols.</p>
       <div class="rv-chips">${[['all', 'All topics'], ...ICU_TOPICS.map((t) => [t.slug, t.name])].map(([v, l]) =>
         `<button class="rv-chip${topic === v ? ' on' : ''}" data-topic="${esc(v)}">${esc(l)}</button>`).join('')}</div>
       <div class="icu-stats"><span><b>${st.seen}</b>/${st.total} answered</span><span><b>${st.seen ? Math.round(st.correct / st.seen * 100) : 0}%</b> correct</span></div>`;

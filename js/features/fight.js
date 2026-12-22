@@ -75,12 +75,29 @@ function load() {
   let p = {}; try { p = JSON.parse(localStorage.getItem(LS) || '{}'); } catch { /* private mode */ }
   const remote = (snapshot().profile || {}).fight;
   if (remote && ((remote.tier | 0) > (p.tier | 0) || ((remote.tier | 0) === (p.tier | 0) && (remote.stars | 0) > (p.stars | 0)))) p = { ...p, ...remote };
+  // No form before the first fight: a fighter name and a country guessed from the time zone,
+  // both editable in the lobby.
+  if (!p.nick) { p.nick = 'Dr ' + (1000 + Math.floor(Math.random() * 9000)); p.autoNick = true; }
+  if (!p.country) p.country = tzCountry();
   return p;
+}
+const TZ = { 'Asia/Riyadh': 'SA', 'Africa/Khartoum': 'SD', 'Africa/Cairo': 'EG', 'Asia/Dubai': 'AE', 'Asia/Kuwait': 'KW', 'Asia/Qatar': 'QA', 'Asia/Bahrain': 'BH', 'Asia/Muscat': 'OM',
+  'Asia/Amman': 'JO', 'Asia/Beirut': 'LB', 'Asia/Damascus': 'SY', 'Asia/Baghdad': 'IQ', 'Asia/Aden': 'YE', 'Africa/Tripoli': 'LY', 'Africa/Tunis': 'TN', 'Africa/Algiers': 'DZ',
+  'Africa/Casablanca': 'MA', 'Asia/Gaza': 'PS', 'Asia/Hebron': 'PS', 'Asia/Kolkata': 'IN', 'Asia/Calcutta': 'IN', 'Asia/Karachi': 'PK', 'Asia/Dhaka': 'BD', 'Asia/Colombo': 'LK',
+  'Asia/Kathmandu': 'NP', 'Asia/Kabul': 'AF', 'Asia/Tehran': 'IR', 'Europe/Istanbul': 'TR', 'Africa/Lagos': 'NG', 'Africa/Accra': 'GH', 'Africa/Nairobi': 'KE', 'Africa/Addis_Ababa': 'ET',
+  'Africa/Dar_es_Salaam': 'TZ', 'Africa/Kampala': 'UG', 'Africa/Johannesburg': 'ZA', 'Africa/Mogadishu': 'SO', 'Europe/London': 'GB', 'Europe/Dublin': 'IE', 'Europe/Berlin': 'DE',
+  'Europe/Paris': 'FR', 'Europe/Rome': 'IT', 'Europe/Madrid': 'ES', 'Europe/Amsterdam': 'NL', 'Asia/Kuala_Lumpur': 'MY', 'Asia/Jakarta': 'ID', 'Asia/Singapore': 'SG', 'Asia/Manila': 'PH',
+  'America/New_York': 'US', 'America/Chicago': 'US', 'America/Denver': 'US', 'America/Los_Angeles': 'US', 'America/Toronto': 'CA', 'Australia/Sydney': 'AU' };
+function tzCountry() { try { return TZ[Intl.DateTimeFormat().resolvedOptions().timeZone] || ''; } catch { return ''; } }
+// The server marks answers right or wrong: it gets a hash of the option picked, not "I was right".
+const enc = new TextEncoder();
+async function ansHash(qid, text) {
+  try { const d = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode('med100:' + qid + '|' + text))); return [...d.slice(0, 6)].map((b) => b.toString(16).padStart(2, '0')).join(''); } catch { return ''; }
 }
 function save(p) {
   try { localStorage.setItem(LS, JSON.stringify(p)); } catch { /* private mode */ }
-  const { nick, country, tier, stars, wins, fights, pick, muted } = p;
-  try { write([{ op: 'set', coll: 'profile', id: 'me', body: { fight: { nick, country, tier, stars, wins, fights, pick, muted } }, merge: true }]); } catch { /* no account yet */ }
+  const { nick, country, tier, stars, wins, fights, pick, muted, autoNick } = p;
+  try { write([{ op: 'set', coll: 'profile', id: 'me', body: { fight: { nick, country, tier, stars, wins, fights, pick, muted, autoNick: !!autoNick } }, merge: true }]); } catch { /* no account yet */ }
 }
 
 function shuffle(a) { return a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((x) => x[1]); }
@@ -202,6 +219,9 @@ export function renderFight(root) {
       unsubInv = watchInvites(PLAYER().uid, (list) => { invites = list; paintInvites(); }, () => {});
     } catch { presenceErr = 'Online play is not available right now.'; }
   }
+  // A hidden tab or a locked phone leaves the online list at once and comes back when shown.
+  const onVis = () => { if (document.hidden) { stopPresence(); goOffline().catch(() => {}); } else if (phase === 'lobby' || phase === 'result') { startPresence(); } };
+  document.addEventListener('visibilitychange', onVis);
   function stopPresence() {
     if (hb) { clearInterval(hb); hb = null; }
     if (unsubOnline) { unsubOnline(); unsubOnline = null; }
@@ -225,7 +245,7 @@ export function renderFight(root) {
     if (invites.length && (phase === 'lobby' || phase === 'result')) { tick(muted, true); try { navigator.vibrate && navigator.vibrate(120); } catch { /* none */ } }
   }   // room: { code, role: 'ah'|'ag', unsub, data }
   if (roomCode) peekRoom(roomCode).then((d) => { roomHost = d ? d.host : false; if (phase === 'lobby') draw(); }).catch(() => { roomHost = false; roomErr = 'Live play server unreachable right now.'; if (phase === 'lobby') draw(); });
-  let starNote = '', tierBefore = 0, muted = !!prof.muted, timer = null, phase = 'lobby', opp = null, qs = [], i = 0, mine = [], picked = null, t0 = 0, oppShown = false, saved = null, finishCalled = false;
+  let pending = [], starNote = '', tierBefore = 0, muted = !!prof.muted, timer = null, phase = 'lobby', opp = null, qs = [], i = 0, mine = [], picked = null, t0 = 0, oppShown = false, saved = null, finishCalled = false;
 
   const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
   const me = () => ({ nick: prof.nick || 'You', country: prof.country || '' });
@@ -302,7 +322,7 @@ export function renderFight(root) {
       else if (oa && oa.c) { poseMe = 'hit'; poseOpp = 'punch'; text = 'OUCH!'; fx = 'shake spark spark-me'; }
       else text = 'MISS';
     } else if (last) {
-      text = myPts > scoreOf(opp.answers.slice(0, i)) ? 'FINISH HIM!' : 'LAST CHANCE';
+      text = myPts > scoreOf(opp.answers.slice(0, i)) ? 'FINAL BLOW!' : 'LAST CHANCE';
       fx = 'flash';
     }
     let extra = '';
@@ -402,9 +422,11 @@ export function renderFight(root) {
   function answer(k) {
     if (picked !== null) return;
     const q = qs[i], t = Math.min(LIMIT * 1000, Math.round(performance.now() - t0)), c = k === q.correct;
-    stop(); picked = k; mine.push({ c, t });
+    stop(); picked = k; const mineA = { c, t }; mine.push(mineA);
+    const hashed = ansHash(qKey(q), q.options[k]).then((h) => { mineA.h = h; return h; }); pending.push(hashed);
     if (opp.live && room) {
-      sendAnswer(room.code, room.role, i, { c, t }).catch(() => {});
+      const code = room.code, role = room.role, at = i;
+      hashed.then((h) => sendAnswer(code, role, at, { c, t, h })).catch(() => {});
       const round = i;
       setTimeout(() => { if (opp && opp.live && !opp.answers[round] && phase === 'fight') { opp.answers[round] = { c: false, t: LIMIT * 1000 }; if (i === round) draw(); } }, (LIMIT + 8) * 1000 - t);
     }
@@ -427,7 +449,7 @@ export function renderFight(root) {
     const byKey = new Map(bank().map((q) => [qKey(q), q]));
     // options shuffled per player: many bank questions list the right answer first
     qs = opp.qids.map((k) => { const q = byKey.get(k); const order = shuffle(q.options.map((_, n) => n)); return { ...q, options: order.map((n) => q.options[n]), correct: order.indexOf(q.correct) }; });
-    i = 0; mine = []; picked = null; saved = null; finishCalled = false;
+    i = 0; mine = []; pending = []; picked = null; saved = null; finishCalled = false;
     phase = 'intro'; draw(); boom(muted); call('Round one. Fight!', muted);
     setTimeout(() => { if (phase === 'intro') { phase = 'intro2'; draw(); boom(muted); } }, 1300);
     setTimeout(() => { if (phase === 'intro2') { phase = 'fight'; draw(); startClock(); } }, 2300);
@@ -455,6 +477,7 @@ export function renderFight(root) {
     phase = 'result'; leaveRoom(); draw();
     if (win) boom(muted);
     if (prof.nick && prof.country && !opp.friend) {
+      await Promise.all(pending).catch(() => {});
       saved = await saveRun({ uid: PLAYER().uid, nick: prof.nick, country: prof.country, tier, qids: qs.map(qKey), answers: mine, score: a });
       if (phase === 'result') draw();
     }
@@ -572,5 +595,5 @@ export function renderFight(root) {
   });
 
   draw();
-  return () => { stop(); leaveRoom(); stopPresence(); goOffline().catch(() => {}); phase = 'gone'; try { speechSynthesis.cancel(); } catch { /* none */ } };
+  return () => { document.removeEventListener('visibilitychange', onVis); stop(); leaveRoom(); stopPresence(); goOffline().catch(() => {}); phase = 'gone'; try { speechSynthesis.cancel(); } catch { /* none */ } };
 }

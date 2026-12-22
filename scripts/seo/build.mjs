@@ -77,7 +77,7 @@ days.forEach((d, i) => {
   const prev = days[i - 1], next = days[i + 1];
   const desc = `Day ${d.day} of Med100 (${d.system}): ${d.objectives.join('; ')}.`.slice(0, 300);
   const body = `<div class="eyebrow">Day ${d.day} <span>· ${E(d.system)}</span></div><h1>${E(d.title)}</h1>
-${ok ? `<p class="note ok">Checked against the sources below by ${E(d.review.by)} · ${E(d.review.date)}</p>` : '<p class="note">Not yet clinically reviewed. Use it as a study aid and check anything you would act on against current guidelines.</p>'}
+${ok ? `<p class="note ok">Reviewed by a specialist against the sources below · ${E(d.review.date)}</p>` : '<p class="note">Specialist review in progress. Use it as a study aid and check anything you would act on against current guidelines.</p>'}
 <h2>By the end you can</h2><ol>${d.objectives.map((x) => `<li>${inline(x)}</li>`).join('')}</ol>
 <h2>Core material</h2>${prose(d.coreContent)}
 <h2>Key concepts</h2><ul>${d.keyConcepts.map((x) => `<li>${inline(x)}</li>`).join('')}</ul>
@@ -110,7 +110,7 @@ const rb = `<div class="eyebrow">Med100 <span>· Mortal Rounds</span></div><h1>M
 <a class="open" href="../#/fight">Play Mortal Rounds</a>
 <h2>Climb five levels</h2><p>Everyone starts at Level 1. Win at your top level to earn a star; lose and you drop a star, never a level. Three stars open the next level, where questions get harder and the clock gets shorter. Past Level 5, stars keep counting.</p>
 <ul class="idx">${LV.map(([n, d, s]) => `<li><b>${n}</b><span>${d}<small>${s} seconds per question</small></span></li>`).join('')}</ul>
-<h2>Real questions, with sources</h2><p>${QCOUNT} questions across 12 specialties plus intensive care, each with an explanation and the guideline or paper behind it, audited in December 2026 and awaiting clinical review. After every round you see why the answer is right and where it comes from.</p>
+<h2>Real questions, with sources</h2><p>${QCOUNT} questions across 12 specialties plus intensive care, each with an explanation and the guideline or paper behind it, audited in December 2026 and now with specialist reviewers, each in their own field. After every round you see why the answer is right and where it comes from.</p>
 <h2>Fair play</h2><ul><li>Live opponents are real people who are online now; recorded runs are labelled as recorded, and the practice bot is labelled as a bot.</li><li>No sign-up needed. Players are shown by a nickname and a country flag only.</li><li>Free, no ads, from <a href="https://thetract.org/">The Tract</a>.</li></ul>
 <a class="open" href="../#/fight">Start your first round</a>`;
 writeFileSync('rounds/index.html', page({ path: 'rounds/', title: 'Mortal Rounds — medical quiz duels against doctors and medical students | Med100', desc: `Mortal Rounds: challenge doctors and medical students worldwide in live 5-question medical quiz duels. ${QCOUNT} sourced questions, five levels, stars to win. Free, from Med100 and The Tract.`, body: rb, R: '../', img: 'media/mortal-rounds-og.jpg',

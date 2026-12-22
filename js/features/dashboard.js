@@ -1,6 +1,7 @@
 // Dashboard — "Rhythm". Today's day is the hero; the 100 days are a
 // rhythm strip the learner writes; numbers appear only when they say
 // something (no rows of zeros for a new learner).
+import { packGrid } from '../core/pack.js';
 import { pixText } from '../core/pixfont.js';
 import { state, subscribe } from '../state.js';
 import { computeStreaks } from '../core/streaks.js';
@@ -13,7 +14,6 @@ import { esc } from '../core/dom.js';
 import { navigate } from '../router.js';
 import { dueFlashcards, overdueCount, weakFlashcards } from '../core/spaced-repetition.js';
 import { icon } from '../core/icons.js';
-import { rhythmStrip, beatLine } from '../core/rhythm.js';
 import { hasGuestProgress, dashboardLinkDismissed, guestLinkCard, wireGuestLink } from './guest-link.js';
 
 const TOTAL_DAYS = 100;
@@ -96,11 +96,11 @@ function hero(nextDay, today, isDone) {
     ? `<span class="hero-streak${st.doneToday ? ' is-lit' : ''}" title="${st.doneToday ? 'Today counts' : 'Study today to keep it'}">${FLAME}<b>${st.current}</b> day${st.current === 1 ? '' : 's'}</span>`
     : '';
   const top = `<div class="hero-top"><span class="hero-day">${isDone ? 'Day 100 · complete' : `Day ${pad(nextDay)} / 100`}</span>${streak || `<span class="hero-date">${esc(date)}</span>`}</div>`;
-  const beat = `<svg class="hero-beat" viewBox="0 0 320 46" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="${beatLine(320, 4)}"/><circle cx="320" cy="31" r="4"/></svg>`;
+  const beat = '';
 
   if (isDone) {
     return `<section class="hero hero-done">${top}<div class="hero-copy"><p class="hero-hello">${hello}</p>
-      <h2>One hundred days. The whole rhythm is yours.</h2></div>
+      <h2>One hundred days. Every dose taken.</h2></div>
       <div class="hero-act">${beat}<button class="btn btn-signal" data-go="/topics">Revisit any topic</button></div></section>`;
   }
   if (today.comingSoon) {
@@ -116,27 +116,24 @@ function hero(nextDay, today, isDone) {
       <h2>${esc(today.title)}</h2>
       <div class="hero-meta"><span>${esc(today.system)}</span><span>≈ ${mins} min</span>${qs ? `<span>${qs} questions</span>` : ''}</div>
       ${(today.objectives || []).length ? `<ul class="hero-learn" aria-label="By the end you can">${today.objectives.slice(0, 3).map((o) => `<li>${esc(o)}</li>`).join('')}</ul>` : ''}</div>
-    <div class="hero-act">${beat}<button id="btn-continue" class="btn btn-signal" data-go="/topic/${nextDay}">Start day ${nextDay} <span aria-hidden="true">→</span></button></div>
+    <div class="hero-act">${beat}<button id="btn-continue" class="btn btn-hero2" data-go="/topic/${nextDay}">Open today’s topic <span aria-hidden="true">→</span></button></div>
   </section>`;
 }
 
 function rhythmPanel(total, current, nextDay, isDone) {
-  const args = { completed: state.completedDays, skipped: state.skippedDays || [], today: isDone ? 0 : nextDay, animate: !drawn };
+  // The 100-day plan as a blister pack: taken doses are popped, today blinks, the rest wait.
   const answered = state.quizAttempts.length;
-  const PH = ['Foundation', 'Development', 'Integration', 'Mastery', 'Final'];
-  const pn = Math.min(5, Math.ceil(Math.max(1, isDone ? 100 : nextDay) / 20));
-  const phase = { n: pn, name: PH[pn - 1] };
   const acc = answered ? Math.round(state.quizAttempts.filter((a) => a.isCorrect).length / answered * 100) : null;
+  const st = dailyStreak();
   const vitals = [
-    `<div class="vital"><b>${total}<small>/100</small></b><span>days written</span></div>`,
-    `<div class="vital"><b>${phase.n}<small>/5</small></b><span>${phase.name} phase</span></div>`,
-    (() => { const st = dailyStreak(); return `<div class="vital${st.current >= 7 ? ' is-signal' : ''}"><b>${st.current}</b><span>day streak · best ${st.best}</span></div>`; })(),
-    acc !== null ? `<div class="vital"><b>${acc}<small>%</small></b><span>of ${answered} answers right</span></div>` : '',
+    `<div class="vital"><b>${total}<small>/100</small></b><span>doses taken</span></div>`,
+    `<div class="vital${st.current >= 7 ? ' is-signal' : ''}"><b>${st.current}</b><span>day streak · best ${st.best}</span></div>`,
+    acc !== null ? `<div class="vital"><b>${acc}<small>%</small></b><span>of ${answered} answers right</span></div>` : `<div class="vital"><b>${Math.min(5, Math.ceil(Math.max(1, nextDay) / 20))}<small>/5</small></b><span>phase of the plan</span></div>`,
   ].join('');
-  return `<section class="panel rhythm-wrap">
-    <div class="panel-head"><h3>Your rhythm</h3><a href="#/challenge">The 100-day plan</a></div>
-    ${rhythmStrip({ ...args, cols: 10, maxRows: 3, id: 'rsn' }).replace('rs-box', 'rs-box narrow')}
-    ${rhythmStrip({ ...args, cols: 25, id: 'rsw' }).replace('rs-box', 'rs-box wide')}
+  return `<section class="panel pack-wrap">
+    <div class="panel-head"><h3>Your 100 doses</h3><a href="#/challenge">The plan</a></div>
+    ${packGrid({ completed: state.completedDays, skipped: state.skippedDays || [], now: isDone ? 0 : nextDay })}
+    <div class="dz-legend">${isDone ? '<span>All 100 taken</span>' : `<span><i class="now"></i>Today: dose ${nextDay}</span><span>${100 - total} to go</span>`}</div>
     <div class="vitals">${vitals}</div>
   </section>`;
 }
@@ -180,7 +177,6 @@ function toolsSection(nextDay) {
     { route: '/mock-exam', ic: 'mcq', t: 'Mock exam', s: 'Timed, mixed topics' },
     { route: `/teaching/${d}`, ic: 'teaching', t: 'Teach it back', s: 'Explain today’s topic' },
     { route: '/challenge', ic: 'challenge', t: 'The plan', s: 'Five phases, 100 days' },
-    { route: '/notes', ic: 'teaching', t: 'Notes', s: 'Your own notes' },
   ];
   return `<section class="tools-wrap"><div class="tools">${items.map((i) =>
     `<button class="tool" data-go="${i.route}"><span class="tool-ic">${icon(i.ic)}</span><span><strong>${i.t}</strong><small>${i.s}</small></span></button>`).join('')}</div></section>`;

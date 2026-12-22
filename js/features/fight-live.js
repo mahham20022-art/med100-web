@@ -70,7 +70,7 @@ export function createRoom(user, me, qids, to = null, lvl = 0) { return call({ t
 export function peekRoom(code) { return call({ t: 'peek', code }); }
 export function joinRoom(code) { return call({ t: 'join', code }); }
 export function startRoom(code) { return call({ t: 'start', code }); }
-export function sendAnswer(code, role, i, a) { return call({ t: 'answer', code, role, i, a: { c: !!a.c, t: Math.round(a.t) } }); }
+export function sendAnswer(code, role, i, a) { return call({ t: 'answer', code, role, i, a: { c: !!a.c, t: Math.round(a.t), h: String(a.h || '').slice(0, 16) } }); }
 export function declineRoom(code) { return call({ t: 'decline', code }); }
 export function watchRoom(code, cb, onErr) {
   if (!roomSubs.has(code)) roomSubs.set(code, new Set());
