@@ -12,6 +12,7 @@ import { recordActivity } from '../core/activity.js';
 import { esc } from '../core/dom.js';
 import { track } from '../core/track.js';
 import { getQuestionBank } from '../data/questions.js';
+import { ICU_QUESTIONS } from '../data/icu/questions.js';
 import { pixText } from '../core/pixfont.js';
 import { createRoom, peekRoom, joinRoom, startRoom, sendAnswer, watchRoom, heartbeat, goOffline, watchOnline, watchInvites, declineRoom } from './fight-live.js';
 
@@ -30,11 +31,22 @@ const LEVELS = [
 ];
 let LIMIT = 15; // seconds for the fight in progress (set from its level)
 const BOT_ACC = [0.55, 0.6, 0.65, 0.7, 0.75];
-const poolFor = (lv) => { const d = LEVELS[lv].diff; const p = getQuestionBank().filter((q) => d.includes(q.difficulty)); return p.length >= 5 ? p : getQuestionBank(); };
+// ICU questions (audited Dec 2026) join the harder levels. Their explanations are HTML: keep the
+// first ("Why") paragraph as plain text, and link the source to PubMed when an ID is given.
+const ICU_DIFF = { easy: 'Intermediate', medium: 'Advanced', hard: 'Advanced' };
+const plain = (h) => { const d = document.createElement('div'); d.innerHTML = String(h).split('<br><br>')[0]; return d.textContent.replace(/^Why[^:]*:\s*/, ''); };
+let ICU_POOL = null;
+const icuPool = () => ICU_POOL || (ICU_POOL = ICU_QUESTIONS.map((q) => {
+  const pm = /PubMed (\d+)/.exec(q.ref || '');
+  return { id: q.id, topicId: 'icu:' + q.topicSlug, topicTitle: 'ICU · ' + q.topic, system: 'ICU', stem: q.stem, options: q.options, correct: q.correct,
+    difficulty: ICU_DIFF[q.difficulty] || 'Advanced', explanation: plain(q.explanation),
+    src: q.ref ? { label: q.ref, url: pm ? `https://pubmed.ncbi.nlm.nih.gov/${pm[1]}/` : `https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(q.ref)}` } : null };
+}));
+const poolFor = (lv) => { const d = LEVELS[lv].diff; const p = bank().filter((q) => d.includes(q.difficulty)); return p.length >= 5 ? p : bank(); };
 const LS = 'med100_fight';
 const COUNTRIES = 'SA SD EG AE KW QA BH OM JO LB SY IQ YE LY TN DZ MA PS IN PK BD LK NP AF IR TR NG GH KE ET TZ UG ZA SO ER DJ GB IE US CA AU NZ DE FR IT ES PT NL BE CH AT SE NO DK FI PL RO GR UA RU MY ID SG PH CN JP KR BR MX AR CO CL PE'.split(' ');
 
-const bank = () => getQuestionBank();
+const bank = () => [...getQuestionBank(), ...icuPool()];
 // Friend challenges travel in the link itself: no server needed.
 const b64 = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64 = (x) => JSON.parse(decodeURIComponent(escape(atob(x.replace(/-/g, '+').replace(/_/g, '/')))));
@@ -238,7 +250,7 @@ export function renderFight(root) {
         <button class="fx-mute" id="fx-mute">${muted ? 'Sound off' : 'Sound on'}</button>
       </section>
       <p class="fx-small">Want to play a friend? Finish a fight, then tap "Challenge a friend". They get the same five questions against your run.</p>
-      <p class="fx-small">${ROUNDS} questions. A right answer scores 100, plus up to 100 for speed. With no one online, you face recorded runs; until a rank has runs, the Med100 practice bot.</p><p class="fx-small" style="opacity:.6">Fight v29</p>`;
+      <p class="fx-small">${ROUNDS} questions. A right answer scores 100, plus up to 100 for speed. With no one online, you face recorded runs; until a rank has runs, the Med100 practice bot.</p><p class="fx-small" style="opacity:.6">Fight v30</p>`;
   }
 
   // ---- the cabinet: HUD + stage + overlay text ----
