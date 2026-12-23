@@ -1,4 +1,6 @@
-// Mortal Rounds (formerly Medical Fight): five questions against another learner's recorded run.
+// Mortal Rounds (formerly Medical Fight): five-question duels, live against someone online,
+// or against the Med100 practice bot when no one is. (Recorded runs as opponents were removed
+// on 23 Dec 2026: people mistook another player's saved run for the player.)
 // Levels 1–5 with stars: win at your top level = +1 star, loss = −1 star (never below the level),
 // 3 stars unlock the next level; past Level 5 stars keep counting. No real-world ranks.
 // Nobody is live. Each finished fight is saved (questions, right/wrong,
@@ -244,7 +246,7 @@ export function renderFight(root) {
   let online = null, invites = [], presenceErr = '', unsubOnline = null, unsubInv = null, hb = null;
   function startPresence() {
     if (hb || !prof.nick || !prof.country) return;
-    const beat = () => heartbeat(PLAYER(), me(), rank, phase !== 'lobby' && phase !== 'result').catch((e) => { presenceErr = 'Live play server unreachable. Recorded runs and the bot still work.'; online = online || []; paintOnline(); stopPresence(); });
+    const beat = () => heartbeat(PLAYER(), me(), rank, phase !== 'lobby' && phase !== 'result').catch((e) => { presenceErr = 'Live play server unreachable. The practice bot still works.'; online = online || []; paintOnline(); stopPresence(); });
     beat(); hb = setInterval(beat, 20000);
     try {
       unsubOnline = watchOnline(PLAYER().uid, (list) => { online = list; paintOnline(); }, () => { presenceErr = presenceErr || 'Could not load who is online.'; online = online || []; paintOnline(); });
@@ -264,7 +266,7 @@ export function renderFight(root) {
     if (online === null) return '<p class="fx-small">Looking for players online…</p>';
     const list = online.length ? `<ul class="fx-online">${online.map((p) => `<li><span class="fx-flag">${flag(p.country)}</span><div><b>${esc(p.nick)}</b><small>${RANKS[p.rank | 0] || ''}${p.busy ? ' · in a fight' : ' · online'}</small></div>
       <button class="btn btn-signal btn-sm" data-invite="${esc(p.uid)}" data-nick="${esc(p.nick)}" ${p.busy ? 'disabled' : ''}>Fight</button></li>`).join('')}</ul>` :
-      '<p class="fx-small">No one else is online right now. Fight a recorded run, or send a friend a link.</p>';
+      '<p class="fx-small">No one else is online right now. Play the practice bot, or send a friend a live link.</p>';
     return list + (presenceErr ? `<p class="fx-small">${esc(presenceErr)}</p>` : '');
   }
   function paintOnline() { const el = root.querySelector('#fx-onl'); if (el) el.innerHTML = onlineHtml(); }
@@ -296,7 +298,7 @@ export function renderFight(root) {
     const hero = `<div class="cb fx-hero"><div class="cb-floor"><div class="cb-spr me p-idle" style="background-image:url(${SHEET.me})"></div><div class="cb-spr opp p-idle" style="background-image:url(${SHEET.opp})"></div></div>
       <div class="cb-text"><img src="${pixText('MORTAL ROUNDS', { scale: 4 })}" alt="Mortal Rounds"></div></div>`;
     return `<div id="fx-inv">${invitesHtml()}</div>${hero}<div class="page-heading"><span class="page-eyebrow">Mortal Rounds · medical quiz duels</span><h2>Challenge doctors and medical students worldwide.</h2>
-      <p>Five questions, one opponent. Pick someone who is online and fight live, or face a recorded run. Same questions for both of you. Win at your top level to earn a star; three stars open the next level.</p></div>
+      <p>Five questions, one opponent. Pick someone who is online and fight live, or play the practice bot. Same questions for both of you. Win at your top level to earn a star; three stars open the next level.</p></div>
       ${ladder()}
       <section class="panel fx-card fx-onl-card"><div class="panel-head"><h3><i class="fx-dot"></i>Online now</h3></div><div id="fx-onl">${onlineHtml()}</div></section>
       <section class="panel fx-card">
@@ -309,7 +311,7 @@ export function renderFight(root) {
         <button class="btn btn-signal" id="fx-join">Join the live fight</button>` : roomHost === false ? `<p class="fx-small">Room ${roomCode} was not found or has closed. ${esc(roomErr)}</p>` : `<p class="fx-small">Opening room ${roomCode}…</p>`) : ''}
         ${challenge ? `<div class="fx-chal"><span class="fx-flag">${flag(challenge.country)}</span><div><strong>${esc(challenge.nick)} challenged you</strong><small>Their score: ${challenge.score}. Same 5 questions.</small></div></div>
         <button class="btn btn-signal" id="fx-accept">Accept the challenge</button>
-        <button class="btn btn-ghost" id="fx-go">Or find another opponent</button>` : `<button class="btn btn-signal" id="fx-go">Fight at ${RANKS[rank]}</button>`}
+        <button class="btn btn-ghost" id="fx-go">Or play the practice bot</button>` : `<button class="btn btn-signal" id="fx-go">Practice vs bot · ${RANKS[rank]}</button>`}
         <button class="btn btn-primary" id="fx-live">Play a friend live</button>
         ${roomErr ? `<p class="fx-small fx-err">${esc(roomErr)}</p>` : ''}
         <button class="fx-mute" id="fx-mute">${muted ? 'Sound off' : 'Sound on'}</button>
@@ -318,7 +320,7 @@ export function renderFight(root) {
         <p class="fx-small">Your best round this week, against everyone. Countries too.</p>
         <label class="fx-toggle"><input type="checkbox" id="fx-board" ${prof.board === false ? '' : 'checked'}> Show my name and flag on the board</label></section>
       <p class="fx-small">Want to play a friend? Finish a fight, then tap "Challenge a friend". They get the same five questions against your run.</p>
-      <p class="fx-small">${ROUNDS} questions. A right answer scores 100, plus up to 100 for speed. With no one online, you face recorded runs; until a level has runs, the Med100 practice bot.</p><p class="fx-small" style="opacity:.6">Rounds v33</p>`;
+      <p class="fx-small">${ROUNDS} questions. A right answer scores 100, plus up to 100 for speed. Only live players are people. With no one online, you play the Med100 practice bot, which says so.</p><p class="fx-small" style="opacity:.6">Rounds v34</p>`;
   }
 
   // ---- the cabinet: HUD + stage + overlay text ----
@@ -390,14 +392,14 @@ export function renderFight(root) {
       <p>${opp.live ? (win ? `You beat ${esc(opp.nick)} live.` : `${esc(opp.nick)} wins this one. Rematch?`) : opp.friend ? (win ? `You beat ${esc(opp.nick)}'s run.` : `${esc(opp.nick)} wins this one.`) : (starNote || (win ? 'Nice fight.' : 'Missed questions are the ones to read up on.'))}</p>${!opp.friend && !opp.live && starNote && !win ? '<p class="fx-small">Missed questions are the ones to read up on.</p>' : ''}
       <button class="btn btn-primary" id="fx-share">Share your result · challenge a friend</button>
       <p class="fx-small" id="fx-sharemsg" aria-live="polite">${esc(shareMsg)}</p>
-      <p class="fx-small">${saved === true ? (opp.bot || opp.live ? 'Saved: your run is now an opponent for someone else, and the score counts on the board.' : 'Your score counts on the high-score board.') : saved === false ? 'Your score could not be saved this time.' : ''} <a href="#/board">High scores</a></p>
-      <button class="btn btn-signal" id="fx-again">${opp.friend ? 'Find a new opponent' : win ? 'Next opponent' : 'Fight again'}</button>
+      <p class="fx-small">${saved === true ? 'Your score counts on the high-score board.' : saved === false ? 'Your score could not be saved this time.' : ''} <a href="#/board">High scores</a></p>
+      <button class="btn btn-signal" id="fx-again">${opp.live ? 'Back to who’s online' : 'Play the bot again'}</button>
       <button class="btn btn-ghost" id="fx-lobby">Back</button></section>`;
   }
 
   function draw() {
     if (phase === 'lobby' && !hb) setTimeout(startPresence, 0);
-    root.innerHTML = `<div class="fx">${phase === 'lobby' ? lobby() : phase === 'room' ? roomScreen() : phase === 'search' ? `${ladder()}<div class="fx-search"><div class="fx-pulse"></div>Finding a ${RANKS[rank]} opponent…</div>` : phase === 'intro' ? intro(1) : phase === 'intro2' ? intro(2) : phase === 'fight' ? arena() : result()}</div>`;
+    root.innerHTML = `<div class="fx">${phase === 'lobby' ? lobby() : phase === 'room' ? roomScreen() : phase === 'search' ? `${ladder()}<div class="fx-search"><div class="fx-pulse"></div>Setting up the practice bot · ${RANKS[rank]}…</div>` : phase === 'intro' ? intro(1) : phase === 'intro2' ? intro(2) : phase === 'fight' ? arena() : result()}</div>`;
     wire();
   }
 
@@ -439,7 +441,7 @@ export function renderFight(root) {
   function intro(step) {
     return `${cabinet({ myPts: 0, oppPts: 0, text: step === 2 ? 'FIGHT!' : 'ROUND 1', fx: step === 2 ? 'flash' : 'enter' })}
       <div class="fx-vsline"><span>${flag(me().country)} <b>${esc(me().nick)}</b> · ${opp.live ? 'live' : opp.friend ? 'friend challenge' : RANKS[rank]}</span><em>VS</em>
-      <span>${opp.bot ? 'Practice bot · no recorded runs at this level yet' : opp.live ? `${flag(opp.country)} <b>${esc(opp.nick)}</b> · live now` : opp.friend ? `${flag(opp.country)} <b>${esc(opp.nick)}</b> · their run` : `${flag(opp.country)} <b>${esc(opp.nick)}</b> · ${ago(opp.createdAt)}`}</span></div>`;
+      <span>${opp.bot ? 'Practice bot · not a person' : opp.live ? `${flag(opp.country)} <b>${esc(opp.nick)}</b> · live now` : opp.friend ? `${flag(opp.country)} <b>${esc(opp.nick)}</b> · their run` : `${flag(opp.country)} <b>${esc(opp.nick)}</b> · ${ago(opp.createdAt)}`}</span></div>`;
   }
 
   function startClock() {
@@ -475,11 +477,9 @@ export function renderFight(root) {
     if (vs) { opp = vs; track(vs.live ? 'fight/live-start' : 'fight/challenge-accepted'); }
     else {
       phase = 'search'; draw(); track('fight/search');
-      const runs = await fetchRuns(rank);
+      await new Promise((r) => setTimeout(r, 900));
       if (phase !== 'search') return;
-      const fr = runs ? freshRuns(runs) : [];
-      const pool = fr.length ? fr : null;
-      opp = pool ? pool[Math.floor(Math.random() * pool.length)] : botRun(rank);
+      opp = botRun(rank);
     }
     LIMIT = LEVELS[Math.min(Math.max((opp.live ? opp.lvl : opp.friend ? opp.tier : rank) | 0, 0), 4)].secs;
     markSeen(opp.qids);
@@ -518,7 +518,7 @@ export function renderFight(root) {
     // Replays (recorded runs, friend challenges) still count on the board, but are not kept as opponents.
     if (prof.nick && prof.country) {
       await Promise.all(pending).catch(() => {});
-      saved = await saveRun({ uid: PLAYER().uid, nick: prof.nick, country: prof.country, tier: opp.live ? (opp.lvl | 0) : tier, qids: qs.map(qKey), answers: mine, score: a, replay: !(opp.bot || opp.live), board: prof.board !== false });
+      saved = await saveRun({ uid: PLAYER().uid, nick: prof.nick, country: prof.country, tier: opp.live ? (opp.lvl | 0) : tier, qids: qs.map(qKey), answers: mine, score: a, replay: true, board: prof.board !== false });
       if (phase === 'result') draw();
     }
   }
