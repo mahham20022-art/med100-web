@@ -247,7 +247,7 @@ function detailTemplate(day) {
     ${isDone ? '<div class="topic-status"><span class="ok">✓ Day complete</span><span>· dose taken</span></div>' : ''}
     ${isReviewed(day)
       ? `<p class="review-note is-ok">✓ Reviewed by a specialist against the sources below · ${esc(day.review.date)}</p>`
-      : `<p class="review-note">✓ Questions reviewed by specialists · 24 Dec 2026. The lesson text is still in review: use it as a study aid and check anything you would act on against current guidelines. <a href="#/about">How we review</a></p>`}
+      : `<p class="review-note">Specialist review in progress. Until it is marked reviewed, use it as a study aid and check anything you would act on against current guidelines. <a href="#/about">How we review</a></p>`}
 
     <section class="sec"><div class="sec-h"><span>01</span><h2>By the end you can</h2></div>
       <ol class="objectives">${day.objectives.map((o) => `<li>${esc(o)}</li>`).join('')}</ol></section>

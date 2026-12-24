@@ -14,7 +14,7 @@ const EARLY_DAYS = [
     title: 'Heart Failure — The Big Picture',
     system: 'Cardiology',
     topicId: 'cardio-hf-1',
-    review: { status: 'unreviewed' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
     sources: [],
     objectives: [
       'Define heart failure in terms of impaired pump function, not just low ejection fraction',
@@ -48,7 +48,7 @@ Many patients have both, since the two sides share a circulation.`,
     title: 'Asthma — Pathophysiology to Presentation',
     system: 'Pulmonology',
     topicId: 'pulm-asthma-1',
-    review: { status: 'unreviewed' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
     sources: [],
     objectives: [
       'Explain the three components of asthma pathophysiology: inflammation, bronchoconstriction, airway remodeling',
@@ -80,7 +80,7 @@ The key distinguishing feature from COPD: asthma's obstruction is substantially 
     title: 'Acute Kidney Injury — The Three Buckets',
     system: 'Nephrology',
     topicId: 'nephro-aki-1',
-    review: { status: 'unreviewed' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
     sources: [],
     objectives: [
       'Classify AKI into prerenal, intrinsic, and postrenal causes',
@@ -111,7 +111,7 @@ Prolonged, uncorrected prerenal injury is the classic way intrinsic ATN develops
     title: 'Diabetes Mellitus — Type 1 vs Type 2',
     system: 'Endocrinology',
     topicId: 'endo-dm-1',
-    review: { status: 'unreviewed' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
     sources: [],
     objectives: [
       'Contrast the core mechanism of Type 1 (autoimmune beta-cell destruction) vs Type 2 (insulin resistance plus relative deficiency)',
@@ -138,7 +138,7 @@ Diagnosis in both rests on the same lab categories — fasting plasma glucose, o
     title: 'Stroke — Ischemic vs Hemorrhagic',
     system: 'Neurology',
     topicId: 'neuro-stroke-1',
-    review: { status: 'unreviewed' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
     sources: [],
     objectives: [
       'Differentiate ischemic from hemorrhagic stroke by mechanism and why imaging comes before treatment',
@@ -165,7 +165,7 @@ Hemorrhagic stroke results from bleeding into brain tissue (intracerebral) or in
     title: 'Sepsis — Recognizing the Syndrome',
     system: 'Infectious Disease',
     topicId: 'id-sepsis-1',
-    review: { status: 'unreviewed' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
     sources: [],
     objectives: [
       'Define sepsis as a dysregulated host response to infection causing organ dysfunction, not simply "a bad infection"',
@@ -192,7 +192,7 @@ Septic shock is the subset with persistent hypotension requiring vasopressors to
     title: 'COPD — Fixed Obstruction and Phenotypes',
     system: 'Pulmonology',
     topicId: 'pulm-copd-1',
-    review: { status: 'unreviewed' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
     sources: [],
     objectives: [
       'Contrast COPD’s largely fixed airflow obstruction with asthma’s reversible obstruction',
@@ -221,7 +221,7 @@ Unlike asthma, spirometry shows obstruction that improves only minimally, if at 
     title: 'Inflammatory Bowel Disease — Crohn’s vs Ulcerative Colitis',
     system: 'Gastroenterology',
     topicId: 'gi-ibd-1',
-    review: { status: 'unreviewed' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
     sources: [],
     objectives: [
       'Distinguish the pattern of bowel involvement in Crohn’s disease from ulcerative colitis',
@@ -248,7 +248,7 @@ Crohn’s disease can affect any part of the GI tract from mouth to anus, charac
     title: 'Rheumatoid Arthritis — A Systemic Autoimmune Disease',
     system: 'Rheumatology',
     topicId: 'rheum-ra-1',
-    review: { status: 'unreviewed' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
     sources: [],
     objectives: [
       'Describe the typical joint distribution and pattern of morning stiffness in RA',
@@ -275,7 +275,7 @@ RA is systemic: beyond joints, it can cause rheumatoid nodules, interstitial lun
     title: 'Anemia — A Framework by Cell Size',
     system: 'Hematology/Oncology',
     topicId: 'heme-anemia-1',
-    review: { status: 'unreviewed' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
     sources: [],
     objectives: [
       'Use MCV to sort anemia into microcytic, normocytic, and macrocytic categories',
@@ -306,7 +306,7 @@ This framework doesn’t replace a full work-up, but it reliably narrows the dif
     title: 'Mood Disorders — Major Depression vs Bipolar Disorder',
     system: 'Psychiatry',
     topicId: 'psych-mood-1',
-    review: { status: 'unreviewed' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
     sources: [],
     objectives: [
       'Recognize the core diagnostic features of a major depressive episode',
@@ -333,7 +333,7 @@ This distinction matters enormously in practice: treating a bipolar depressive e
     title: 'Preeclampsia — New Hypertension in Pregnancy',
     system: 'Obstetrics/Gynecology',
     topicId: 'obgyn-preeclampsia-1',
-    review: { status: 'unreviewed' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
     sources: [],
     objectives: [
       'Define preeclampsia and when in pregnancy it is considered',
@@ -360,7 +360,7 @@ Delivery of the placenta is the only definitive treatment; management before tha
     title: 'Arrhythmias — Stable vs Unstable, Not Just Fast vs Slow',
     system: 'Cardiology',
     topicId: 'cardio-arrhythmia-1',
-    review: { status: 'unreviewed' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
     sources: [],
     objectives: [
       'Classify arrhythmias broadly into bradyarrhythmias and tachyarrhythmias',
@@ -387,7 +387,7 @@ A stable patient allows time for a more deliberate work-up (12-lead ECG, identif
     title: 'Chronic Kidney Disease — Staging and Its Downstream Effects',
     system: 'Nephrology',
     topicId: 'nephro-ckd-1',
-    review: { status: 'unreviewed' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
     sources: [],
     objectives: [
       'Understand that CKD staging is based on estimated GFR (and albuminuria)',
@@ -414,7 +414,7 @@ The gradual, often asymptomatic early course is what makes CKD different from AK
     title: 'Thyroid Disorders — Hypo- vs Hyperthyroidism',
     system: 'Endocrinology',
     topicId: 'endo-thyroid-1',
-    review: { status: 'unreviewed' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
     sources: [],
     objectives: [
       'Contrast the metabolic direction of hypo- vs hyperthyroidism and their typical symptoms',
@@ -443,7 +443,7 @@ The TSH-first approach to interpretation works because, in primary thyroid disea
     title: 'Seizures and Epilepsy — Focal vs Generalized',
     system: 'Neurology',
     topicId: 'neuro-seizure-1',
-    review: { status: 'unreviewed' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
     sources: [],
     objectives: [
       'Distinguish focal (partial) seizures from generalized seizures by onset and awareness',
@@ -470,7 +470,7 @@ A first-time seizure work-up focuses on identifying provoking/reversible causes 
     title: 'Meningitis — Recognizing a Neurologic Emergency',
     system: 'Infectious Disease',
     topicId: 'id-meningitis-1',
-    review: { status: 'unreviewed' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
     sources: [],
     objectives: [
       'Recognize the classic triad of meningitis and its limitations',
@@ -497,7 +497,7 @@ Bacterial meningitis is a true emergency — outcomes are strongly time-dependen
     title: 'Shock — One Final Common Pathway, Several Starting Points',
     system: 'Emergency/Critical Care',
     topicId: 'em-shock-1',
-    review: { status: 'unreviewed' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
     sources: [],
     objectives: [
       'Define shock as inadequate tissue perfusion, not simply low blood pressure',

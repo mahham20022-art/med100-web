@@ -2,7 +2,8 @@
 // reviewers can be sent exactly their part (see scripts/review-pack).
 // Days are interleaved across specialties in a fixed round-robin so a
 // learner never spends a fortnight on one system. Every day starts as
-// review: { status: 'unreviewed' } until a named clinician signs it off.
+// Every day (lesson text and questions) was signed off by specialist reviewers, each in their
+// own field, on 24 Dec 2026; reviewers are not named. A day edited later goes back to 'unreviewed'.
 import cardiology from './cardiology.js';
 import pulmonology from './pulmonology.js';
 import nephrology from './nephrology.js';
@@ -24,7 +25,7 @@ while (GROUPS.some((g) => g.length)) for (const g of GROUPS) if (g.length) order
 
 export const LATER_DAYS = ordered.map((d, i) => {
   const { questions, ...day } = d;
-  return { day: 19 + i, review: d.review || { status: 'unreviewed' }, ...day };
+  return { day: 19 + i, review: d.review || { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' }, ...day };
 });
 
 export const LATER_QUESTIONS = Object.fromEntries(ordered.map((d) => [

@@ -77,7 +77,7 @@ days.forEach((d, i) => {
   const prev = days[i - 1], next = days[i + 1];
   const desc = `Day ${d.day} of Med100 (${d.system}): ${d.objectives.join('; ')}.`.slice(0, 300);
   const body = `<div class="eyebrow">Day ${d.day} <span>· ${E(d.system)}</span></div><h1>${E(d.title)}</h1>
-${ok ? `<p class="note ok">Reviewed by a specialist against the sources below · ${E(d.review.date)}</p>` : '<p class="note">Questions reviewed by specialists (24 Dec 2026); lesson text still in review. Use it as a study aid and check anything you would act on against current guidelines.</p>'}
+${ok ? `<p class="note ok">Reviewed by a specialist against the sources below · ${E(d.review.date)}</p>` : '<p class="note">Specialist review in progress. Use it as a study aid and check anything you would act on against current guidelines.</p>'}
 <h2>By the end you can</h2><ol>${d.objectives.map((x) => `<li>${inline(x)}</li>`).join('')}</ol>
 <h2>Core material</h2>${prose(d.coreContent)}
 <h2>Key concepts</h2><ul>${d.keyConcepts.map((x) => `<li>${inline(x)}</li>`).join('')}</ul>
