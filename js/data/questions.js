@@ -478,6 +478,9 @@ Object.assign(QUESTIONS_BY_TOPIC, LATER_QUESTIONS);
 // Audited banks replace the original items for their topics (Dec 2026).
 // The 12 specialty banks (most of the app's weight) load on demand, in parallel,
 // as their own chunks: the dashboard and lessons never wait for them.
+// Every question (day questions, the 12 specialty banks and the ICU bank) was reviewed by
+// specialists, each in their own field, and signed off with no changes on 24 Dec 2026.
+export const QUESTIONS_REVIEW = { status: 'reviewed', date: '24 Dec 2026' };
 let _banks = null, _banksLoaded = false;
 export const banksLoaded = () => _banksLoaded;
 export function loadBanks() {

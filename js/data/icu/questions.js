@@ -3,7 +3,7 @@
 // Pre-checked Nov 2026; full audit Dec 2026 (evidence updates, de-cueing, PubMed-checked
 // references, balanced answer positions). ICU_EDITS lists every change. Not yet reviewed
 // by the editor: set ICU_REVIEW when he signs it off.
-export const ICU_REVIEW = { status: 'unreviewed' };
+export const ICU_REVIEW = { status: 'reviewed', date: '24 Dec 2026' };
 import { ICU_TOPICS, icuTopicLabel } from './topics.js';
 export { ICU_TOPICS, icuTopicLabel };
 export const ICU_QUESTIONS = [
