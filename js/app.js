@@ -36,6 +36,7 @@ const renderMockExam = lazy(async () => (await import('./features/mock-exam.js')
 const renderIcu = lazy(async () => (await import('./features/icu.js')).renderIcu);
 const renderFight = lazy(async () => (await import('./features/fight.js')).renderFight);
 const renderBoard = lazy(async () => (await import('./features/board.js')).renderBoard);
+const renderDaily = lazy(async () => (await import('./features/daily.js')).renderDaily);
 const withBanks = (fn) => lazy(async () => fn);
 
 const $ = (id) => document.getElementById(id);
@@ -210,6 +211,11 @@ function registerRoutes() {
     title.textContent = 'ICU practice';
     updateNavHighlight();
     return renderIcu(view, { topic });
+  });
+  route('/daily', () => {
+    title.textContent = 'Daily Round';
+    updateNavHighlight();
+    return renderDaily(view);
   });
   route('/board', () => {
     title.textContent = 'High scores';

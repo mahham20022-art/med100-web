@@ -126,3 +126,15 @@ export async function fetchBoard(period, me) {
   if (!r.ok) throw new Error('board ' + r.status);
   return r.json();
 }
+
+// Daily Round: today's five question ids, the day's board, and one judged try.
+export async function fetchDaily(me) {
+  const r = await fetch(`${HOST}/fight-api/daily?me=${encodeURIComponent(me || '')}`, { cache: 'no-store' });
+  if (!r.ok) throw new Error('daily ' + r.status);
+  return r.json();
+}
+export async function postDaily(body) {
+  const r = await fetch(`${HOST}/fight-api/daily`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' });
+  if (!r.ok) throw new Error('daily ' + r.status);
+  return r.json();
+}

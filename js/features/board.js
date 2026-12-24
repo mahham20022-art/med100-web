@@ -48,7 +48,7 @@ export function renderBoard(root) {
         ${rows()}
       </div>
       <p class="hs-foot">Best score in one round of five questions: 100 for a right answer, up to 100 more for speed. Scores are checked on the server.</p>
-      <div class="hs-actions"><a class="btn btn-signal" href="#/fight">Play Mortal Rounds</a></div>
+      <div class="hs-actions dr-more"><a class="btn btn-signal" href="#/daily">Today’s Daily Round</a><a class="btn btn-ghost" href="#/fight">Mortal Rounds</a></div>
     </div>`;
     root.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => {
       const t = b.dataset.tab; if (t === tab) return;

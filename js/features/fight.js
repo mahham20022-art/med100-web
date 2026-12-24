@@ -25,7 +25,9 @@ const POSE = { idle: 0, punch: 2, hit: 3, ko: 4 };
 
 const ROUNDS = 5; // questions per fight
 const RANKS = ['Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5'];
-const STARS_UP = 3; // stars needed to unlock the next level
+// Stars needed to open the next level: two at Levels 1 and 2, three after. No star is lost at Level 1.
+const UP = [2, 2, 3, 3, 3];
+const STARS_UP = 3;
 const TOP = RANKS.length - 1;
 const starLine = (n, of = STARS_UP) => '★'.repeat(Math.min(n, of)) + '☆'.repeat(Math.max(0, of - n));
 // Each level sets the question difficulty and the seconds per question.
@@ -69,6 +71,8 @@ function readChallenge() {
   } catch { return null; }
 }
 const qKey = (q) => `${q.topicId}:${q.id}`;
+// Shared with the Daily Round screen.
+export { bank, qKey, ansHash, flag, load as loadFighter, save as saveFighter, markSeen };
 const flag = (cc) => cc === 'BOT' ? '🤖' : cc && cc.length === 2 ? String.fromCodePoint(...[...cc.toUpperCase()].map((c) => 127397 + c.charCodeAt(0))) : '🌍';
 let regionNames = null;
 const countryName = (cc) => { try { regionNames = regionNames || new Intl.DisplayNames(['en'], { type: 'region' }); return regionNames.of(cc); } catch { return cc; } };
@@ -289,7 +293,7 @@ export function renderFight(root) {
       const locked = k > prof.tier, top = k === prof.tier;
       return `<button class="fx-lv${k === rank ? ' now' : ''}${k < prof.tier ? ' done' : ''}${locked ? ' locked' : ''}" data-rank="${k}" role="radio" aria-checked="${k === rank}" ${locked ? 'aria-disabled="true"' : ''}>
       <span class="lv-n">LV${k + 1}</span><span class="lv-t"><b>${r}</b><small>${LEVELS[k].blurb} · ${LEVELS[k].secs}s</small></span>
-      ${locked ? '<span class="lv-lock" aria-label="Locked">🔒</span>' : top ? `<span class="lv-stars" aria-label="${prof.stars | 0} stars">${k === TOP ? `★ ${prof.stars | 0}` : starLine(prof.stars | 0)}</span>` : '<span class="lv-ok">✓</span>'}</button>`;
+      ${locked ? '<span class="lv-lock" aria-label="Locked">🔒</span>' : top ? `<span class="lv-stars" aria-label="${prof.stars | 0} stars">${k === TOP ? `★ ${prof.stars | 0}` : starLine(prof.stars | 0, UP[prof.tier])}</span>` : '<span class="lv-ok">✓</span>'}</button>`;
     }).join('')}</div>`;
   }
 
@@ -298,7 +302,7 @@ export function renderFight(root) {
     const hero = `<div class="cb fx-hero"><div class="cb-floor"><div class="cb-spr me p-idle" style="background-image:url(${SHEET.me})"></div><div class="cb-spr opp p-idle" style="background-image:url(${SHEET.opp})"></div></div>
       <div class="cb-text"><img src="${pixText('MORTAL ROUNDS', { scale: 4 })}" alt="Mortal Rounds"></div></div>`;
     return `<div id="fx-inv">${invitesHtml()}</div>${hero}<div class="page-heading"><span class="page-eyebrow">Mortal Rounds · medical quiz duels</span><h2>Challenge doctors and medical students worldwide.</h2>
-      <p>Five questions, one opponent. Pick someone who is online and fight live, or play the practice bot. Same questions for both of you. Win at your top level to earn a star; three stars open the next level.</p></div>
+      <p>Five questions, one opponent. Pick someone who is online and fight live, or play the practice bot. Same questions for both of you. Win at your top level to earn a star: two open Level 2 and Level 3, three after that. You never lose a star at Level 1.</p></div>
       ${ladder()}
       <section class="panel fx-card fx-onl-card"><div class="panel-head"><h3><i class="fx-dot"></i>Online now</h3></div><div id="fx-onl">${onlineHtml()}</div></section>
       <section class="panel fx-card">
@@ -306,7 +310,7 @@ export function renderFight(root) {
           <label>Fighter name<input id="fx-nick" maxlength="18" placeholder="e.g. Dr Sara" value="${esc(prof.nick || draftNick)}"></label>
           <label>Country<select id="fx-cc"><option value="">Choose…</option>${COUNTRIES.map((c) => `<option value="${c}"${(prof.country || draftCc) === c ? ' selected' : ''}>${flag(c)} ${esc(countryName(c))}</option>`).join('')}</select></label>
           <p class="fx-small">Other players see this name and flag, never your email.</p></div>` :
-          `<div class="fx-me"><span class="fx-flag">${flag(prof.country)}</span><div><strong>${esc(prof.nick)}</strong><small>${RANKS[prof.tier]} · ${prof.tier === TOP ? '★ ' + (prof.stars | 0) : starLine(prof.stars | 0)} · ${prof.wins | 0} wins</small></div><button class="btn btn-ghost btn-sm" id="fx-edit">Edit</button></div>`}
+          `<div class="fx-me"><span class="fx-flag">${flag(prof.country)}</span><div><strong>${esc(prof.nick)}</strong><small>${RANKS[prof.tier]} · ${prof.tier === TOP ? '★ ' + (prof.stars | 0) : starLine(prof.stars | 0, UP[prof.tier])} · ${prof.wins | 0} wins</small></div><button class="btn btn-ghost btn-sm" id="fx-edit">Edit</button></div>`}
         ${roomCode ? (roomHost ? `<div class="fx-chal"><span class="fx-flag">${flag(roomHost.country)}</span><div><strong>${esc(roomHost.nick)} is waiting in room ${roomCode}</strong><small>Live: you both play the same 5 questions now.</small></div></div>
         <button class="btn btn-signal" id="fx-join">Join the live fight</button>` : roomHost === false ? `<p class="fx-small">Room ${roomCode} was not found or has closed. ${esc(roomErr)}</p>` : `<p class="fx-small">Opening room ${roomCode}…</p>`) : ''}
         ${challenge ? `<div class="fx-chal"><span class="fx-flag">${flag(challenge.country)}</span><div><strong>${esc(challenge.nick)} challenged you</strong><small>Their score: ${challenge.score}. Same 5 questions.</small></div></div>
@@ -316,6 +320,7 @@ export function renderFight(root) {
         ${roomErr ? `<p class="fx-small fx-err">${esc(roomErr)}</p>` : ''}
         <button class="fx-mute" id="fx-mute">${muted ? 'Sound off' : 'Sound on'}</button>
       </section>
+      <a class="panel fx-card fx-daily-card" href="#/daily"><b>📅 Daily Round #${Math.floor(Date.now() / 864e5) - 20810}</b><span>Same 5 questions for every doctor today. One try, then see where you rank.</span></a>
       <section class="panel fx-card fx-hs-card"><div class="panel-head"><h3>🏆 High scores</h3><a href="#/board">See the board</a></div>
         <p class="fx-small">Your best round this week, against everyone. Countries too.</p>
         <label class="fx-toggle"><input type="checkbox" id="fx-board" ${prof.board === false ? '' : 'checked'}> Show my name and flag on the board</label></section>
@@ -503,9 +508,9 @@ export function renderFight(root) {
       if (rank === prof.tier) {
         if (win) {
           prof.stars = (prof.stars | 0) + 1;
-          if (prof.tier < TOP && prof.stars >= STARS_UP) { prof.tier += 1; prof.stars = 0; rank = prof.tier; starNote = `LEVEL UP! <b>${RANKS[prof.tier]}</b> unlocked: harder questions, ${LEVELS[prof.tier].secs} seconds each.`; }
-          else starNote = prof.tier === TOP ? `+1 star · <b>★ ${prof.stars}</b> at Level 5.` : `+1 star · <b>${starLine(prof.stars)}</b> · ${STARS_UP - prof.stars} more to ${RANKS[prof.tier + 1]}.`;
-        } else if ((prof.stars | 0) > 0) { prof.stars -= 1; starNote = `−1 star · ${prof.tier === TOP ? '★ ' + prof.stars : starLine(prof.stars)}. Win the next one to get it back.`; }
+          if (prof.tier < TOP && prof.stars >= UP[prof.tier]) { prof.tier += 1; prof.stars = 0; rank = prof.tier; starNote = `LEVEL UP! <b>${RANKS[prof.tier]}</b> unlocked: harder questions, ${LEVELS[prof.tier].secs} seconds each.`; }
+          else starNote = prof.tier === TOP ? `+1 star · <b>★ ${prof.stars}</b> at Level 5.` : `+1 star · <b>${starLine(prof.stars, UP[prof.tier])}</b> · ${UP[prof.tier] - prof.stars} more to ${RANKS[prof.tier + 1]}.`;
+        } else if (prof.tier > 0 && (prof.stars | 0) > 0) { prof.stars -= 1; starNote = `−1 star · ${prof.tier === TOP ? '★ ' + prof.stars : starLine(prof.stars, UP[prof.tier])}. Win the next one to get it back.`; }
       } else if (win) starNote = `Practice win at ${RANKS[rank]}. Stars come from your top level (${RANKS[prof.tier]}).`;
       prof.pick = rank;
     }

@@ -154,10 +154,19 @@ function dueSection() {
 
 // Mortal Rounds sits at the top of the dashboard: a live arcade cabinet with your level and stars.
 const FX_RANKS = ['Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5'];
+// Daily Round: the day's number is the UTC day since 24 Dec 2026 (#1); played state is kept locally.
+function dailyRow() {
+  const day = Math.floor(Date.now() / 864e5), n = day - 20811 + 1;
+  let done = null; try { const d = JSON.parse(localStorage.getItem('med100_daily') || 'null'); if (d && d.day === day) done = d; } catch { /* private mode */ }
+  const sq = done ? [...(done.marks || '')].map((c) => (c === '1' ? '🟩' : '🟥')).join('') : '';
+  return done
+    ? `<a class="arena-daily done" href="#/daily"><span><b>Daily Round #${n}</b><small>${sq} ${done.rights}/5${done.rank ? ` · #${done.rank} today` : ''}</small></span><span aria-hidden="true">Board ›</span></a>`
+    : `<button class="btn btn-signal arena-daily-go" data-go="/daily">Today’s Daily Round #${n} <span aria-hidden="true">→</span></button><p class="arena-daily-note">Same 5 questions for every doctor today. One try.</p>`;
+}
 function arenaSection() {
   let f = {}; try { f = JSON.parse(localStorage.getItem('med100_fight') || '{}'); } catch { /* private mode */ }
   const lv = Math.min(Math.max(f.tier | 0, 0), 4), rank = FX_RANKS[lv], wins = f.wins | 0, fights = f.fights | 0, st = f.stars | 0;
-  const stars = lv === 4 ? `★ ${st}` : '★'.repeat(Math.min(st, 3)) + '☆'.repeat(Math.max(0, 3 - st));
+  const up = [2, 2, 3, 3, 3][lv], stars = lv === 4 ? `★ ${st}` : '★'.repeat(Math.min(st, up)) + '☆'.repeat(Math.max(0, up - st));
   return `<section class="arena"><button class="cb arena-cb attract" data-go="/fight" aria-label="Open Mortal Rounds">
       <div class="cb-hud"><div class="cb-side me"><div class="cb-name">YOU</div><div class="cb-hp me at-hp-me">${'<i class="on"></i>'.repeat(20)}</div></div><div class="cb-clock"></div>
         <div class="cb-side opp"><div class="cb-name">RIVAL</div><div class="cb-hp opp at-hp-opp">${'<i class="on"></i>'.repeat(20)}</div></div></div>
@@ -166,8 +175,9 @@ function arenaSection() {
       <div class="cb-text at-title"><img src="${pixText('MORTAL ROUNDS', { scale: 4 })}" alt=""></div>
       <span class="arena-press"><img src="${pixText('TAP TO FIGHT', { scale: 3, top: '#ffffff', bottom: '#c8d2e4' })}" alt=""></span></button>
     <p class="arena-sub">Medical quiz duels · challenge doctors and medical students worldwide</p>
-    <div class="arena-row"><div class="arena-stat"><b>${rank} <span class="arena-stars">${stars}</span></b><small>${fights ? `${wins} win${wins === 1 ? '' : 's'} · ${fights} fight${fights === 1 ? '' : 's'}` : '3 wins open Level 2'}</small></div>
-      <button class="btn btn-signal arena-go" data-go="/fight">${fights ? 'Fight again' : 'First fight'}</button></div>
+    <div class="arena-row"><div class="arena-stat"><b>${rank} <span class="arena-stars">${stars}</span></b><small>${fights ? `${wins} win${wins === 1 ? '' : 's'} · ${fights} fight${fights === 1 ? '' : 's'}` : '2 wins open Level 2'}</small></div>
+      <button class="btn btn-ghost arena-go" data-go="/fight">${fights ? 'Fight again' : 'Fight'}</button></div>
+    ${dailyRow()}
     <a class="arena-board" href="#/board">🏆 High scores this week <span aria-hidden="true">›</span></a>
   </section>`;
 }

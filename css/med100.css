@@ -1208,3 +1208,23 @@ input[type=range]{width:100%;accent-color:var(--signal)}
 .fx-toggle{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:10px;cursor:pointer}
 .fx-toggle input{width:20px;height:20px;accent-color:var(--signal,#D9452F)}
 .arena-board{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:10px 4px 0;border-top:1px solid var(--line);font-size:14px;font-weight:600;color:var(--ink);text-decoration:none}
+/* Daily Round */
+.dr-lead{text-align:center;font-size:15.5px;line-height:1.5;color:#e9ecf5;margin:4px 8px 10px}
+.dr-count{text-align:center;font:600 13px var(--f-mono);color:#8affb0;margin:0 0 16px}
+.dr-go{display:block;width:100%;margin-top:8px}
+.dr-name{margin:0 0 14px}.dr-name label{display:block;font-size:12.5px;color:#a8b0d0;margin-bottom:6px}
+.dr-name div{display:flex;gap:8px}.dr-name input{flex:1;min-width:0;border-radius:10px;border:1.5px solid #343c66;background:#121733;color:#fff;padding:10px 12px;font-size:15px}
+.dr-top{display:flex;justify-content:space-between;font:700 12px var(--f-mono);color:#9aa3c7;margin:0 2px 8px}
+.dr-bar{height:6px;border-radius:6px;background:#232a4d;overflow:hidden;margin:0 0 12px}.dr-bar i{display:block;height:100%;background:linear-gradient(90deg,#f0a020,#d9452f);transition:width .1s linear}
+.dr .dr-q{background:#fffdf8;color:var(--ink);border-radius:16px}
+.dr-res{text-align:center;margin:4px 0 14px}.dr-sq{font-size:30px;letter-spacing:4px}
+.dr-score{font:700 16px var(--f-mono);color:#ffe27a;margin:8px 0 4px}.dr-score b{font-size:26px}
+.dr-rank{font:600 13px var(--f-mono);color:#8affb0;margin-bottom:12px}
+.dr-h{font:700 12px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:#9aa3c7;margin:18px 4px 4px}
+.dr-more{gap:10px;flex-wrap:wrap}
+.arena-daily-go{display:flex;width:100%;justify-content:center;margin-top:12px}
+.arena-daily-note{text-align:center;font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.arena-daily{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(31,138,76,.08);border:1px solid rgba(31,138,76,.25);color:var(--ink);text-decoration:none}
+.arena-daily span:first-child{display:flex;flex-direction:column;gap:2px}.arena-daily small{font-size:13px;color:var(--muted)}
+.fx-daily-card{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink);border:1.5px solid #f0a020}
+.fx-daily-card b{font-size:16px}.fx-daily-card span{font-size:13.5px;color:var(--muted)}

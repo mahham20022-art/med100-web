@@ -51,12 +51,13 @@ writeFileSync('sw.js', sw);
 // Mortal Rounds answer key for the live server: { "topic:id": first 12 hex of
 // SHA-256("med100:" + qid + "|" + right option text) }, the same hash the app sends.
 {
-  const { QUESTIONS_BY_TOPIC, loadBanks } = await import('../js/data/questions.js');
+  const { getQuestionBank, loadBanks } = await import('../js/data/questions.js');
   const { ICU_QUESTIONS } = await import('../js/data/icu/questions.js');
   await loadBanks();
   const h = (qid, text) => createHash('sha256').update('med100:' + qid + '|' + text).digest('hex').slice(0, 12);
   const key = {};
-  for (const [topic, qs] of Object.entries(QUESTIONS_BY_TOPIC)) for (const q of qs) key[`${topic}:${q.id}`] = h(`${topic}:${q.id}`, q.options[q.correct]);
+  // Exactly the questions Mortal Rounds can show (the Daily Round is picked from these keys).
+  for (const q of getQuestionBank()) { const qid = `${q.topicId}:${q.id}`; key[qid] = h(qid, q.options[q.correct]); }
   for (const q of ICU_QUESTIONS) { const qid = `icu:${q.topicSlug}:${q.id}`; key[qid] = h(qid, q.options[q.correct]); }
   writeFileSync('fight-key.json', JSON.stringify(key));
   console.log(`fight-key.json: ${Object.keys(key).length} questions`);
