@@ -20,8 +20,7 @@ import { pixText } from '../core/pixfont.js';
 import { snapshot, write } from '../core/store.js';
 import { createRoom, peekRoom, joinRoom, startRoom, sendAnswer, watchRoom, heartbeat, goOffline, watchOnline, watchInvites, declineRoom, playerId, fetchRunsLive, saveRunLive } from './fight-live.js';
 
-const SHEET = { me: 'img/fight/s-me.png', opp: 'img/fight/s-opp.png', bot: 'img/fight/s-bot.png' };
-const POSE = { idle: 0, punch: 2, hit: 3, ko: 4 };
+import { STAGES, CELL, rivalOf, sheet, face, stageSrc, backdrop, sprite, hpBar, warm } from './stage.js';
 
 const ROUNDS = 5; // questions per fight
 const RANKS = ['Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5'];
@@ -38,6 +37,7 @@ const LEVELS = [
   { diff: ['Intermediate', 'Advanced'], secs: 10, blurb: 'Harder cases' },
   { diff: ['Advanced'], secs: 8, blurb: 'Hardest, fastest' },
 ];
+let STAGE = 0; // arena for the fight in progress: one per level
 let LIMIT = 15; // seconds for the fight in progress (set from its level)
 const BOT_ACC = [0.55, 0.6, 0.65, 0.7, 0.75];
 // ICU questions (audited Dec 2026) join the harder levels. Their explanations are HTML: keep the
@@ -208,20 +208,20 @@ async function resultCard({ win, me, opp, a, b }) {
   const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
   x.fillStyle = '#0b0d16'; x.fillRect(0, 0, W, H);
   const [bg, sMe, sOpp, title, big] = await Promise.all([
-    loadImg('img/fight/bg.png'), loadImg(SHEET.me), loadImg(opp.bot ? SHEET.bot : SHEET.opp),
+    loadImg(stageSrc(STAGE)), loadImg(sheet('red')), loadImg(sheet(opp.bot ? 'bot' : rivalOf(opp.nick))),
     loadImg(pixText('MORTAL ROUNDS', { scale: 12 })), loadImg(pixText(win ? 'K.O.' : 'DEFEAT', { scale: 16 })),
   ]);
   x.drawImage(title, (W - title.width) / 2, 60);
-  const sy = 230, sh = 472; x.drawImage(bg, 0, sy, W, sh);
-  const fw = 40, fh = 44, k = 6, floor = sy + sh - 18;
-  const frame = (img, f, dx, flip) => {
-    x.save(); if (flip) { x.translate(dx + fw * k, 0); x.scale(-1, 1); dx = 0; }
-    x.drawImage(img, f * fw, 0, fw, fh, dx, floor - fh * k, fw * k, fh * k); x.restore();
+  const sy = 190, sh = 675, k = W / 320; x.drawImage(bg, 0, 0, 320, 200, 0, sy, W, sh);
+  const frame = (img, col, row, side) => {
+    const w = CELL.w * k, h = CELL.h * k, dx = 34 * k, dy = sy + 76 * k;
+    x.save(); if (side === 'opp') { x.translate(W, 0); x.scale(-1, 1); }
+    x.drawImage(img, col * CELL.w, row * CELL.h, CELL.w, CELL.h, dx, dy, w, h); x.restore();
   };
-  frame(sMe, win ? 2 : 4, 150, false);
-  frame(sOpp, win ? 4 : 2, W - 150 - fw * k, true);
+  // the loser is drawn first, so the winner stands in front
+  if (win) { frame(sOpp, 5, 4, 'opp'); frame(sMe, 2, 5, 'me'); } else { frame(sMe, 5, 4, 'me'); frame(sOpp, 2, 5, 'opp'); }
   x.drawImage(big, (W - big.width) / 2, sy + 40);
-  for (let y = sy; y < sy + sh; y += 4) { x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(0, y, W, 1); }
+  for (let y = sy; y < sy + sh; y += 4) { x.fillStyle = 'rgba(0,0,0,.12)'; x.fillRect(0, y, W, 1); }
   const row = (y, name, cc, pts, lead) => {
     x.fillStyle = lead ? '#1d2640' : '#121828'; x.fillRect(60, y, W - 120, 120);
     x.fillStyle = lead ? '#ffd25a' : '#3a4462'; x.fillRect(60, y, 10, 120);
@@ -230,11 +230,11 @@ async function resultCard({ win, me, opp, a, b }) {
     x.font = '800 64px ui-monospace,Menlo,monospace'; x.fillStyle = lead ? '#ffd25a' : '#c8d2e4'; x.textAlign = 'right';
     x.fillText(String(pts), W - 100, y + 62); x.textAlign = 'left';
   };
-  row(760, me.nick, me.country, a, a >= b); row(900, opp.nick, opp.country, b, b > a);
+  row(890, me.nick, me.country, a, a >= b); row(1025, opp.nick, opp.country, b, b > a);
   x.font = '600 44px system-ui,-apple-system,Segoe UI,sans-serif'; x.fillStyle = '#e8ecf4'; x.textAlign = 'center';
-  x.fillText('Same 5 questions. Can you beat me?', W / 2, 1110);
+  x.fillText('Same 5 questions. Can you beat me?', W / 2, 1212);
   x.font = '600 34px ui-monospace,Menlo,monospace'; x.fillStyle = '#7d8aa0';
-  x.fillText('med100.thetract.org  ·  free, from The Tract', W / 2, 1250);
+  x.fillText('med100.thetract.org  ·  free, from The Tract', W / 2, 1290);
   return new Promise((ok) => c.toBlob((bl) => ok(bl), 'image/png'));
 }
 
@@ -299,7 +299,8 @@ export function renderFight(root) {
 
   function lobby() {
     const need = !prof.nick || !prof.country;
-    const hero = `<div class="cb fx-hero"><div class="cb-floor"><div class="cb-spr me p-idle" style="background-image:url(${SHEET.me})"></div><div class="cb-spr opp p-idle" style="background-image:url(${SHEET.opp})"></div></div>
+    const hero = `<div class="cb fx-hero">${backdrop(rank)}<div class="cb-floor">${sprite('red', 'me', 'p-idle')}${sprite(['bot', 'blue', 'green', 'violet', 'blue'][rank], 'opp', 'p-idle')}</div>
+      <div class="cb-stage">${STAGES[rank]}</div>
       <div class="cb-text"><img src="${pixText('MORTAL ROUNDS', { scale: 4 })}" alt="Mortal Rounds"></div></div>`;
     return `<div id="fx-inv">${invitesHtml()}</div>${hero}<div class="page-heading"><span class="page-eyebrow">Mortal Rounds · medical quiz duels</span><h2>Challenge doctors and medical students worldwide.</h2>
       <p>Five questions, one opponent. Pick someone who is online and fight live, or play the practice bot. Same questions for both of you. Win at your top level to earn a star: two open Level 2 and Level 3, three after that. You never lose a star at Level 1.</p></div>
@@ -325,28 +326,21 @@ export function renderFight(root) {
         <p class="fx-small">Your best round this week, against everyone. Countries too.</p>
         <label class="fx-toggle"><input type="checkbox" id="fx-board" ${prof.board === false ? '' : 'checked'}> Show my name and flag on the board</label></section>
       <p class="fx-small">Want to play a friend? Finish a fight, then tap "Challenge a friend". They get the same five questions against your run.</p>
-      <p class="fx-small">${ROUNDS} questions. A right answer scores 100, plus up to 100 for speed. Only live players are people. With no one online, you play the Med100 practice bot, which says so.</p><p class="fx-small" style="opacity:.6">Rounds v34</p>`;
+      <p class="fx-small">${ROUNDS} questions. A right answer scores 100, plus up to 100 for speed. Only live players are people. With no one online, you play the Med100 practice bot, which says so.</p><p class="fx-small" style="opacity:.6">Rounds v35</p>`;
   }
 
   // ---- the cabinet: HUD + stage + overlay text ----
   function hp(points) { return Math.max(0, 100 - Math.round(points / 10)); }
-  function bar(v, side) {
-    const n = Math.ceil(v / 5);
-    return `<div class="cb-hp ${side}">${Array.from({ length: 20 }, (_, k) => `<i class="${k < n ? (v <= 30 ? 'lo' : 'on') : ''}"></i>`).join('')}</div>`;
-  }
-  function spr(who, pose, extra = '') {
-    const src = who === 'me' ? SHEET.me : opp.bot ? SHEET.bot : SHEET.opp;
-    return `<div class="cb-spr ${who} p-${pose} ${extra}" style="background-image:url(${src})"></div>`;
-  }
-  function cabinet({ myPts, oppPts, poseMe = 'idle', poseOpp = 'idle', text = '', fx = '', clock = '', extra = '' }) {
-    return `<div class="cb ${fx}" id="cb">
+  const foe = () => opp.bot ? 'bot' : rivalOf(opp.nick);
+  function cabinet({ myPts, oppPts, poseMe = 'idle', poseOpp = 'idle', text = '', fx = '', clock = '', extra = '', wasMy = myPts, wasOpp = oppPts }) {
+    return `<div class="cb ${fx}" id="cb">${backdrop(STAGE)}
       <div class="cb-hud">
-        <div class="cb-side me"><div class="cb-name">${flag(me().country)} <b>${esc(me().nick)}</b></div>${bar(hp(oppPts), 'me')}</div>
+        <div class="cb-side me"><img class="cb-face" src="${face('red')}" alt=""><div class="cb-name">${flag(me().country)} <b>${esc(me().nick)}</b></div>${hpBar('me', hp(oppPts), hp(wasOpp))}</div>
         <div class="cb-clock" id="fx-clock">${clock}</div>
-        <div class="cb-side opp"><div class="cb-name">${!opp.live && !opp.bot ? '<small class="cb-rec">REPLAY</small> ' : ''}<b>${esc(opp.nick)}</b> ${flag(opp.country)}</div>${bar(hp(myPts), 'opp')}</div>
+        <div class="cb-side opp"><img class="cb-face" src="${face(foe())}" alt=""><div class="cb-name">${!opp.live && !opp.bot ? '<small class="cb-rec">REPLAY</small> ' : ''}<b>${esc(opp.nick)}</b>${opp.bot ? '' : ` ${flag(opp.country)}`}</div>${hpBar('opp', hp(myPts), hp(wasMy))}</div>
       </div>
-      <div class="cb-floor">${spr('me', poseMe)}${spr('opp', poseOpp)}</div>
-      ${fx.includes('spark') ? `<div class="cb-spark ${fx.includes('spark-me') ? 'at-me' : 'at-opp'}">${'<i></i>'.repeat(8)}</div>` : ''}
+      <div class="cb-floor">${sprite('red', 'me', `p-${poseMe}`)}${sprite(foe(), 'opp', `p-${poseOpp}`)}</div>
+      ${/spark-opp/.test(fx) ? '<div class="cb-hit at-opp"></div>' : ''}${/spark-me/.test(fx) ? `<div class="cb-hit at-me${/spark-opp/.test(fx) ? ' late' : ''}"></div>` : ''}
       ${extra}
       <div class="cb-text" id="cb-text">${text ? `<img src="${pixText(text, { scale: 5 })}" alt="${esc(text)}">` : ''}</div>
       <div class="cb-score"><span>${myPts}</span><span>${oppPts}</span></div>
@@ -360,8 +354,12 @@ export function renderFight(root) {
     let poseMe = 'idle', poseOpp = 'idle', text = '', fx = '';
     if (picked !== null) {
       const mc = mine[i].c;
-      if (mc) { poseMe = 'punch'; poseOpp = 'hit'; text = mine[i].t < 4000 ? 'CRITICAL!' : 'POW!'; fx = 'shake spark spark-opp'; }
-      else if (oa && oa.c) { poseMe = 'hit'; poseOpp = 'punch'; text = 'OUCH!'; fx = 'shake spark spark-me'; }
+      const crit = mc && mine[i].t < 4000, swing = i % 2 ? 'kick' : 'punch';
+      if (mc) {
+        // a fast answer is a kick; if they were right too, they hit back
+        poseMe = crit ? 'kick' : 'punch'; poseOpp = 'hit'; text = crit ? 'CRITICAL!' : 'POW!'; fx = 'shake spark-opp';
+        if (oa && oa.c) { poseMe += '-hit'; poseOpp = `hit-${swing}`; fx += ' spark-me'; }
+      } else if (oa && oa.c) { poseMe = 'hit'; poseOpp = swing; text = 'OUCH!'; fx = 'shake spark-me'; }
       else text = 'MISS';
     } else if (last) {
       text = myPts > scoreOf(opp.answers.slice(0, i)) ? 'FINAL BLOW!' : 'LAST CHANCE';
@@ -374,7 +372,7 @@ export function renderFight(root) {
       let combo = 0; for (let k = i; k >= 0 && mine[k] && mine[k].c; k--) combo++;
       if (combo >= 2) extra += `<div class="cb-combo"><img src="${pixText(`${combo} HIT COMBO`, { scale: 3, top: '#9ff0ff', bottom: '#3d8fe0' })}" alt="${combo} hit combo"></div>`;
     }
-    return `${cabinet({ myPts, oppPts, poseMe, poseOpp, text, fx: fx + (picked === null ? ' live' : ''), clock: picked !== null ? '' : LIMIT, extra })}
+    return `${cabinet({ myPts, oppPts, poseMe, poseOpp, text, fx: fx + (picked === null ? ' live' : ''), clock: picked !== null ? '' : LIMIT, extra, wasMy: scoreOf(mine.slice(0, i)), wasOpp: scoreOf(opp.answers.slice(0, i)) })}
       <div class="fx-meta"><span>ROUND ${i + 1}/${ROUNDS}</span><span id="fx-oppst">${picked !== null ? (!oa ? `waiting for ${esc(opp.nick)}…` : oa.c ? `${esc(opp.nick)} ✓ ${(oa.t / 1000).toFixed(1)}s` : `${esc(opp.nick)} ✗`) : (opp.live && oa ? `${esc(opp.nick)} answered` : '')}</span></div>
       <section class="panel fx-q"><p class="fx-stem">${esc(q.stem)}</p>
         <div class="fx-opts">${q.options.map((o, k) => {
@@ -390,7 +388,7 @@ export function renderFight(root) {
     const a = scoreOf(mine), b = scoreOf(opp.answers);
     const ta = mine.reduce((n, x) => n + x.t, 0), tb = opp.answers.reduce((n, x) => n + x.t, 0);
     const win = a > b || (a === b && ta < tb);
-    return `${cabinet({ myPts: a, oppPts: b, poseMe: win ? 'idle' : 'ko', poseOpp: win ? 'ko' : 'idle', text: win ? 'K.O.' : 'DEFEAT', fx: win ? 'shake flash ko' : 'lost', extra: win ? `<div class="cb-confetti">${'<i></i>'.repeat(28)}</div>` : '' })}
+    return `${cabinet({ myPts: a, oppPts: b, poseMe: win ? 'win' : 'ko', poseOpp: win ? 'ko' : 'win', text: win ? 'K.O.' : 'DEFEAT', fx: win ? 'shake flash ko' : 'lost', extra: win ? `<div class="cb-confetti">${'<i></i>'.repeat(28)}</div>` : '' })}
       <div id="fx-inv">${invitesHtml()}</div>
       <section class="panel fx-res ${win ? 'win' : 'lose'}"><div class="fx-big">${win ? 'You win' : 'You lose'}</div>
       <div class="fx-line">${a} – ${b}</div>
@@ -444,7 +442,7 @@ export function renderFight(root) {
   function leaveRoom() { if (room && room.unsub) room.unsub(); room = null; }
 
   function intro(step) {
-    return `${cabinet({ myPts: 0, oppPts: 0, text: step === 2 ? 'FIGHT!' : 'ROUND 1', fx: step === 2 ? 'flash' : 'enter' })}
+    return `${cabinet({ myPts: 0, oppPts: 0, text: step === 2 ? 'FIGHT!' : 'ROUND 1', fx: step === 2 ? 'flash' : 'enter', extra: step === 1 ? `<div class="cb-stage">${STAGES[STAGE]}</div>` : '' })}
       <div class="fx-vsline"><span>${flag(me().country)} <b>${esc(me().nick)}</b> · ${opp.live ? 'live' : opp.friend ? 'friend challenge' : RANKS[rank]}</span><em>VS</em>
       <span>${opp.bot ? 'Practice bot · not a person' : opp.live ? `${flag(opp.country)} <b>${esc(opp.nick)}</b> · live now` : opp.friend ? `${flag(opp.country)} <b>${esc(opp.nick)}</b> · their run` : `${flag(opp.country)} <b>${esc(opp.nick)}</b> · ${ago(opp.createdAt)}`}</span></div>`;
   }
@@ -486,7 +484,8 @@ export function renderFight(root) {
       if (phase !== 'search') return;
       opp = botRun(rank);
     }
-    LIMIT = LEVELS[Math.min(Math.max((opp.live ? opp.lvl : opp.friend ? opp.tier : rank) | 0, 0), 4)].secs;
+    STAGE = Math.min(Math.max((opp.live ? opp.lvl : opp.friend ? opp.tier : rank) | 0, 0), 4);
+    LIMIT = LEVELS[STAGE].secs; warm(foe(), STAGE);
     markSeen(opp.qids);
     const byKey = new Map(bank().map((q) => [qKey(q), q]));
     // options shuffled per player: many bank questions list the right answer first
@@ -546,7 +545,7 @@ export function renderFight(root) {
       if (i === ROUNDS - 1 && !finishCalled) {
         finishCalled = true;
         const ahead = scoreOf(mine) > scoreOf(opp.answers.slice(0, i));
-        boom(muted); call(ahead ? 'Finish him!' : 'Last chance.', muted);
+        boom(muted); call(ahead ? 'Final blow!' : 'Last chance.', muted);
       }
     });
     $('#fx-again') && ($('#fx-again').onclick = () => begin());

@@ -1,6 +1,7 @@
 // Dashboard — "Rhythm". Today's day is the hero; the 100 days are a
 // rhythm strip the learner writes; numbers appear only when they say
 // something (no rows of zeros for a new learner).
+import { backdrop, sprite, hpBar, face } from './stage.js';
 import { packGrid } from '../core/pack.js';
 import { familyHtml } from './family.js';
 import { pixText } from '../core/pixfont.js';
@@ -166,12 +167,12 @@ function dailyRow() {
 function arenaSection() {
   let f = {}; try { f = JSON.parse(localStorage.getItem('med100_fight') || '{}'); } catch { /* private mode */ }
   const lv = Math.min(Math.max(f.tier | 0, 0), 4), rank = FX_RANKS[lv], wins = f.wins | 0, fights = f.fights | 0, st = f.stars | 0;
+  const day5 = Math.floor(Date.now() / 864e5) % 5, foe = ['green', 'blue', 'violet'][Math.floor(Date.now() / 864e5) % 3]; // a new arena and rival each day
   const up = [2, 2, 3, 3, 3][lv], stars = lv === 4 ? `★ ${st}` : '★'.repeat(Math.min(st, up)) + '☆'.repeat(Math.max(0, up - st));
-  return `<section class="arena"><button class="cb arena-cb attract" data-go="/fight" aria-label="Open Mortal Rounds">
-      <div class="cb-hud"><div class="cb-side me"><div class="cb-name">YOU</div><div class="cb-hp me at-hp-me">${'<i class="on"></i>'.repeat(20)}</div></div><div class="cb-clock"></div>
-        <div class="cb-side opp"><div class="cb-name">RIVAL</div><div class="cb-hp opp at-hp-opp">${'<i class="on"></i>'.repeat(20)}</div></div></div>
-      <div class="cb-floor"><div class="cb-spr me at-me" style="background-image:url(img/fight/s-me.png)"></div><div class="cb-spr opp at-opp" style="background-image:url(img/fight/s-opp.png)"></div></div>
-      <div class="at-pow p1"><img src="${pixText('POW!', { scale: 5 })}" alt=""></div><div class="at-pow p2"><img src="${pixText('OUCH!', { scale: 4, top: '#ff9a8a', bottom: '#d9452f' })}" alt=""></div>
+  return `<section class="arena"><button class="cb arena-cb attract" data-go="/fight" aria-label="Open Mortal Rounds">${backdrop(day5)}
+      <div class="cb-hud"><div class="cb-side me"><img class="cb-face" src="${face('red')}" alt=""><div class="cb-name">YOU</div>${hpBar('me at-hp-me', 100)}</div><div class="cb-clock"></div>
+        <div class="cb-side opp"><img class="cb-face" src="${face(foe)}" alt=""><div class="cb-name">RIVAL</div>${hpBar('opp at-hp-opp', 100)}</div></div>
+      <div class="cb-floor">${sprite('red', 'me', 'at-me')}${sprite(foe, 'opp', 'at-opp')}</div><div class="cb-hit at-opp at-h1"></div><div class="cb-hit at-me at-h2"></div>
       <div class="cb-text at-title"><img src="${pixText('MORTAL ROUNDS', { scale: 4 })}" alt=""></div>
       <span class="arena-press"><img src="${pixText('TAP TO FIGHT', { scale: 3, top: '#ffffff', bottom: '#c8d2e4' })}" alt=""></span></button>
     <p class="arena-sub">Medical quiz duels · challenge doctors and medical students worldwide</p>

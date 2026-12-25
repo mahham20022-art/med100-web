@@ -40,7 +40,7 @@ writeFileSync('index.html', html);
 const built = readdirSync('build').map((f) => `./build/${f}`);
 const id = createHash('sha256').update(built.sort().join('|') + html).digest('hex').slice(0, 10);
 const shell = ['./', './index.html', './install.js', './manifest.webmanifest', './icons/Icon-192.png',
-  './img/fight/bg.png', './img/fight/s-me.png', './img/fight/s-opp.png', './img/fight/s-bot.png',
+  ...readdirSync('img/fight').map((f) => `./img/fight/${f}`),
   './img/arcade/logo.png', './img/arcade/press-start.png', './img/arcade/insert-coin.png'];
 let sw = readFileSync('sw.js', 'utf8');
 sw = sw.replace(/const BUILD = '[^']*';/, `const BUILD = '${id}';`)
