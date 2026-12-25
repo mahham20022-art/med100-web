@@ -299,7 +299,7 @@ export function renderFight(root) {
 
   function lobby() {
     const need = !prof.nick || !prof.country;
-    const hero = `<div class="cb fx-hero">${backdrop(rank)}<div class="cb-floor">${sprite('red', 'me', 'p-idle')}${sprite(['bot', 'blue', 'green', 'violet', 'blue'][rank], 'opp', 'p-idle')}</div>
+    const hero = `<div class="cb fx-hero">${backdrop(rank)}<div class="cb-floor">${sprite('red', 'me', 'p-idle')}${sprite(['bot', 'cobalt', 'green', 'violet', 'cobalt'][rank], 'opp', 'p-idle')}</div>
       <div class="cb-stage">${STAGES[rank]}</div>
       <div class="cb-text"><img src="${pixText('MORTAL ROUNDS', { scale: 4 })}" alt="Mortal Rounds"></div></div>`;
     return `<div id="fx-inv">${invitesHtml()}</div>${hero}<div class="page-heading"><span class="page-eyebrow">Mortal Rounds · medical quiz duels</span><h2>Challenge doctors and medical students worldwide.</h2>
@@ -326,7 +326,7 @@ export function renderFight(root) {
         <p class="fx-small">Your best round this week, against everyone. Countries too.</p>
         <label class="fx-toggle"><input type="checkbox" id="fx-board" ${prof.board === false ? '' : 'checked'}> Show my name and flag on the board</label></section>
       <p class="fx-small">Want to play a friend? Finish a fight, then tap "Challenge a friend". They get the same five questions against your run.</p>
-      <p class="fx-small">${ROUNDS} questions. A right answer scores 100, plus up to 100 for speed. Only live players are people. With no one online, you play the Med100 practice bot, which says so.</p><p class="fx-small" style="opacity:.6">Rounds v35</p>`;
+      <p class="fx-small">${ROUNDS} questions. A right answer scores 100, plus up to 100 for speed. Only live players are people. With no one online, you play the Med100 practice bot, which says so.</p><p class="fx-small" style="opacity:.6">Rounds v36</p>`;
   }
 
   // ---- the cabinet: HUD + stage + overlay text ----

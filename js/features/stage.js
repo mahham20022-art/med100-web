@@ -2,7 +2,7 @@
 // f-<who>.png: 8 columns × 6 rows of 128×120 (idle, punch, kick, hit, ko, win). stage-<n>.png: 4 frames of 320×200.
 export const STAGES = ['NIGHT WARD', 'AMBULANCE BAY', 'CATH LAB', 'THEATRE', 'HELIPAD'];
 export const CELL = { w: 128, h: 120 };
-const RIVALS = ['blue', 'green', 'violet'];
+const RIVALS = ['cobalt', 'green', 'violet'];
 /** The same name always gets the same fighter. */
 export function rivalOf(name) { let h = 7; for (const ch of String(name || '')) h = (h * 31 + ch.codePointAt(0)) >>> 0; return RIVALS[h % RIVALS.length]; }
 export const sheet = (who) => `img/fight/f-${who}.png`;

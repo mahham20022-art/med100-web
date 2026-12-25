@@ -78,21 +78,16 @@ def head(c, o, ang, F, mood, tail, k=1.0):
     if F['top'] == 'pony':
         pts = [P(-7, 14), P(-13, 14 + math.sin(tail)), P(-18, 8 + 2 * math.sin(tail)), P(-20, 0 + 3 * math.sin(tail - .6)), P(-15, 4), P(-11, 8), P(-7, 9)]
         c.part(c.poly(pts), hr, 4 * k)
-    if F['top'] == 'hijab': c.part(q((-9, 14), (-10, 4), (-11, -5), (-4, -8), (6, -6), (6, 2), (0, 16)), hat, 6 * k)
-    else: c.part(q((-5, 4), (4, 4), (4, -4), (-6, -4)), sk, 4 * k, bias=-.25)
+    c.part(q((-5, 4), (4, 4), (4, -4), (-6, -4)), sk, 4 * k, bias=-.25)
     # skull and jaw
     fc = c.part(q((-8, 16), (-8.4, 8), (-6, 3), (-1, -.6), (4.6, -1), (7.6, 1.6), (8, 5.4), (9.6, 7), (8.4, 10), (8.2, 16), (4, 20), (-4, 20)), sk, 7 * k)
     if F.get('beard'): c.part(q((-6, 8), (-6, 2.6), (-1, -1.4), (5, -1.8), (8, 1.4), (7.8, 5), (3.6, 5.8), (1, 5), (-2, 9)) , hr, 4 * k, line=False)
-    if F['top'] != 'hijab':
-        c.part(q((-3.8, 10.6), (-1.4, 10.8), (-1.2, 6.4), (-3, 6)), sk, 2 * k, line=False); c.line([P(-3.8, 10.4), P(-3.8, 6.6), P(-2, 5.8)], .9 * k, sk[1])
+    c.part(q((-3.8, 10.6), (-1.4, 10.8), (-1.2, 6.4), (-3, 6)), sk, 2 * k, line=False); c.line([P(-3.8, 10.4), P(-3.8, 6.6), P(-2, 5.8)], .9 * k, sk[1])
     # top
     if F['top'] == 'cap':
         if F.get('hair'): c.part(q((-8.4, 13), (-4, 13), (-4.6, 7), (-8, 6)), hr, 3 * k, line=False)
         c.part(q((-9, 12.5), (-9.6, 17), (-7, 21.5), (-1, 23.4), (5, 22.4), (8.8, 18.4), (9, 14), (2, 12.6)), hat, 7 * k)
         c.line([P(-9, 14.4), P(1, 14.4), P(9, 15.8)], 1 * k, hat[1])
-    elif F['top'] == 'hijab':
-        c.part(q((-9.6, 0), (-10.6, 9), (-9.4, 17), (-5, 22), (1, 23), (6.6, 20.4), (8.8, 15.6), (5, 15.8), (.4, 13), (-1.8, 7), (0, 1), (5, -1.6), (3, -6), (-6, -6)), hat, 6 * k)
-        c.line([P(-6, 19), P(-7.4, 10), P(-4, 1)], .9 * k, hat[1]); c.line([P(-9, 14), P(-9, 6), P(-6, -2)], .9 * k, hat[1])
     else:
         c.part(q((-8.8, 7), (-9.8, 14), (-8, 20.6), (-2, 23.6), (4.4, 23), (9, 18.6), (8.4, 14.6), (4, 17.4), (-1.6, 15.6), (-3.8, 11), (-5, 7)), hr, 6 * k)
         if F['top'] == 'band': c.part(q((-9.4, 12.8), (-9.4, 16), (8.8, 17.2), (8.8, 14.2)), hat, 2.4 * k)
@@ -235,7 +230,7 @@ def poses():
 
 CAST = {
     'red': dict(kind='doc', col='red', top='cap', hair='brown', skin='a'),
-    'blue': dict(kind='doc', col='blue', top='hijab', skin='a', hair='black'),
+    'cobalt': dict(kind='doc', col='blue', top='short', hair='grey', skin='a'),
     'green': dict(kind='doc', col='green', top='band', hair='black', skin='c', beard=True),
     'violet': dict(kind='doc', col='violet', top='pony', hair='black', skin='b', specs=True),
     'bot': dict(kind='bot', col='red', top='', skin='a'),

@@ -18,7 +18,7 @@ def put(who, col, row, x, y=76, flip=False):
     s = Image.open(A + f'f-{who}.png').convert('RGBA').crop((col * 128, row * 120, col * 128 + 128, row * 120 + 120))
     if flip: s = s.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     im.paste(s, (x, y), s)
-put('blue', 1, 3, 172, flip=True); put('red', 3, 2, 62)
+put('cobalt', 1, 3, 172, flip=True); put('red', 3, 2, 62)
 h = Image.open(A + 'hit.png').convert('RGBA').crop((64, 0, 128, 64)); im.paste(h, (158, 92), h)
 im = im.resize((1280, 800), 0).crop((40, 126, 1240, 756))
 text(im, 600, 36, 'MORTAL ROUNDS', 12); text(im, 600, 556, 'FIGHT OTHER DOCTORS WITH MCQS', 5, (255, 255, 255), (214, 224, 244))

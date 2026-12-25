@@ -167,7 +167,7 @@ function dailyRow() {
 function arenaSection() {
   let f = {}; try { f = JSON.parse(localStorage.getItem('med100_fight') || '{}'); } catch { /* private mode */ }
   const lv = Math.min(Math.max(f.tier | 0, 0), 4), rank = FX_RANKS[lv], wins = f.wins | 0, fights = f.fights | 0, st = f.stars | 0;
-  const day5 = Math.floor(Date.now() / 864e5) % 5, foe = ['green', 'blue', 'violet'][Math.floor(Date.now() / 864e5) % 3]; // a new arena and rival each day
+  const day5 = Math.floor(Date.now() / 864e5) % 5, foe = ['green', 'cobalt', 'violet'][Math.floor(Date.now() / 864e5) % 3]; // a new arena and rival each day
   const up = [2, 2, 3, 3, 3][lv], stars = lv === 4 ? `★ ${st}` : '★'.repeat(Math.min(st, up)) + '☆'.repeat(Math.max(0, up - st));
   return `<section class="arena"><button class="cb arena-cb attract" data-go="/fight" aria-label="Open Mortal Rounds">${backdrop(day5)}
       <div class="cb-hud"><div class="cb-side me"><img class="cb-face" src="${face('red')}" alt=""><div class="cb-name">YOU</div>${hpBar('me at-hp-me', 100)}</div><div class="cb-clock"></div>
