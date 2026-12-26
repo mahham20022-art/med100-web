@@ -18,7 +18,7 @@ import { getQuestionBank } from '../data/questions.js';
 import { ICU_QUESTIONS } from '../data/icu/questions.js';
 import { pixText } from '../core/pixfont.js';
 import { snapshot, write } from '../core/store.js';
-import { createRoom, peekRoom, joinRoom, startRoom, sendAnswer, watchRoom, heartbeat, goOffline, watchOnline, watchInvites, declineRoom, playerId, fetchRunsLive, saveRunLive } from './fight-live.js';
+import { createRoom, peekRoom, joinRoom, startRoom, sendAnswer, watchRoom, heartbeat, goOffline, watchOnline, watchInvites, declineRoom, playerId, reconnect, fetchRunsLive, saveRunLive } from './fight-live.js';
 
 import { STAGES, CELL, rivalOf, sheet, face, stageSrc, backdrop, sprite, hpBar, warm } from './stage.js';
 
@@ -238,6 +238,11 @@ async function resultCard({ win, me, opp, a, b }) {
   return new Promise((ok) => c.toBlob((bl) => ok(bl), 'image/png'));
 }
 
+// A live fight survives a reload or a closed app: it is kept here and picked up again.
+const LIVE_KEY = 'med100_fight_live', LIVE_FOR = 4 * 60 * 1000, READ_SECS = 15, GONE_MS = 30000;
+export function liveFight() { try { const s = JSON.parse(localStorage.getItem(LIVE_KEY)); return s && Date.now() - s.at < LIVE_FOR ? s : null; } catch { return null; } }
+const keepLive = (s) => { try { s ? localStorage.setItem(LIVE_KEY, JSON.stringify({ ...s, at: Date.now() })) : localStorage.removeItem(LIVE_KEY); } catch { /* private mode */ } };
+
 // ---- screen ----------------------------------------------------------------
 export function renderFight(root) {
   let prof = load();
@@ -250,7 +255,7 @@ export function renderFight(root) {
   let online = null, invites = [], presenceErr = '', unsubOnline = null, unsubInv = null, hb = null;
   function startPresence() {
     if (hb || !prof.nick || !prof.country) return;
-    const beat = () => heartbeat(PLAYER(), me(), rank, phase !== 'lobby' && phase !== 'result').catch((e) => { presenceErr = 'Live play server unreachable. The practice bot still works.'; online = online || []; paintOnline(); stopPresence(); });
+    const beat = () => heartbeat(PLAYER(), me(), rank, phase !== 'lobby' && phase !== 'result').catch((e) => { if (inLive()) return; presenceErr = 'Live play server unreachable. The practice bot still works.'; online = online || []; paintOnline(); stopPresence(); });
     beat(); hb = setInterval(beat, 20000);
     try {
       unsubOnline = watchOnline(PLAYER().uid, (list) => { online = list; paintOnline(); }, () => { presenceErr = presenceErr || 'Could not load who is online.'; online = online || []; paintOnline(); });
@@ -258,7 +263,14 @@ export function renderFight(root) {
     } catch { presenceErr = 'Online play is not available right now.'; }
   }
   // A hidden tab or a locked phone leaves the online list at once and comes back when shown.
-  const onVis = () => { if (document.hidden) { stopPresence(); goOffline().catch(() => {}); } else if (phase === 'lobby' || phase === 'result') { startPresence(); } };
+  // In a live room or fight the player keeps their place: the connection is renewed on return.
+  const inLive = () => !!room && (phase === 'room' || phase === 'intro' || phase === 'intro2' || phase === 'fight');
+  const onVis = () => {
+    if (inLive()) { if (!document.hidden) { reconnect().catch(() => {}); if (!hb) startPresence(); } return; }
+    if (document.hidden) { stopPresence(); goOffline().catch(() => {}); } else if (phase === 'lobby' || phase === 'result') { startPresence(); }
+  };
+  const onNet = () => { if (inLive()) reconnect().catch(() => {}); };
+  window.addEventListener('online', onNet);
   document.addEventListener('visibilitychange', onVis);
   function stopPresence() {
     if (hb) { clearInterval(hb); hb = null; }
@@ -284,6 +296,61 @@ export function renderFight(root) {
   }   // room: { code, role: 'ah'|'ag', unsub, data }
   if (roomCode) peekRoom(roomCode).then((d) => { roomHost = d ? d.host : false; if (phase === 'lobby') draw(); }).catch(() => { roomHost = false; roomErr = 'Live play server unreachable right now.'; if (phase === 'lobby') draw(); });
   let pending = [], starNote = '', tierBefore = 0, muted = !!prof.muted, timer = null, phase = 'lobby', opp = null, qs = [], i = 0, mine = [], picked = null, t0 = 0, oppShown = false, saved = null, finishCalled = false;
+  let roundAt = 0, oppHere = true, goneAt = 0, waitFrom = 0, nextAt = 0, liveTick = null;
+
+  // What a reload needs to carry on: the room, the shuffled options, the answers so far, the clock.
+  function remember() {
+    if (!room) return;
+    const base = { code: room.code, role: room.role, to: room.to || null, toNick: room.toNick || '' };
+    if (phase === 'room') keepLive({ ...base, step: 'room' });
+    else if (opp && opp.live && phase !== 'result') keepLive({ ...base, step: 'fight', opp: { ...opp, answers: opp.answers }, order, i, mine, picked, roundAt });
+  }
+  let order = [];
+  // Live rounds stay together: when both have answered, the next round starts by itself. An opponent
+  // who loses the connection has 30 s to come back before the round is called.
+  function liveClock() {
+    if (liveTick) return;
+    liveTick = setInterval(() => {
+      if (phase !== 'fight' || !opp || !opp.live) return;
+      const now = Date.now(), st = root.querySelector('#fx-oppst'), btn = root.querySelector('#fx-next'), oa = opp.answers[i];
+      if (!oa && !oppHere && st && now - goneAt > 2500) st.textContent = `${opp.nick} lost the connection… ${Math.max(0, Math.ceil((GONE_MS - (now - goneAt)) / 1000))}s`;
+      if (picked === null) return;
+      if (!oa) {
+        const late = now - waitFrom > (LIMIT + READ_SECS + 12) * 1000, gone = !oppHere && now - goneAt > GONE_MS && now - waitFrom > 2000;
+        if (late || gone) { opp.answers[i] = { c: false, t: LIMIT * 1000, guess: true }; draw(); }
+        return;
+      }
+      if (!nextAt) nextAt = now + READ_SECS * 1000;
+      if (btn) btn.textContent = `${i === ROUNDS - 1 ? 'See the result' : 'Next round'} · ${Math.max(0, Math.ceil((nextAt - now) / 1000))}`;
+      if (now >= nextAt) goNext();
+    }, 250);
+  }
+  function goNext() {
+    nextAt = 0;
+    if (picked === null || phase !== 'fight') return;
+    if (i >= ROUNDS - 1) { finish(); return; }
+    i++; picked = null; draw(); startClock(); remember();
+    if (i === ROUNDS - 1 && !finishCalled) {
+      finishCalled = true;
+      const ahead = scoreOf(mine) > scoreOf(opp.answers.slice(0, i));
+      boom(muted); call(ahead ? 'Final blow!' : 'Last chance.', muted);
+    }
+  }
+  function resume(v) {
+    room = { code: v.code, role: v.role, to: v.to, toNick: v.toNick, data: null };
+    if (v.step === 'fight') {
+      opp = v.opp; order = v.order; i = v.i; mine = v.mine; picked = v.picked; saved = null; finishCalled = i === ROUNDS - 1;
+      STAGE = Math.min(Math.max(opp.lvl | 0, 0), 4); LIMIT = LEVELS[STAGE].secs; warm(foe(), STAGE);
+      qs = arrange(opp.qids, order); pending = [];
+      mine.forEach((a, k) => { if (a.h) sendAnswer(room.code, room.role, k, a).catch(() => {}); });
+      waitFrom = Date.now(); phase = 'fight'; draw();
+      if (picked === null) startClock(v.roundAt);
+      liveClock(); track('fight/live-resume');
+    } else { phase = 'room'; draw(); }
+    startPresence();
+    room.unsub = watchRoom(room.code, onRoom, () => {});
+  }
+  const arrange = (qids, ord) => { const byKey = new Map(bank().map((q) => [qKey(q), q])); return qids.map((k, n) => { const q = byKey.get(k), o = ord[n]; return { ...q, options: o.map((x) => q.options[x]), correct: o.indexOf(q.correct) }; }); };
 
   const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
   const me = () => ({ nick: prof.nick || 'You', country: prof.country || '' });
@@ -326,7 +393,7 @@ export function renderFight(root) {
         <p class="fx-small">Your best round this week, against everyone. Countries too.</p>
         <label class="fx-toggle"><input type="checkbox" id="fx-board" ${prof.board === false ? '' : 'checked'}> Show my name and flag on the board</label></section>
       <p class="fx-small">Want to play a friend? Finish a fight, then tap "Challenge a friend". They get the same five questions against your run.</p>
-      <p class="fx-small">${ROUNDS} questions. A right answer scores 100, plus up to 100 for speed. Only live players are people. With no one online, you play the Med100 practice bot, which says so.</p><p class="fx-small" style="opacity:.6">Rounds v36</p>`;
+      <p class="fx-small">${ROUNDS} questions. A right answer scores 100, plus up to 100 for speed. Only live players are people. With no one online, you play the Med100 practice bot, which says so.</p><p class="fx-small" style="opacity:.6">Rounds v37</p>`;
   }
 
   // ---- the cabinet: HUD + stage + overlay text ----
@@ -381,7 +448,8 @@ export function renderFight(root) {
           return `<button class="fx-opt${cls}" data-k="${k}" ${picked !== null ? 'disabled' : ''}><span class="fx-key">${'ABCD'[k]}</span>${esc(o)}</button>`;
         }).join('')}</div>
         ${picked !== null ? `<p class="fx-expl">${esc(q.explanation || '')}</p>${q.src ? `<p class="q-src">Source: <a href="${esc(q.src.url)}" target="_blank" rel="noopener">${esc(q.src.label)}</a></p>` : ''}<button class="btn btn-primary" id="fx-next" ${oa ? '' : 'disabled'}>${!oa ? `Waiting for ${esc(opp.nick)}…` : last ? 'See the result' : 'Next round'}</button>` : ''}
-      </section>`;
+      </section>
+      <button class="fx-quit" id="fx-quit">Leave the fight</button>`;
   }
 
   function result() {
@@ -401,6 +469,8 @@ export function renderFight(root) {
   }
 
   function draw() {
+    // No bottom bar during a fight: it sat over the Next button and one stray tap ended the match.
+    document.body.classList.toggle('in-fight', phase === 'intro' || phase === 'intro2' || phase === 'fight');
     if (phase === 'lobby' && !hb) setTimeout(startPresence, 0);
     root.innerHTML = `<div class="fx">${phase === 'lobby' ? lobby() : phase === 'room' ? roomScreen() : phase === 'search' ? `${ladder()}<div class="fx-search"><div class="fx-pulse"></div>Setting up the practice bot · ${RANKS[rank]}…</div>` : phase === 'intro' ? intro(1) : phase === 'intro2' ? intro(2) : phase === 'fight' ? arena() : result()}</div>`;
     wire();
@@ -420,8 +490,8 @@ export function renderFight(root) {
   function onRoom(d) {
     if (!room) return;
     room.data = d;
-    if (!d) { roomErr = 'The room closed.'; leaveRoom(); phase = 'lobby'; draw(); return; }
-    if (d.state === 'declined') { roomErr = `${room.toNick || 'They'} said no this time.`; leaveRoom(); phase = 'lobby'; draw(); return; }
+    if (!d) { roomErr = 'The room closed.'; endRoom(); phase = 'lobby'; draw(); return; }
+    if (d.state === 'declined') { roomErr = `${room.toNick || 'They'} said no this time.`; endRoom(); phase = 'lobby'; draw(); return; }
     const other = room.role === 'ah' ? d.guest : d.host;
     if (phase === 'room') {
       draw();
@@ -430,16 +500,19 @@ export function renderFight(root) {
       return;
     }
     if (opp && opp.live) {
-      const theirs = d[room.role === 'ah' ? 'ag' : 'ah'] || {};
+      const side = room.role === 'ah' ? 'ag' : 'ah', theirs = d[side] || {};
+      if (d.here) { const on = !!d.here[side]; if (oppHere && !on) goneAt = Date.now(); if (!oppHere && on) { const st = root.querySelector('#fx-oppst'); if (st && !opp.answers[i]) st.textContent = picked !== null ? `waiting for ${opp.nick}…` : `${opp.nick} is back`; } oppHere = on; }
       let changed = false;
-      for (let k = 0; k < ROUNDS; k++) if (theirs[k] && !opp.answers[k]) { opp.answers[k] = { c: !!theirs[k].c, t: theirs[k].t | 0 }; changed = true; }
+      for (let k = 0; k < ROUNDS; k++) if (theirs[k] && (!opp.answers[k] || opp.answers[k].guess)) { opp.answers[k] = { c: !!theirs[k].c, t: theirs[k].t | 0 }; changed = true; }
       if (changed && phase === 'fight') {
         if (picked !== null) draw();
         else if (opp.answers[i]) { const st = root.querySelector('#fx-oppst'); if (st) st.textContent = `${opp.nick} answered`; const o = root.querySelector('.cb-spr.opp'); if (o) o.classList.add('ready'); tick(muted, true); }
+        remember();
       }
     }
   }
   function leaveRoom() { if (room && room.unsub) room.unsub(); room = null; }
+  const endRoom = () => { keepLive(null); leaveRoom(); }; // finished or cancelled: nothing to come back to
 
   function intro(step) {
     return `${cabinet({ myPts: 0, oppPts: 0, text: step === 2 ? 'FIGHT!' : 'ROUND 1', fx: step === 2 ? 'flash' : 'enter', extra: step === 1 ? `<div class="cb-stage">${STAGES[STAGE]}</div>` : '' })}
@@ -447,8 +520,8 @@ export function renderFight(root) {
       <span>${opp.bot ? 'Practice bot · not a person' : opp.live ? `${flag(opp.country)} <b>${esc(opp.nick)}</b> · live now` : opp.friend ? `${flag(opp.country)} <b>${esc(opp.nick)}</b> · their run` : `${flag(opp.country)} <b>${esc(opp.nick)}</b> · ${ago(opp.createdAt)}`}</span></div>`;
   }
 
-  function startClock() {
-    stop(); t0 = performance.now(); oppShown = false;
+  function startClock(from) {
+    stop(); roundAt = from || Date.now(); t0 = performance.now() - (Date.now() - roundAt); oppShown = false;
     timer = setInterval(() => {
       const el = root.querySelector('#fx-clock'); if (!el) return;
       const left = Math.max(0, LIMIT - (performance.now() - t0) / 1000);
@@ -467,8 +540,7 @@ export function renderFight(root) {
     if (opp.live && room) {
       const code = room.code, role = room.role, at = i;
       hashed.then((h) => sendAnswer(code, role, at, { c, t, h })).catch(() => {});
-      const round = i;
-      setTimeout(() => { if (opp && opp.live && !opp.answers[round] && phase === 'fight') { opp.answers[round] = { c: false, t: LIMIT * 1000 }; if (i === round) draw(); } }, (LIMIT + 8) * 1000 - t);
+      waitFrom = Date.now(); nextAt = 0; hashed.then(remember);
     }
     tick(muted, c);
     if (i === ROUNDS - 1 && c && scoreOf(mine) > scoreOf(opp.answers.slice(0, ROUNDS))) boom(muted);
@@ -476,6 +548,7 @@ export function renderFight(root) {
   }
 
   async function begin(vs) {
+    if (!vs && room) endRoom();
     shareMsg = '';
     if (vs) { opp = vs; track(vs.live ? 'fight/live-start' : 'fight/challenge-accepted'); }
     else {
@@ -487,13 +560,14 @@ export function renderFight(root) {
     STAGE = Math.min(Math.max((opp.live ? opp.lvl : opp.friend ? opp.tier : rank) | 0, 0), 4);
     LIMIT = LEVELS[STAGE].secs; warm(foe(), STAGE);
     markSeen(opp.qids);
-    const byKey = new Map(bank().map((q) => [qKey(q), q]));
     // options shuffled per player: many bank questions list the right answer first
-    qs = opp.qids.map((k) => { const q = byKey.get(k); const order = shuffle(q.options.map((_, n) => n)); return { ...q, options: order.map((n) => q.options[n]), correct: order.indexOf(q.correct) }; });
-    i = 0; mine = []; pending = []; picked = null; saved = null; finishCalled = false;
+    const byId = new Map(bank().map((q) => [qKey(q), q]));
+    order = opp.qids.map((k) => shuffle(byId.get(k).options.map((_, n) => n))); qs = arrange(opp.qids, order);
+    i = 0; mine = []; pending = []; picked = null; saved = null; finishCalled = false; oppHere = true; goneAt = 0; nextAt = 0; roundAt = 0;
+    if (opp.live) liveClock();
     phase = 'intro'; draw(); boom(muted); call('Round one. Fight!', muted);
     setTimeout(() => { if (phase === 'intro') { phase = 'intro2'; draw(); boom(muted); } }, 1300);
-    setTimeout(() => { if (phase === 'intro2') { phase = 'fight'; draw(); startClock(); } }, 2300);
+    setTimeout(() => { if (phase === 'intro2') { phase = 'fight'; draw(); startClock(); remember(); } }, 2300);
   }
 
   async function finish() {
@@ -515,7 +589,7 @@ export function renderFight(root) {
     }
     save(prof); recordActivity();
     track(`fight/${win ? 'win' : 'lose'}/${opp.live ? 'live' : opp.friend ? 'friend' : 'lv' + (tier + 1)}${opp.bot ? '-bot' : ''}`);
-    phase = 'result'; leaveRoom(); draw();
+    phase = 'result'; endRoom(); draw();
     if (win) boom(muted);
     // Only fresh question sets are saved as runs: replaying a recorded run and saving it again
     // is how the same five questions kept coming back.
@@ -539,15 +613,8 @@ export function renderFight(root) {
       save(prof); audio(); begin();
     });
     root.querySelectorAll('.fx-opt').forEach((b) => b.addEventListener('click', () => answer(Number(b.dataset.k))));
-    $('#fx-next') && ($('#fx-next').onclick = () => {
-      if (i >= ROUNDS - 1) { finish(); return; }
-      i++; picked = null; draw(); startClock();
-      if (i === ROUNDS - 1 && !finishCalled) {
-        finishCalled = true;
-        const ahead = scoreOf(mine) > scoreOf(opp.answers.slice(0, i));
-        boom(muted); call(ahead ? 'Final blow!' : 'Last chance.', muted);
-      }
-    });
+    $('#fx-next') && ($('#fx-next').onclick = goNext);
+    $('#fx-quit') && ($('#fx-quit').onclick = () => { stop(); endRoom(); track('fight/quit'); phase = 'lobby'; draw(); });
     $('#fx-again') && ($('#fx-again').onclick = () => begin());
     const ready = () => {
       const n = $('#fx-nick'), c = $('#fx-cc');
@@ -560,7 +627,7 @@ export function renderFight(root) {
       try {
         const qids = drawQs(rank).map(qKey);
         const code = await createRoom(PLAYER(), me(), qids, null, rank);
-        room = { code, role: 'ah', data: null }; phase = 'room'; draw(); track('fight/live-create');
+        room = { code, role: 'ah', data: null }; phase = 'room'; draw(); remember(); track('fight/live-create');
         room.unsub = watchRoom(code, onRoom, () => { roomErr = 'Lost the connection to the room.'; });
       } catch (e) { console.warn('[fight] live room', e && e.message); roomErr = 'Live play server unreachable right now.'; draw(); }
     });
@@ -568,11 +635,11 @@ export function renderFight(root) {
       if (!ready()) return;
       try {
         room = { code: roomCode, role: 'ag', data: null }; phase = 'room'; draw();
-        await joinRoom(roomCode, PLAYER(), me()); track('fight/live-join');
+        await heartbeat(PLAYER(), me(), rank, true); await joinRoom(roomCode, PLAYER(), me()); remember(); track('fight/live-join');
         room.unsub = watchRoom(roomCode, onRoom, () => {});
-      } catch (e) { leaveRoom(); phase = 'lobby'; roomErr = 'Could not join the room.'; draw(); }
+      } catch (e) { endRoom(); phase = 'lobby'; roomErr = 'Could not join the room.'; draw(); }
     });
-    $('#fx-leave') && ($('#fx-leave').onclick = () => { leaveRoom(); phase = 'lobby'; draw(); });
+    $('#fx-leave') && ($('#fx-leave').onclick = () => { endRoom(); phase = 'lobby'; draw(); });
     $('#fx-roomshare') && ($('#fx-roomshare').onclick = async () => {
       const url = `${location.origin}${location.pathname}#/fight?room=${room.code}`, text = `Mortal Rounds, live: join my room ${room.code}`;
       let msg = '';
@@ -616,6 +683,8 @@ export function renderFight(root) {
     $('#fx-lobby') && ($('#fx-lobby').onclick = () => { phase = 'lobby'; draw(); });
   }
 
+  // One listener per visit, removed on leaving: old copies used to answer invites too and draw over the fight.
+  const taps = new AbortController();
   root.addEventListener('click', async (e) => {
     const inv = e.target.closest('[data-invite]'), acc = e.target.closest('[data-accept]'), dec = e.target.closest('[data-decline]');
     if (inv) {
@@ -623,22 +692,23 @@ export function renderFight(root) {
       try {
         const qids = drawQs(rank).map(qKey);
         const code = await createRoom(PLAYER(), me(), qids, inv.dataset.invite, rank);
-        room = { code, role: 'ah', data: null, to: inv.dataset.invite, toNick: inv.dataset.nick }; roomErr = ''; phase = 'room'; draw(); track('fight/live-invite');
+        room = { code, role: 'ah', data: null, to: inv.dataset.invite, toNick: inv.dataset.nick }; roomErr = ''; phase = 'room'; draw(); remember(); track('fight/live-invite');
         room.unsub = watchRoom(code, onRoom, () => {});
-        setTimeout(() => { if (room && room.code === code && phase === 'room' && !(room.data && room.data.guest)) { roomErr = `${inv.dataset.nick} didn't answer.`; leaveRoom(); phase = 'lobby'; draw(); } }, 60000);
+        setTimeout(() => { if (room && room.code === code && phase === 'room' && !(room.data && room.data.guest)) { roomErr = `${inv.dataset.nick} didn't answer.`; endRoom(); phase = 'lobby'; draw(); } }, 60000);
       } catch { inv.disabled = false; roomErr = 'Could not send the invite. Check your connection.'; draw(); }
     } else if (acc) {
       const code = acc.dataset.accept; audio();
       try {
         room = { code, role: 'ag', data: null }; phase = 'room'; draw();
-        await joinRoom(code, PLAYER(), me()); track('fight/live-accept');
+        await joinRoom(code, PLAYER(), me()); remember(); track('fight/live-accept');
         room.unsub = watchRoom(code, onRoom, () => {});
-      } catch { leaveRoom(); phase = 'lobby'; roomErr = 'That invite has expired.'; draw(); }
+      } catch { endRoom(); phase = 'lobby'; roomErr = 'That invite has expired.'; draw(); }
     } else if (dec) {
       declineRoom(dec.dataset.decline).catch(() => {}); invites = invites.filter((r) => r.code !== dec.dataset.decline); paintInvites();
     }
-  });
+  }, { signal: taps.signal });
 
-  draw();
-  return () => { document.removeEventListener('visibilitychange', onVis); stop(); leaveRoom(); stopPresence(); goOffline().catch(() => {}); phase = 'gone'; try { speechSynthesis.cancel(); } catch { /* none */ } };
+  const live = liveFight();
+  if (live) { try { resume(live); } catch (e) { console.warn('[fight] resume', e); endRoom(); phase = 'lobby'; draw(); } } else draw();
+  return () => { remember(); taps.abort(); window.removeEventListener('online', onNet); if (liveTick) clearInterval(liveTick); document.body.classList.remove('in-fight'); document.removeEventListener('visibilitychange', onVis); stop(); leaveRoom(); stopPresence(); goOffline().catch(() => {}); phase = 'gone'; try { speechSynthesis.cancel(); } catch { /* none */ } };
 }

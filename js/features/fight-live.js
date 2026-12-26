@@ -27,14 +27,18 @@ function connect() {
   if (ws && ws.readyState <= 1) return ready;
   ready = new Promise((ok, bad) => {
     let opened = false;
-    try { ws = new WebSocket(WS_URL); } catch (e) { bad(e); return; }
-    ws.onopen = () => {
-      opened = true; retry = 0;
+    let sock; try { sock = ws = new WebSocket(WS_URL); } catch (e) { bad(e); return; }
+    // Phones can leave a socket hanging: give up on one that has not opened in 8 s.
+    const slow = setTimeout(() => { if (!opened) { try { sock.close(); } catch { /* closed */ } } }, 8000);
+    sock.onopen = () => {
+      if (ws !== sock) { sock.close(); return; }
+      clearTimeout(slow); opened = true; retry = 0;
       if (hello) ws.send(JSON.stringify(hello));
       for (const code of roomSubs.keys()) ws.send(JSON.stringify({ t: 'watch', code }));
       ok();
     };
-    ws.onmessage = (ev) => {
+    sock.onmessage = (ev) => {
+      if (ws !== sock) return;
       let m; try { m = JSON.parse(ev.data); } catch { return; }
       if ((m.t === 'ok' || m.t === 'err') && reqs.has(m.req)) {
         const p = reqs.get(m.req); reqs.delete(m.req);
@@ -43,16 +47,29 @@ function connect() {
       else if (m.t === 'online') { lastOnline = m.list || []; onlineSubs.forEach((cb) => cb(lastOnline)); }
       else if (m.t === 'invites') { lastInvites = m.list || []; inviteSubs.forEach((cb) => cb(lastInvites)); }
     };
-    ws.onerror = () => { if (!opened) bad(new Error('Live play server unreachable')); };
-    ws.onclose = () => {
+    sock.onerror = () => { if (!opened) bad(new Error('Live play server unreachable')); };
+    sock.onclose = () => {
+      clearTimeout(slow);
+      if (!opened) bad(new Error('Live play server unreachable'));
+      if (ws !== sock) return; // already replaced by a newer connection
       for (const [, p] of reqs) p.bad(new Error('connection closed'));
       reqs.clear();
-      if (!opened) bad(new Error('Live play server unreachable'));
       ws = null;
       if (wanted() && !retryTimer) retryTimer = setTimeout(() => { retryTimer = null; connect().catch(() => {}); }, Math.min(15000, 1000 * 2 ** retry++));
     };
   });
   return ready;
+}
+
+// Drop the current connection and open a new one now (after the phone was locked or the network
+// changed the old one can look open but be dead). Identity and rooms are sent again on opening.
+export function reconnect() {
+  const old = ws; ws = null; retry = 0;
+  if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+  for (const [, p] of reqs) p.bad(new Error('connection replaced'));
+  reqs.clear();
+  if (old) { try { old.close(); } catch { /* closed */ } }
+  return wanted() ? connect() : Promise.resolve();
 }
 
 async function call(msg) {
@@ -70,7 +87,20 @@ export function createRoom(user, me, qids, to = null, lvl = 0) { return call({ t
 export function peekRoom(code) { return call({ t: 'peek', code }); }
 export function joinRoom(code) { return call({ t: 'join', code }); }
 export function startRoom(code) { return call({ t: 'start', code }); }
-export function sendAnswer(code, role, i, a) { return call({ t: 'answer', code, role, i, a: { c: !!a.c, t: Math.round(a.t), h: String(a.h || '').slice(0, 16) } }); }
+// An answer is sent again until the server confirms it (up to 90 s); the server keeps the first.
+export async function sendAnswer(code, role, i, a) {
+  const until = Date.now() + 90000;
+  for (let n = 0; ; n++) {
+    try { return await answerOnce(code, role, i, a); }
+    catch (e) {
+      if (Date.now() > until || !hello) throw e;
+      if (/timeout/.test(e.message)) reconnect().catch(() => {});
+      else if (/not yours/.test(e.message) && ws && ws.readyState === 1) ws.send(JSON.stringify(hello));
+      await new Promise((ok) => setTimeout(ok, Math.min(4000, 500 * 2 ** n)));
+    }
+  }
+}
+function answerOnce(code, role, i, a) { return call({ t: 'answer', code, role, i, a: { c: !!a.c, t: Math.round(a.t), h: String(a.h || '').slice(0, 16) } }); }
 export function declineRoom(code) { return call({ t: 'decline', code }); }
 export function watchRoom(code, cb, onErr) {
   if (!roomSubs.has(code)) roomSubs.set(code, new Set());

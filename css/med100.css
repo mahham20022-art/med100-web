@@ -1070,6 +1070,8 @@ input[type=range]{width:100%;accent-color:var(--signal)}
 .fx-opt.right{animation:fxright .45s var(--ease)}@keyframes fxright{40%{transform:scale(1.03)}}
 .fx-opt.wrong{animation:fxwrong .35s steps(4)}@keyframes fxwrong{25%{translate:-5px 0}75%{translate:5px 0}}
 
+@media (max-width:899px){body.in-fight .bottom-nav{display:none}}
+.fx-quit{display:block;margin:14px auto 4px;padding:10px 16px;border:0;background:none;color:inherit;opacity:.6;font:500 13px var(--f-sans,inherit);text-decoration:underline;text-underline-offset:3px}
 /* ---- Mortal Rounds, 16-bit art (sheets from scripts/art/; keyframes below are frame lists) ---- */
 .cb-bg{position:absolute;inset:0;z-index:0;overflow:hidden;transform-origin:50% 88%}
 .cb-bg i{position:absolute;inset:0;background-size:400% 100%;background-repeat:no-repeat;image-rendering:pixelated;animation:cbScene .8s steps(1) infinite}

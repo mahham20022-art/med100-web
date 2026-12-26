@@ -257,7 +257,10 @@ async function main() {
     startStore().then(() => { const u = currentUser(); if (u) setState({ user: u }); });
     setupSubscriptions(user.uid);
     showApp();
-    if (!routerStarted) { routerStarted = true; startRouter('/dashboard'); }
+    if (!routerStarted) { routerStarted = true;
+      // Reopened in the middle of a live fight (phone reloaded the page): go straight back to it.
+      try { const f = JSON.parse(localStorage.getItem('med100_fight_live')); if (f && Date.now() - f.at < 240000 && !location.hash.startsWith('#/fight')) history.replaceState(null, '', '#/fight'); } catch (e) { /* private mode */ }
+      startRouter('/dashboard'); }
     // Warm the question banks once the first screen is up; screens that count questions redraw once.
     const warm = () => loadBanks().then(() => { if (['/dashboard', '/progress'].includes(currentRoutePath())) navigate(currentRoutePath()); }).catch(() => {});
     (window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(warm);
