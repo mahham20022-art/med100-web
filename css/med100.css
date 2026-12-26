@@ -1072,6 +1072,14 @@ input[type=range]{width:100%;accent-color:var(--signal)}
 
 @media (max-width:899px){body.in-fight .bottom-nav{display:none}}
 .fx-quit{display:block;margin:14px auto 4px;padding:10px 16px;border:0;background:none;color:inherit;opacity:.6;font:500 13px var(--f-sans,inherit);text-decoration:underline;text-underline-offset:3px}
+.fx-bots-h{margin:18px 0 8px;font-size:15px}
+.fx-bots{display:grid;gap:8px}
+.fx-bot{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:inherit;text-align:left;cursor:pointer}
+.fx-bot:active{transform:scale(.98)}
+.fx-bot img{width:44px;height:44px;border-radius:6px;image-rendering:pixelated;flex:none}
+.fx-bot span{flex:1;min-width:0}.fx-bot b{display:block;font-size:16px}.fx-bot small{display:block;font-size:13px;opacity:.75;line-height:1.35}
+.fx-bot em{flex:none;font:700 12px var(--f-mono);font-style:normal;padding:4px 8px;border-radius:999px;color:#fff;background:#1f7a48}
+.fx-bot.cortex em{background:#a85a00}.fx-bot.omega em{background:#b3202c}
 /* ---- Mortal Rounds, 16-bit art (sheets from scripts/art/; keyframes below are frame lists) ---- */
 .cb-bg{position:absolute;inset:0;z-index:0;overflow:hidden;transform-origin:50% 88%}
 .cb-bg i{position:absolute;inset:0;background-size:400% 100%;background-repeat:no-repeat;image-rendering:pixelated;animation:cbScene .8s steps(1) infinite}

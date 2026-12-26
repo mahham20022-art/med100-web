@@ -118,13 +118,13 @@ def bot_head(c, P, q, F, mood, k):
     ax, ay = P(-5, 28); c.part(c.mask(lambda d: d.ellipse([(ax - 2.4 * k) * SS, (ay - 2.4 * k) * SS, (ax + 2.4 * k) * SS, (ay + 2.4 * k) * SS], fill=255)), GOLD if mood != 'out' else DARK, 2 * k)
     c.part(q((-10, 17), (-9, 21), (-5, 23), (5, 23), (9.6, 20), (10.4, 14), (10, 5), (7, 0), (-5, -1), (-9.4, 3)), METAL, 6 * k)
     c.part(q((-6, 14.6), (10.6, 15.6), (10.8, 7.6), (-4, 6.8)), DARK, 3 * k)
-    ey = {'ouch': hx('ff4a3a'), 'out': hx('3a4458')}.get(mood, hx('5af0ff')); hi = (255, 255, 255)
+    ey = {'ouch': hx('ff4a3a'), 'out': hx('3a4458')}.get(mood, hx(EYE)); hi = (255, 255, 255)
     if mood == 'out':
         for v in (.4, 7): c.line([P(v - 1.6, 12.8), P(v + 1.6, 9.4)], 1 * k, ey); c.line([P(v - 1.6, 9.4), P(v + 1.6, 12.8)], 1 * k, ey)
     else:
         for v0, v1 in ((-2.4, 2.2), (5.2, 9)): c.paint(q((v0, 13.4), (v1, 12.4 if mood != 'grin' else 13.4), (v1, 9), (v0, 9)), ey); c.paint(q((v0 + .4, 12.6), (v0 + 1.8, 12.4), (v0 + 1.8, 11), (v0 + .4, 11)), hi)
     for v in (1, 3.4, 5.8): c.line([P(v, 4.4), P(v, 1.8)], .9 * k, METAL[0])
-    x, y = P(-8, 10); c.part(c.mask(lambda d: d.ellipse([(x - 3 * k) * SS, (y - 3 * k) * SS, (x + 3 * k) * SS, (y + 3 * k) * SS], fill=255)), SCR['red'], 3 * k)
+    x, y = P(-8, 10); c.part(c.mask(lambda d: d.ellipse([(x - 3 * k) * SS, (y - 3 * k) * SS, (x + 3 * k) * SS, (y + 3 * k) * SS], fill=255)), MITT, 3 * k)
 
 # ---------------------------------------------------------------- body
 def fist(c, p, a, ramp, big=1.0):
@@ -149,7 +149,7 @@ def fighter(F, p):
         c.part(c.limb(sh, e, 6.6, 5), AR, 6, bias=bias); f = (e[0] + (h[0] - e[0]) * .74, e[1] + (h[1] - e[1]) * .74)
         c.part(c.limb(e, f, 5.2, 4.6), AR, 5, bias=bias)
         if bot: c.part(c.limb(e, e, 3.6, 3.6), DARK, 3)
-        fist(c, h, math.atan2(h[1] - e[1], h[0] - e[0]) + math.pi / 2 - 1.2, SCR['red'] if bot else gl, p.get('big', 1) if sh is (shB if p.get('lead') == 'B' else shF) else 1)
+        fist(c, h, math.atan2(h[1] - e[1], h[0] - e[0]) + math.pi / 2 - 1.2, MITT if bot else gl, p.get('big', 1) if sh is (shB if p.get('lead') == 'B' else shF) else 1)
     arm(shB, eB, hB, -.2)
     # far leg, coat tail, near leg
     def leg(hip, foot, sd, bias):
@@ -233,8 +233,17 @@ CAST = {
     'cobalt': dict(kind='doc', col='blue', top='short', hair='grey', skin='a'),
     'green': dict(kind='doc', col='green', top='band', hair='black', skin='c', beard=True),
     'violet': dict(kind='doc', col='violet', top='pony', hair='black', skin='b', specs=True),
-    'bot': dict(kind='bot', col='red', top='', skin='a'),
+    # the three practice bots, easiest to hardest
+    'pixel': dict(kind='bot', col='green', top='', plate='leaf', eye='fff27a', mitt='blue'),
+    'cortex': dict(kind='bot', col='red', top='', plate='steel', eye='5af0ff', mitt='red'),
+    'omega': dict(kind='bot', col='violet', top='', plate='night', eye='ff3a4a', mitt='violet'),
 }
+PLATES = {'steel': METAL, 'leaf': R('0a2a1c', '2a7a4a', '4cb870', '8ee8a0', 'e0ffe4'), 'night': R('08060e', '1e1830', '342a50', '5a4a82', 'a690d8')}
+MITT, EYE = SCR['red'], '5af0ff'
+def dress(F):
+    global METAL, MITT, EYE
+    METAL = PLATES[F.get('plate', 'steel')]; MITT = SCR[F.get('mitt', 'red')]; EYE = F.get('eye', '5af0ff')
+
 def save(px, path):
     """exact palette PNG: the art uses fewer than 256 colours, so nothing is lost"""
     px = px.copy(); px[px[..., 3] == 0] = 0
@@ -269,7 +278,7 @@ def burst():
 if __name__ == '__main__':
     only = sys.argv[1:] or CAST; rows = poses()
     for n in only:
-        F = CAST[n]; sh = np.zeros((H * len(rows), W * COLS, 4), np.uint8)
+        F = CAST[n]; dress(F); sh = np.zeros((H * len(rows), W * COLS, 4), np.uint8)
         for r, fr in enumerate(rows):
             for k, p in enumerate(fr): sh[r * H:(r + 1) * H, k * W:(k + 1) * W] = fighter(F, p)
         save(sh, f'{OUT}/f-{n}.png'); save(portrait(F), f'{OUT}/p-{n}.png')

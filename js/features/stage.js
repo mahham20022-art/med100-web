@@ -2,6 +2,13 @@
 // f-<who>.png: 8 columns × 6 rows of 128×120 (idle, punch, kick, hit, ko, win). stage-<n>.png: 4 frames of 320×200.
 export const STAGES = ['NIGHT WARD', 'AMBULANCE BAY', 'CATH LAB', 'THEATRE', 'HELIPAD'];
 export const CELL = { w: 128, h: 120 };
+/** Practice bots, easiest to hardest. acc: chance of a right answer; pace: share of the clock used.
+    Pixel is a warm-up: its wins earn a star at Level 1 only. */
+export const BOTS = [
+  { id: 'pixel', name: 'Pixel', level: 'Easy', acc: 0.45, pace: [0.55, 0.95], line: 'Slow, and guesses a lot. Good for a warm-up.' },
+  { id: 'cortex', name: 'Cortex', level: 'Medium', acc: 0.68, pace: [0.35, 0.75], line: 'Knows the basics and answers steadily.' },
+  { id: 'omega', name: 'Omega', level: 'Hard', acc: 0.9, pace: [0.15, 0.45], line: 'Fast, and rarely wrong.' },
+];
 const RIVALS = ['cobalt', 'green', 'violet'];
 /** The same name always gets the same fighter. */
 export function rivalOf(name) { let h = 7; for (const ch of String(name || '')) h = (h * 31 + ch.codePointAt(0)) >>> 0; return RIVALS[h % RIVALS.length]; }
