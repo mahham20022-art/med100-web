@@ -20,7 +20,7 @@ import { ICU_QUESTIONS } from '../data/icu/questions.js';
 import { snapshot, write } from '../core/store.js';
 import { createRoom, cancelRoom, peekRoom, joinRoom, startRoom, sendAnswer, watchRoom, heartbeat, goOffline, watchOnline, watchInvites, declineRoom, playerId, reconnect, fetchRunsLive, saveRunLive } from './fight-live.js';
 
-import { BOTS, STAGES, CELL, LOBBY_FOE, rivalOf, sheet, face, card, poster, stageSrc, scene, big, hpBar, warm } from './stage.js';
+import { BOTS, STAGES, CELL, LOBBY_FOE, FIGHTERS, isFighter, drawnAs, sheet, face, card, poster, stageSrc, scene, big, hpBar, warm } from './stage.js';
 import { withRetest, metBefore, logFight } from './learn.js';
 import { hourCard, tickHour, wireHour } from './fight-hour.js';
 import { can3d, mount, onHit, snap, drop } from './arena3d.js';
@@ -69,7 +69,7 @@ function readChallenge() {
     const o = unb64(m[1]), ok = new Set(bank().map((q) => `${q.topicId}:${q.id}`));
     if (!Array.isArray(o.q) || o.q.length !== 5 || !o.q.every((k) => ok.has(k)) || !Array.isArray(o.a) || o.a.length !== 5) return null;
     const answers = o.a.map(([c, t]) => ({ c: !!c, t: Math.min(15000, Math.max(300, t | 0)) }));
-    return { friend: true, nick: String(o.n || 'A friend').slice(0, 18), country: /^[A-Z]{2}$/.test(o.c) ? o.c : '', tier: o.t | 0, qids: o.q, answers, score: answers.reduce((n, a) => n + (a.c ? 100 + Math.round(Math.max(0, 15000 - a.t) / 15000 * 100) : 0), 0) };
+    return { friend: true, nick: String(o.n || 'A friend').slice(0, 18), country: /^[A-Z]{2}$/.test(o.c) ? o.c : '', f: isFighter(o.f) ? o.f : '', tier: o.t | 0, qids: o.q, answers, score: answers.reduce((n, a) => n + (a.c ? 100 + Math.round(Math.max(0, 15000 - a.t) / 15000 * 100) : 0), 0) };
   } catch { return null; }
 }
 const qKey = (q) => `${q.topicId}:${q.id}`;
@@ -104,8 +104,8 @@ async function ansHash(qid, text) {
 }
 function save(p) {
   try { localStorage.setItem(LS, JSON.stringify(p)); } catch { /* private mode */ }
-  const { nick, country, tier, stars, wins, fights, pick, muted, autoNick, board, ans, right, ms } = p;
-  try { write([{ op: 'set', coll: 'profile', id: 'me', body: { fight: { nick, country, tier, stars, wins, fights, pick, muted, ans: ans | 0, right: right | 0, ms: ms | 0, autoNick: !!autoNick, board: board !== false } }, merge: true }]); } catch { /* no account yet */ }
+  const { nick, country, tier, stars, wins, fights, pick, muted, autoNick, board, ans, right, ms, f } = p;
+  try { write([{ op: 'set', coll: 'profile', id: 'me', body: { fight: { nick, country, tier, stars, wins, fights, pick, muted, ans: ans | 0, right: right | 0, ms: ms | 0, f: isFighter(f) ? f : 'red', autoNick: !!autoNick, board: board !== false } }, merge: true }]); } catch { /* no account yet */ }
 }
 
 function shuffle(a) { return a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((x) => x[1]); }
@@ -224,7 +224,7 @@ async function resultCard({ win, draw, me, opp, a, b }) {
   try { await document.fonts.load('80px "Arena"'); } catch { /* falls back */ }
   const word = (t, y, size, a, b) => { x.save(); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.font = `italic 800 ${size}px Arena, Impact, sans-serif`; x.shadowColor = 'rgba(0,0,0,.8)'; x.shadowBlur = 24; x.shadowOffsetY = 6; const g = x.createLinearGradient(0, y - size * 0.75, 0, y); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillText(t, W / 2, y); x.restore(); };
   word('MORTAL ROUNDS', 150, 132, '#ffffff', '#ffb14a');
-  const [bg, sMe, sOpp] = still ? [] : await Promise.all([loadImg(stageSrc(STAGE)), loadImg(sheet('red')), loadImg(sheet(opp.bot || rivalOf(opp.nick)))]);
+  const [bg, sMe, sOpp] = still ? [] : await Promise.all([loadImg(stageSrc(STAGE)), loadImg(sheet(me.f)), loadImg(sheet(opp.bot || drawnAs(opp.f, opp.nick, me.f)))]);
   if (still) x.drawImage(still, 0, sy); else x.drawImage(bg, 0, 0, 320, 200, 0, sy, W, sh);
   const frame = (img, col, row, side) => {
     const w = CELL.w * k, h = CELL.h * k, dx = 34 * k, dy = sy + 76 * k;
@@ -366,7 +366,7 @@ export function renderFight(root) {
     room = { code: v.code, role: v.role, to: v.to, toNick: v.toNick, data: null };
     if (v.step === 'fight') {
       opp = v.opp; order = v.order; i = v.i; mine = v.mine; picked = v.picked; seenAtStart = seenSet(); saved = null; finishCalled = i === ROUNDS - 1;
-      STAGE = Math.min(Math.max(opp.lvl | 0, 0), 4); LIMIT = LEVELS[STAGE].secs; warm(foe(), STAGE);
+      STAGE = Math.min(Math.max(opp.lvl | 0, 0), 4); LIMIT = LEVELS[STAGE].secs; warm(foe(), STAGE, mineF());
       qs = arrange(opp.qids, order); pending = [];
       mine.forEach((a, k) => { if (a.h) sendAnswer(room.code, room.role, k, a).catch(() => {}); });
       waitFrom = Date.now(); fightNo++; phase = 'fight'; draw();
@@ -379,7 +379,8 @@ export function renderFight(root) {
   const arrange = (qids, ord) => { const byKey = new Map(bank().map((q) => [qKey(q), q])); return qids.map((k, n) => { const q = byKey.get(k), o = ord[n]; return { ...q, options: o.map((x) => q.options[x]), correct: o.indexOf(q.correct) }; }); };
 
   const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
-  const me = () => ({ nick: prof.nick || 'You', country: prof.country || '' });
+  const mineF = () => (isFighter(prof.f) ? prof.f : 'red');
+  const me = () => ({ nick: prof.nick || 'You', country: prof.country || '', f: mineF() });
   // My record so far. Right answers and time are counted from v43 on.
   const record = () => ({ w: prof.wins | 0, p: prof.ans ? Math.round(prof.right / prof.ans * 100) : null, t: prof.ans ? Math.round(prof.ms / prof.ans / 100) / 10 : null });
 
@@ -394,10 +395,11 @@ export function renderFight(root) {
 
   function lobby() {
     const need = !prof.nick || !prof.country;
-    const hero = `<div class="cb x3 fx-hero">${scene(rank, LOBBY_FOE[rank])}
+    const hf = LOBBY_FOE[rank] === mineF() ? 'red' : LOBBY_FOE[rank];
+    const hero = `<div class="cb x3 fx-hero">${scene(rank, hf, undefined, undefined, '', mineF())}
       <div class="cb-stage">${STAGES[rank]}</div>
       <div class="cb-text">${big('Mortal Rounds', 'logo')}</div></div>`;
-    view = { foe: LOBBY_FOE[rank], stage: rank, scene: 'hero', key: 'hero' + rank };
+    view = { foe: hf, stage: rank, scene: 'hero', key: 'hero' + rank + mineF() };
     const form = `<div class="fx-form">
           <label>Fighter name<input id="fx-nick" maxlength="18" placeholder="e.g. Dr Sara" value="${esc(prof.nick || draftNick)}"></label>
           <label>Country<select id="fx-cc"><option value="">Choose…</option>${COUNTRIES.map((c) => `<option value="${c}"${(prof.country || draftCc) === c ? ' selected' : ''}>${flag(c)} ${esc(countryName(c))}</option>`).join('')}</select></label>
@@ -409,6 +411,7 @@ export function renderFight(root) {
     return `<div id="fx-inv">${invitesHtml()}</div>${hero}
       ${roomErr && !roomCode ? `<p class="fx-small fx-err">${esc(roomErr)}</p>` : ''}
       ${need ? `<section class="panel fx-card">${form}</section>` : ''}${asked}
+      <div class="fx-pickrow" role="radiogroup" aria-label="Your fighter"><span>Your fighter</span>${FIGHTERS.map(([k, t]) => `<button class="fx-pick ${k}" data-f="${k}" role="radio" aria-checked="${k === mineF()}" aria-label="${t}"><i style="background-image:url(${card(k)})"></i></button>`).join('')}</div>
       <div class="fx-go"><button class="fx-play" id="fx-play">Play</button>
         <p class="fx-who" id="fx-who">${whoHtml()}</p>
         <a class="fx-day" href="#/daily"><b>Daily Round #${Math.floor(Date.now() / 864e5) - 20810}</b><span>Same 5 questions for everyone. One try.</span></a>
@@ -427,18 +430,18 @@ export function renderFight(root) {
         <p class="fx-small">Your best round this week, against everyone. Countries too.</p>
         <label class="fx-toggle"><input type="checkbox" id="fx-board" ${prof.board === false ? '' : 'checked'}> Show my name and flag on the board</label></section>
       <button class="fx-mute" id="fx-mute">${muted ? 'Sound off' : 'Sound on'}</button>
-      <p class="fx-small">A right answer scores 100, plus up to 100 for speed. Only live players are people. Pixel, Cortex and Omega are bots, and marked as bots.</p><p class="fx-small" style="opacity:.6">Rounds v44</p>`;
+      <p class="fx-small">A right answer scores 100, plus up to 100 for speed. Only live players are people. Pixel, Cortex and Omega are bots, and marked as bots.</p><p class="fx-small" style="opacity:.6">Rounds v45</p>`;
   }
 
   // ---- the cabinet: HUD + stage + overlay text ----
   function hp(points) { return Math.max(0, 100 - Math.round(points / 10)); }
   const botPick = () => BOTS.find((b) => b.id === prof.bot) || BOTS[prof.tier < 1 ? 0 : prof.tier < 3 ? 1 : 2];
-  const foe = () => opp.bot || rivalOf(opp.nick);
+  const foe = () => opp.bot || drawnAs(opp.f, opp.nick, mineF());
   function cabinet({ myPts, oppPts, poseMe = 'idle', poseOpp = 'idle', text = '', fx = '', clock = '', extra = '', wasMy = myPts, wasOpp = oppPts }) {
     const hits = `${/spark-opp/.test(fx) ? '<div class="cb-hit at-opp"></div>' : ''}${/spark-me/.test(fx) ? `<div class="cb-hit at-me${/spark-opp/.test(fx) ? ' late' : ''}"></div>` : ''}`;
-    return `<div class="cb x3 ${can3d() ? 'gl' : ''} ${fx}" id="cb">${scene(STAGE, foe(), `p-${poseMe}`, `p-${poseOpp}`, hits)}
+    return `<div class="cb x3 ${can3d() ? 'gl' : ''} ${fx}" id="cb">${scene(STAGE, foe(), `p-${poseMe}`, `p-${poseOpp}`, hits, mineF())}
       <div class="cb-hud">
-        <div class="cb-side me"><img class="cb-face" src="${face('red')}" alt=""><div class="cb-name">${flag(me().country)} <b>${esc(me().nick)}</b></div>${hpBar('me', hp(oppPts), hp(wasOpp))}</div>
+        <div class="cb-side me"><img class="cb-face" src="${face(mineF())}" alt=""><div class="cb-name">${flag(me().country)} <b>${esc(me().nick)}</b></div>${hpBar('me', hp(oppPts), hp(wasOpp))}</div>
         <div class="cb-clock" id="fx-clock">${clock}</div>
         <div class="cb-side opp"><img class="cb-face" src="${face(foe())}" alt=""><div class="cb-name">${!opp.live && !opp.bot ? '<small class="cb-rec">REPLAY</small> ' : ''}<b>${esc(opp.nick)}</b>${opp.bot ? ' <small class="cb-rec">BOT</small>' : ` ${flag(opp.country)}`}</div>${hpBar('opp', hp(myPts), hp(wasMy))}</div>
       </div>
@@ -535,7 +538,7 @@ export function renderFight(root) {
     if (phase === 'lobby' && !hb) setTimeout(startPresence, 0);
     root.innerHTML = `<div class="fx">${phase === 'lobby' ? lobby() : phase === 'room' ? roomScreen() : phase === 'intro' ? intro(1) : phase === 'intro2' ? intro(2) : phase === 'fight' ? arena() : result()}</div>`;
     wire();
-    const cb = root.querySelector('.cb'); if (cb && view) mount(cb, view, () => { if (phase !== 'gone' && phase !== 'intro') draw(); });
+    const cb = root.querySelector('.cb'); if (view) view.me = mineF(); if (cb && view) mount(cb, view, () => { if (phase !== 'gone' && phase !== 'intro') draw(); });
   }
 
   function roomScreen() {
@@ -559,7 +562,7 @@ export function renderFight(root) {
     if (phase === 'room') {
       draw();
       if (room.role === 'ah' && d.guest && d.state === 'wait') startRoom(room.code).catch(() => {});
-      if (d.state === 'go' && other) begin({ live: true, friend: true, uid: other.uid, st: other.st || null, nick: other.nick, country: other.country, qids: d.qids, lvl: d.lvl | 0, answers: [] });
+      if (d.state === 'go' && other) begin({ live: true, friend: true, uid: other.uid, f: other.f || '', st: other.st || null, nick: other.nick, country: other.country, qids: d.qids, lvl: d.lvl | 0, answers: [] });
       return;
     }
     if (opp && opp.live) {
@@ -577,7 +580,7 @@ export function renderFight(root) {
   // An invite nobody took is withdrawn, so it cannot be accepted into an empty room.
   function withdraw() { if (room && room.role === 'ah' && !(room.data && room.data.guest)) cancelRoom(room.code).catch(() => {}); endRoom(); }
   function toBot() { track('fight/play-bot-fallback'); withdraw(); begin(); }
-  const hail = () => heartbeat(PLAYER(), { ...me(), st: record() }, rank, true); // the room carries my record as it is now
+  const hail = () => heartbeat(PLAYER(), { ...me(), st: record() }, rank, phase !== 'lobby' && phase !== 'result'); // the room carries my record as it is now
   async function invite(uid, nick, auto = false) {
     await hail();
     const code = await createRoom(PLAYER(), me(), drawQs(rank).map(qKey), uid, rank);
@@ -605,7 +608,7 @@ export function renderFight(root) {
     return `<section class="vs" id="fx-vs" role="button" tabindex="0" aria-label="${esc(me().nick)} against ${esc(opp.nick)}. Tap to skip.">
       <div class="cb x3 vs-pre" aria-hidden="true"><div class="cb-3d"></div></div>
       <header><h2>Mortal Rounds</h2><p>${RANKS[STAGE]} · ${STAGES[STAGE].toLowerCase().replace(/^./, (c) => c.toUpperCase())}</p></header>
-      <div class="vs-row">${side('red', 'me', me().nick, `${flag(me().country)} ${esc(countryName(me().country || '')) || ''}`)}${side(f, 'opp', opp.nick, b ? `<em>BOT</em> ${b.level}` : `${flag(opp.country)} ${opp.live ? 'live now' : 'their saved run'}`)}<strong class="vs-vs">VS</strong></div>
+      <div class="vs-row">${side(mineF(), 'me', me().nick, `${flag(me().country)} ${esc(countryName(me().country || '')) || ''}`)}${side(f, 'opp', opp.nick, b ? `<em>BOT</em> ${b.level}` : `${flag(opp.country)} ${opp.live ? 'live now' : 'their saved run'}`)}<strong class="vs-vs">VS</strong></div>
       <dl>${rows.map(([k, x, y]) => `<div><dd>${x}</dd><dt>${k}</dt><dd>${y}</dd></div>`).join('')}</dl>
       <p class="vs-note">The pictures are characters, not the players.</p></section>`;
   }
@@ -654,7 +657,7 @@ export function renderFight(root) {
       opp = botRun(rank, botPick());
     }
     STAGE = Math.min(Math.max((opp.live ? opp.lvl : opp.friend ? opp.tier : rank) | 0, 0), 4);
-    LIMIT = LEVELS[STAGE].secs; warm(foe(), STAGE);
+    LIMIT = LEVELS[STAGE].secs; warm(foe(), STAGE, mineF());
     seenAtStart = seenSet(); markSeen(opp.qids);
     // options shuffled per player: many bank questions list the right answer first
     const byId = new Map(bank().map((q) => [qKey(q), q]));
@@ -695,7 +698,7 @@ export function renderFight(root) {
     // Replays (recorded runs, friend challenges) still count on the board, but are not kept as opponents.
     if (prof.nick && prof.country) {
       await Promise.all(pending).catch(() => {});
-      saved = await saveRun({ uid: PLAYER().uid, nick: prof.nick, country: prof.country, tier: opp.live ? (opp.lvl | 0) : tier, qids: qs.map(qKey), answers: mine.map(({ c, t, h }) => ({ c, t, h })), score: a, replay: true, board: prof.board !== false });
+      saved = await saveRun({ uid: PLAYER().uid, nick: prof.nick, country: prof.country, tier: opp.live ? (opp.lvl | 0) : tier, qids: qs.map(qKey), answers: mine.map(({ c, t, h }) => ({ c, t, h })), score: a, f: mineF(), replay: true, board: prof.board !== false });
       if (phase === 'result') draw();
     }
   }
@@ -707,6 +710,7 @@ export function renderFight(root) {
     $('#fx-board') && ($('#fx-board').onchange = (e) => { prof.board = e.target.checked; save(prof); track(prof.board ? 'fight/board-on' : 'fight/board-off'); });
     $('#fx-mute') && ($('#fx-mute').onclick = () => { muted = !muted; prof.muted = muted; save(prof); draw(); });
     $('#fx-edit') && ($('#fx-edit').onclick = () => { prof.nick = ''; draw(); });
+    root.querySelectorAll('[data-f]').forEach((b) => { b.onclick = () => { if (b.dataset.f === mineF()) return; prof.f = b.dataset.f; save(prof); track('fight/fighter-' + prof.f); const n = $('#fx-nick'), c = $('#fx-cc'); if (n) draftNick = n.value; if (c) draftCc = c.value; draw(); const again = root.querySelector(`[data-f="${prof.f}"]`); if (again) again.focus({ preventScroll: true }); hail().catch(() => {}); }; });
     root.querySelectorAll('[data-bot]').forEach((b) => { b.onclick = () => { if (!ready()) return; prof.bot = b.dataset.bot; save(prof); begin(); }; });
     root.querySelectorAll('.fx-opt').forEach((b) => b.addEventListener('click', () => answer(Number(b.dataset.k))));
     $('#fx-next') && ($('#fx-next').onclick = goNext);
@@ -770,7 +774,7 @@ export function renderFight(root) {
       save(prof); audio(); begin(challenge);
     });
     $('#fx-share') && ($('#fx-share').onclick = async () => {
-      const url = `${location.origin}${location.pathname}#/fight?c=${b64({ n: prof.nick, c: prof.country, t: rank, q: qs.map(qKey), a: mine.map((x) => [x.c ? 1 : 0, x.t]) })}`;
+      const url = `${location.origin}${location.pathname}#/fight?c=${b64({ n: prof.nick, c: prof.country, f: mineF(), t: rank, q: qs.map(qKey), a: mine.map((x) => [x.c ? 1 : 0, x.t]) })}`;
       const { a, b, win, draw: even } = outcome(mine, opp.answers);
       const text = `I scored ${a} in Mortal Rounds on Med100. Same 5 questions, can you beat me?`;
       const m = $('#fx-sharemsg'); if (m) m.textContent = 'Preparing your card…';

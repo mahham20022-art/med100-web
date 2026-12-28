@@ -4,7 +4,7 @@
 import { state } from '../state.js';
 import { esc } from '../core/dom.js';
 import { track } from '../core/track.js';
-import { card, rivalOf } from './stage.js';
+import { card, rivalOf, isFighter } from './stage.js';
 import { fetchBoard, playerId } from './fight-live.js';
 
 const LV = ['Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5'];
@@ -24,9 +24,9 @@ export function renderBoard(root) {
     try { data = await fetchBoard(tab === 'all' ? 'all' : 'week', me); } catch { err = 'The board is out of reach right now. Try again in a moment.'; }
     draw();
   }
-  // The first three stand on cut-corner cards; the pictures are characters, not the players, and no two are the same.
+  // The first three stand on cut-corner cards; the pictures are characters, not the players, chosen by them or given by name.
   const cards = (list, f) => `<div class="hs-top n${list.length}">${list.map((x, k) => f(x, k + 1)).join('')}</div>`;
-  const cast = (list) => { const used = []; return list.map((p) => { let w = p.you ? 'red' : rivalOf(p.nick); if (used.includes(w)) w = ['cobalt', 'green', 'violet'].find((x) => !used.includes(x)); used.push(w); return { ...p, w }; }); };
+  const cast = (list) => { const used = []; return list.map((p) => { let w = isFighter(p.f) ? p.f : p.you ? 'red' : rivalOf(p.nick); if (!isFighter(p.f) && used.includes(w)) w = ['cobalt', 'green', 'violet', 'red'].find((x) => !used.includes(x)); used.push(w); return { ...p, w }; }); };
   const podium = (p, n) => `<article class="hs-card p${n} ${p.w}${p.you ? ' you' : ''}"><img src="${card(p.w)}" alt=""><div class="hs-cap"><i>${n}</i><b>${esc(p.nick)}</b><small>${flag(p.country)} ${p.you ? 'You' : LV[p.tier | 0]}</small><strong>${p.score}</strong></div></article>`;
   const land = (c, n) => `<article class="hs-card land p${n}"><span class="hs-big" aria-hidden="true">${flag(c.country)}</span><div class="hs-cap"><i>${n}</i><b>${esc(cname(c.country))}</b><small>${c.players} player${c.players === 1 ? '' : 's'}</small><strong>${c.points}</strong></div></article>`;
   function rows() {

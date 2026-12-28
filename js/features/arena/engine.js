@@ -255,7 +255,7 @@ export async function createArena({ quality = 2, onLost, onPace = null, calm = f
     setTight: (k) => { tight = k; }, setSound: (f) => { sound = f; }, ready: () => !!(me && op && stage),
     /** For stills and tests: stop the loop and step by hand. */
     manual(on = true) { still = on; if (!on) kick(); }, step: (dt) => step(dt), render, shotTo: (n) => { shotTo(n, 0); cut = 'snap'; },
-    snap, first: (f) => { firstCb = f; }, holds: (v) => !!(me && op && names[0] === 'red' && op.who === v.foe && names[1] === v.foe && stageN === v.stage),
+    snap, first: (f) => { firstCb = f; }, holds: (v) => !!(me && op && names[0] === (v.me || 'red') && op.who === v.foe && names[1] === v.foe && stageN === v.stage),
     get me() { return me; }, get op() { return op; },
     dispose() { dead = true; if (raf) cancelAnimationFrame(raf); io && io.disconnect(); ro && ro.disconnect(); document.removeEventListener('visibilitychange', kick); me && me.dispose(); op && op.dispose(); stage && stage.dispose(); post.dispose(); pm.dispose(); refl.rt.dispose(); r.dispose(); r.forceContextLoss(); canvas.remove(); },
   };

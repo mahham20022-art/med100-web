@@ -117,7 +117,7 @@ export function watchRoom(code, cb, onErr) {
 
 // ---- who's online + invites (pushed by the server; the 20 s heartbeat just refreshes "busy") ----
 export async function heartbeat(user, me, rank, busy = false) {
-  hello = { t: 'hello', pid: playerId(user), nick: me.nick, country: me.country, rank, busy, st: me.st || null };
+  hello = { t: 'hello', pid: playerId(user), nick: me.nick, country: me.country, rank, busy, st: me.st || null, f: me.f || '' };
   await connect();
   ws.send(JSON.stringify(hello));
 }

@@ -23,7 +23,7 @@ export async function mount(cb, view, onFail) {
   if (arena && arena.holds(view)) { on(arena); cb.classList.add('on3d'); arena.show(view); return; }
   try {
     const a = await get(onFail); if (n !== job) return;
-    await a.setFighters('red', view.foe); if (n !== job) return;
+    await a.setFighters(view.me || 'red', view.foe); if (n !== job) return;
     a.setStage(view.stage); on(a); a.show(view); a.first((lit) => {
       if (lit) { cb.classList.add('on3d'); return; }
       drop(); if (plain) { failed = true; if (onFail) onFail(); } else { plain = true; mount(cb, view, onFail); } // once more, without the extras
