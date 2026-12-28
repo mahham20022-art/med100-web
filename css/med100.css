@@ -1313,3 +1313,4 @@ input[type=range]{width:100%;accent-color:var(--signal)}
 @media (min-width:900px){.cb.x3{aspect-ratio:16/9}.cb.x3.fx-hero{aspect-ratio:2/1}.cb.x3.end{aspect-ratio:16/10}.cb.x3 .cb-face{width:58px;height:58px}.cb.x3 .cb-hud{padding:16px 18px 40px}.cb.x3 .cb-name{font-size:23px}.cb.x3 .cb-hp{height:19px}.cb.x3 .cb-clock{font-size:60px;min-width:80px}.cb.x3 .cb-score{font-size:28px}.cb.x3 .cb-dmg{font-size:56px}}
 @media (prefers-reduced-motion:reduce){.x3 .hx,.arena-cb.x3 .cb-still{animation:none!important}.cb.x3 .cb-hp i,.cb.x3 .cb-hp u{animation:none!important}}
 .cb.x3 .cb-clip{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:50% 80%;opacity:0;transition:opacity .5s ease;pointer-events:none}.cb.x3 .cb-clip.on{opacity:1}
+.fx-again-note{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:#fdf1e2;color:#7a4312;font-weight:600;font-size:14px}.fx-again-note.up{background:#e2f3ea;color:#14603c}

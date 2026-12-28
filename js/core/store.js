@@ -92,6 +92,8 @@ async function api(path, opts = {}) {
   if (!r.ok) throw new Error('server ' + r.status);
   return r.json();
 }
+/** Send anonymous counts (see features/learn.js). */
+export const report = (path, body) => api(path, { method: 'POST', body: JSON.stringify(body) });
 function scheduleFlush(ms = 1200) { clearTimeout(flushTimer); flushTimer = setTimeout(flush, ms); }
 export async function flush() {
   if (flushing || !queue.length || !getKey()) return;

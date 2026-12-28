@@ -34,6 +34,7 @@ const SHELL_FILES = [
   './js/features/fight-live.js',
   './js/core/pixfont.js',
   './js/features/stage.js',
+  './js/features/learn.js',
   './js/features/arena3d.js',
   './js/features/arena/engine.js',
   './js/features/arena/rig.js',

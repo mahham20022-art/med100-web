@@ -20,6 +20,7 @@ import { snapshot, write } from '../core/store.js';
 import { createRoom, peekRoom, joinRoom, startRoom, sendAnswer, watchRoom, heartbeat, goOffline, watchOnline, watchInvites, declineRoom, playerId, reconnect, fetchRunsLive, saveRunLive } from './fight-live.js';
 
 import { BOTS, STAGES, CELL, LOBBY_FOE, rivalOf, sheet, face, stageSrc, scene, big, hpBar, warm } from './stage.js';
+import { withRetest, metBefore, logFight } from './learn.js';
 import { can3d, mount, onHit, snap, drop } from './arena3d.js';
 
 const ROUNDS = 5; // questions per fight
@@ -189,7 +190,7 @@ function freshRuns(runs) {
   });
 }
 function botRun(tier, bot) {
-  const qs = drawQs(tier);
+  const qs = withRetest(drawQs(tier), poolFor(tier), tier, qKey); // one question from a week or more ago, if one is due
   const sec = LEVELS[tier].secs;
   const answers = qs.map(() => ({ c: Math.random() < bot.acc, t: Math.round(sec * (bot.pace[0] + Math.random() * (bot.pace[1] - bot.pace[0])) * 1000) }));
   return { bot: bot.id, nick: bot.name, country: 'BOT', tier, qids: qs.map(qKey), answers, score: scoreOf(answers) };
@@ -344,7 +345,7 @@ export function renderFight(root) {
   function resume(v) {
     room = { code: v.code, role: v.role, to: v.to, toNick: v.toNick, data: null };
     if (v.step === 'fight') {
-      opp = v.opp; order = v.order; i = v.i; mine = v.mine; picked = v.picked; saved = null; finishCalled = i === ROUNDS - 1;
+      opp = v.opp; order = v.order; i = v.i; mine = v.mine; picked = v.picked; seenAtStart = seenSet(); saved = null; finishCalled = i === ROUNDS - 1;
       STAGE = Math.min(Math.max(opp.lvl | 0, 0), 4); LIMIT = LEVELS[STAGE].secs; warm(foe(), STAGE);
       qs = arrange(opp.qids, order); pending = [];
       mine.forEach((a, k) => { if (a.h) sendAnswer(room.code, room.role, k, a).catch(() => {}); });
@@ -401,7 +402,7 @@ export function renderFight(root) {
         <p class="fx-small">Your best round this week, against everyone. Countries too.</p>
         <label class="fx-toggle"><input type="checkbox" id="fx-board" ${prof.board === false ? '' : 'checked'}> Show my name and flag on the board</label></section>
       <p class="fx-small">Want to play a friend? Finish a fight, then tap "Challenge a friend". They get the same five questions against your run.</p>
-      <p class="fx-small">${ROUNDS} questions. A right answer scores 100, plus up to 100 for speed. Only live players are people. With no one online, you can fight Pixel, Cortex or Omega. They are bots, and marked as bots.</p><p class="fx-small" style="opacity:.6">Rounds v40</p>`;
+      <p class="fx-small">${ROUNDS} questions. A right answer scores 100, plus up to 100 for speed. Only live players are people. With no one online, you can fight Pixel, Cortex or Omega. They are bots, and marked as bots.</p><p class="fx-small" style="opacity:.6">Rounds v41</p>`;
   }
 
   // ---- the cabinet: HUD + stage + overlay text ----
@@ -462,9 +463,14 @@ export function renderFight(root) {
           if (picked !== null) cls = k === q.correct ? ' right' : k === picked ? ' wrong' : ' dim';
           return `<button class="fx-opt${cls}" data-k="${k}" ${picked !== null ? 'disabled' : ''}><span class="fx-key">${'ABCD'[k]}</span>${esc(o)}</button>`;
         }).join('')}</div>
-        ${picked !== null ? `<p class="fx-expl">${esc(q.explanation || '')}</p>${q.src ? `<p class="q-src">Source: <a href="${esc(q.src.url)}" target="_blank" rel="noopener">${esc(q.src.label)}</a></p>` : ''}<button class="btn btn-primary" id="fx-next" ${oa ? '' : 'disabled'}>${!oa ? `Waiting for ${esc(opp.nick)}…` : last ? 'See the result' : 'Next round'}</button>` : ''}
+        ${picked !== null ? `${again(q)}<p class="fx-expl">${esc(q.explanation || '')}</p>${q.src ? `<p class="q-src">Source: <a href="${esc(q.src.url)}" target="_blank" rel="noopener">${esc(q.src.label)}</a></p>` : ''}<button class="btn btn-primary" id="fx-next" ${oa ? '' : 'disabled'}>${!oa ? `Waiting for ${esc(opp.nick)}…` : last ? 'See the result' : 'Next round'}</button>` : ''}
       </section>
       <button class="fx-quit" id="fx-quit">Leave the fight</button>`;
+  }
+
+  function again(q) { // a planned repeat: tell them how they did last time, only after they answer
+    const m = metBefore(qKey(q)); if (!m) return '';
+    const now = mine[i].c; return `<p class="fx-again-note ${now ? 'up' : ''}">You met this ${m.days} days ago and got it ${m.right ? 'right' : 'wrong'}. ${now ? (m.right ? 'Still yours.' : 'Now you have it.') : (m.right ? 'It slipped: read it once more.' : 'Read this one again.')}</p>`;
   }
 
   function result() {
@@ -484,6 +490,7 @@ export function renderFight(root) {
       <button class="btn btn-ghost" id="fx-lobby">Back</button></section>`;
   }
 
+  let seenAtStart = new Set();
   let view = null, acted = '', fightNo = 0;
   function draw() {
     // No bottom bar during a fight: it sat over the Next button and one stray tap ended the match.
@@ -578,7 +585,7 @@ export function renderFight(root) {
     }
     STAGE = Math.min(Math.max((opp.live ? opp.lvl : opp.friend ? opp.tier : rank) | 0, 0), 4);
     LIMIT = LEVELS[STAGE].secs; warm(foe(), STAGE);
-    markSeen(opp.qids);
+    seenAtStart = seenSet(); markSeen(opp.qids);
     // options shuffled per player: many bank questions list the right answer first
     const byId = new Map(bank().map((q) => [qKey(q), q]));
     order = opp.qids.map((k) => shuffle(byId.get(k).options.map((_, n) => n))); qs = arrange(opp.qids, order);
@@ -607,6 +614,7 @@ export function renderFight(root) {
       } else if (win) starNote = `Practice win at ${RANKS[rank]}. Stars come from your top level (${RANKS[prof.tier]}).`;
       prof.pick = rank;
     }
+    logFight(qs.map((q, k) => ({ qid: qKey(q), d: q.difficulty === 'Foundational' ? 0 : q.difficulty === 'Intermediate' ? 1 : 2, c: mine[k] && mine[k].c ? 1 : 0 })), STAGE, seenAtStart);
     save(prof); recordActivity();
     track(`fight/${win ? 'win' : 'lose'}/${opp.live ? 'live' : opp.friend ? 'friend' : 'lv' + (tier + 1)}${opp.bot ? '-' + opp.bot : ''}`);
     phase = 'result'; endRoom(); draw();

@@ -1004,16 +1004,16 @@ export const ICU_QUESTIONS = [
   "topic": "Cardiac Arrest / ACLS",
   "topicSlug": "cardiac-arrest-acls",
   "difficulty": "medium",
-  "stem": "A patient in refractory VF after 3 shocks. Next drug?",
+  "stem": "Adult in VF despite 3 shocks and good CPR. Adrenaline 1 mg has just been given. Which drug is given with it?",
   "options": [
-   "Lidocaine 1 mg/kg IV",
+   "Adenosine 6 mg IV",
    "Amiodarone 300 mg IV bolus",
-   "Magnesium 2 g IV",
-   "Atropine"
+   "Sodium bicarbonate 50 mmol IV",
+   "Atropine 3 mg IV"
   ],
   "correct": 1,
-  "explanation": "<b>Why amiodarone:</b> ALIVE trial — amiodarone 300 mg IV bolus (then 150 mg if persistent) for shock-refractory VF/pVT. Preferred antiarrhythmic in ACLS.<br><br><b>Why not others:</b> lidocaine 1-1.5 mg/kg is alternative (if amiodarone unavailable; some evidence equivalent — ALPS trial); Mg for torsades or hypoMg; atropine for bradycardia (removed from asystole/PEA algorithm 2010).<br><br><b>Pearl:</b> 'drug-shock-drug-shock' sequence with quality CPR &gt; drug choice. Address reversible causes (H's and T's) throughout.<br><br><b>Pitfall:</b> amiodarone infiltration → severe tissue necrosis. Use central or large peripheral line with flush.",
-  "ref": "Kudenchuk PJ et al. ALPS trial. NEJM 2016;374:1711-22"
+  "explanation": "<b>Why amiodarone:</b> after the third shock for VF/pVT, give amiodarone 300 mg IV with adrenaline 1 mg, then amiodarone 150 mg after the fifth shock (ERC 2025). Lidocaine 100 mg IV is the accepted alternative where amiodarone is unavailable or local policy prefers it.<br><br><b>Why not others:</b> adenosine treats regular narrow-complex tachycardia with a pulse; bicarbonate is not routine in cardiac arrest; atropine is for bradycardia, not VF.<br><br><b>Pearl:</b> in ALPS (NEJM 2016) neither amiodarone nor lidocaine improved survival to discharge over placebo overall; both did in bystander-witnessed arrest. In ALIVE (NEJM 2002) amiodarone beat lidocaine for survival to hospital admission (22.8% vs 12.0%).<br><br><b>Pitfall:</b> drugs must not delay shocks or compressions. Look for reversible causes throughout.",
+  "ref": "Soar J et al. ERC Guidelines 2025: Adult Advanced Life Support. Resuscitation 2025 · PubMed 41117572"
  },
  {
   "id": "acls-04",
