@@ -133,10 +133,10 @@ export async function createArena({ quality = 2, onLost, calm = false } = {}) {
   function reset() { script++; q0 = []; slow = slowT = 1; stop = 0; flash = 0; for (const f of [me, op]) if (f) { f.ko = false; f.tw = null; f.clear(0.25); f.tx = -f.dir * REST; f.stiff = 9; f.energy = 1; f.charge = 0; f.turnTo = 0.46; } }
 
   // ---- camera: named shots, eased between ----
-  const lookAt = V(0, 1, 0), camP = V(0, 1.3, 5), camL = V(0, 1, 0); let cut = true, fovNow = 32;
+  const lookAt = V(0, 1, 0), camP = V(0, 1.3, 5), camL = V(0, 1, 0); let cut = true, fovNow = 32, tight = 1;
   function shotTo(name, blend = 0.6) { if (shot === name) return; shot = name; shotAt = now; cut = blend === 0 ? 'snap' : blend; }
   function wanted() {
-    const asp = cam.aspect, t = now - shotAt, mid = me && op ? (me.x + op.x) / 2 : 0, wide = Math.max(1, 1.62 / asp);
+    const asp = cam.aspect, t = now - shotAt, mid = me && op ? (me.x + op.x) / 2 : 0, wide = Math.max(1, 1.62 / asp) * tight;
     const base = { p: V(mid * 0.5 + Math.sin(now * 0.23) * 0.22, 1.18 + Math.sin(now * 0.31) * 0.05, 3.8 * wide), l: V(mid * 0.6, 1.16, 0), f: 38 };
     if (!me) return base;
     if (shot === 'enter') { const e = ease(clamp(t / 1.35)); return { p: V(-2.3 + e * 2.9, 0.42 + e * 0.7, 3.0 + e * 1.4 * wide), l: V(-0.55 + e * 0.6, 1.22 - e * 0.15, 0), f: 34 }; }
@@ -227,7 +227,7 @@ export async function createArena({ quality = 2, onLost, calm = false } = {}) {
   document.addEventListener('visibilitychange', kick);
   return {
     canvas, setStage, setFighters, show, resize, kick, stats: () => ({ calls: r.info.render.calls, tris: r.info.render.triangles, ratio, q }),
-    setSound: (f) => { sound = f; }, ready: () => !!(me && op && stage),
+    setTight: (k) => { tight = k; }, setSound: (f) => { sound = f; }, ready: () => !!(me && op && stage),
     /** For stills and tests: stop the loop and step by hand. */
     manual(on = true) { still = on; if (!on) kick(); }, step: (dt) => step(dt), render, shotTo: (n) => { shotTo(n, 0); cut = 'snap'; },
     snap, first: (f) => { firstCb = f; }, holds: (v) => !!(me && op && names[0] === 'red' && op.who === v.foe && names[1] === v.foe && stageN === v.stage),
