@@ -103,6 +103,7 @@ Always look for triggers and associated conditions: hypertension, valve disease,
   },
   {
     topicId: 'cardio-valves-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-28' },
     title: 'Valvular Heart Disease — Aortic Stenosis and Mitral Regurgitation',
     objectives: [
       'Describe the classic murmurs of aortic stenosis and mitral regurgitation',
@@ -127,7 +128,7 @@ Transthoracic echocardiography confirms the lesion, grades severity and assesses
       'Exertional syncope in an older patient with an ejection systolic murmur needs echocardiography',
       'New pulmonary oedema and a new murmur after myocardial infarction suggest papillary muscle rupture or ventricular septal rupture',
     ],
-    sources: [ESC('2021 ESC/EACTS Guidelines for the management of valvular heart disease'), pm('2020 ACC/AHA Guideline for the Management of Patients With Valvular Heart Disease')],
+    sources: [web('Praz F et al. 2025 ESC/EACTS Guidelines for the management of valvular heart disease. Eur Heart J 2025', 'https://doi.org/10.1093/eurheartj/ehaf194'), pm('2020 ACC/AHA Guideline for the Management of Patients With Valvular Heart Disease')],
     questions: [
       { stem: 'An ejection systolic murmur at the right upper sternal edge radiating to the carotids is classic for:', options: ['Aortic stenosis', 'Mitral regurgitation', 'Mitral stenosis', 'Aortic regurgitation'], correct: 0, explanation: 'AS produces a crescendo–decrescendo ejection murmur best heard at the aortic area and transmitted to the carotids.', difficulty: 'Foundational' },
       { stem: 'Which symptom in a patient with severe aortic stenosis signals a need for intervention?', options: ['Exertional syncope', 'Occasional palpitations at rest only', 'Seasonal rhinitis', 'Mild ankle swelling in hot weather alone'], correct: 0, explanation: 'Angina, syncope and breathlessness mark symptomatic severe AS, which carries a poor prognosis without valve replacement.', difficulty: 'Intermediate' },
@@ -137,6 +138,7 @@ Transthoracic echocardiography confirms the lesion, grades severity and assesses
   },
   {
     topicId: 'cardio-pericard-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-28' },
     title: 'Pericardial Disease — Pericarditis and Tamponade',
     objectives: [
       'Recognise the clinical and ECG features of acute pericarditis',
@@ -157,7 +159,7 @@ Bedside signs include raised jugular venous pressure, hypotension, muffled heart
       'Recurrent pericarditis is common; treat the first episode fully and look for a specific cause',
       'Hypotension with distended neck veins after chest trauma: think tamponade or tension pneumothorax',
     ],
-    sources: [ESC('2015 Guidelines for the diagnosis and management of pericardial diseases (2025 update in progress)'), pm('Cardiac tamponade review Lancet')],
+    sources: [web('Schulz-Menger J et al. 2025 ESC Guidelines for the management of myocarditis and pericarditis. Eur Heart J 2025', 'https://doi.org/10.1093/eurheartj/ehaf192')],
     questions: [
       { stem: 'Chest pain eased by sitting forward with widespread concave ST elevation and PR depression suggests:', options: ['Acute pericarditis', 'Inferior STEMI', 'Aortic dissection', 'Pulmonary embolism'], correct: 0, explanation: 'Positional pain with diffuse ST elevation and PR depression is the classic pattern of pericarditis.', difficulty: 'Foundational' },
       { stem: 'What mainly determines whether a pericardial effusion causes tamponade?', options: ['The speed of fluid accumulation', 'The colour of the fluid', 'The patient’s height', 'The presence of a friction rub'], correct: 0, explanation: 'Rapid accumulation overwhelms pericardial compliance even when the volume is small.', difficulty: 'Intermediate' },

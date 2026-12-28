@@ -10,6 +10,8 @@ const ICH22 = S('Greenberg SM et al. 2022 AHA/ASA guideline for spontaneous intr
 const SAH23 = S('Hoh BL et al. 2023 AHA/ASA guideline for aneurysmal subarachnoid haemorrhage. Stroke 2023', 'https://doi.org/10.1161/STR.0000000000000436');
 const NG128 = S('NICE NG128: Stroke and TIA in over 16s: diagnosis and initial management', 'https://www.nice.org.uk/guidance/ng128');
 const ILAE17 = S('Fisher RS et al. Operational classification of seizure types by the ILAE. Epilepsia 2017', 'https://doi.org/10.1111/epi.13670');
+const ILAE25 = S('Beniczky S et al. Updated classification of epileptic seizures: position paper of the ILAE. Epilepsia 2025', 'https://doi.org/10.1111/epi.18338');
+const AHA26 = S('Prabhakaran S et al. 2026 Guideline for the early management of patients with acute ischemic stroke (AHA/ASA). Stroke 2026', 'https://doi.org/10.1161/STR.0000000000000513');
 const ILAE14 = S('Fisher RS et al. ILAE official report: a practical clinical definition of epilepsy. Epilepsia 2014', 'https://doi.org/10.1111/epi.12550');
 const NG217 = S('NICE NG217: Epilepsies in children, young people and adults', 'https://www.nice.org.uk/guidance/ng217');
 const SE15 = S('Trinka E et al. A definition and classification of status epilepticus: ILAE Task Force. Epilepsia 2015', 'https://doi.org/10.1111/epi.13121');
@@ -55,7 +57,7 @@ export const NEURO_BANK = {
       'The AHA/ASA guideline requires BP below 185/110 before alteplase and below 180/105 for the 24 hours after it.', AHA19),
     q('q6', 'Foundational', 'Within what time from last known well is IV thrombolysis recommended for eligible adults with acute ischaemic stroke?',
       ['4.5 hours', '1 hour', '12 hours', '24 hours'], 0,
-      'Alteplase is recommended within 4.5 hours of last known well in eligible patients; benefit falls the later it is given.', ESO21),
+      'The 2026 AHA/ASA guideline endorses alteplase or tenecteplase within 4.5 hours of last known well in eligible patients; benefit falls the later it is given. Later thrombolysis is reserved for selected patients chosen by advanced imaging.', AHA26),
     q('q7', 'Intermediate', 'Which bedside test must be checked before thrombolysis in every suspected stroke?',
       ['Capillary blood glucose', 'Serum lipase', 'Urine drug screen', 'Erythrocyte sedimentation rate'], 0,
       'Hypoglycaemia can mimic stroke. Glucose is the only blood test required before alteplase unless a coagulopathy is suspected.', AHA19),
@@ -68,8 +70,8 @@ export const NEURO_BANK = {
   ],
   'neuro-seizure-1': [
     q('q1', 'Foundational', 'A patient feels a rising sensation from the stomach, then stares and smacks the lips without responding for one minute. This seizure is best classified as:',
-      ['Focal onset with impaired awareness', 'Generalised absence seizure', 'Generalised tonic-clonic seizure', 'Focal aware motor seizure'], 0,
-      'An epigastric aura followed by unresponsiveness and automatisms is a focal (often temporal) seizure with impaired awareness.', ILAE17),
+      ['Focal impaired consciousness seizure', 'Generalised absence seizure', 'Generalised tonic-clonic seizure', 'Focal preserved consciousness seizure'], 0,
+      'An epigastric aura followed by unresponsiveness and automatisms is a focal (often temporal) seizure with impaired consciousness. The 2025 ILAE classification replaced "impaired awareness" with "impaired consciousness", judged by awareness and responsiveness.', ILAE25),
     q('q2', 'Foundational', 'A first seizure occurs during severe hypoglycaemia (glucose 1.6 mmol/L). The best description is:',
       ['Acute symptomatic (provoked) seizure', 'Epilepsy, as one seizure has occurred', 'Focal epilepsy of unknown cause', 'Psychogenic non-epileptic seizure'], 0,
       'A seizure with a clear acute cause is provoked. Epilepsy requires unprovoked seizures (two >24 h apart, or one with a high recurrence risk, or an epilepsy syndrome).', ILAE14),
@@ -78,7 +80,7 @@ export const NEURO_BANK = {
       'Epilepsy: two unprovoked seizures more than 24 hours apart; or one unprovoked seizure with a probability of further seizures similar to the general risk after two (at least 60%); or an epilepsy syndrome.', ILAE14),
     q('q4', 'Foundational', 'Which history best supports a focal onset of a convulsion?',
       ['Jerking of the left hand before loss of awareness', 'Tongue bitten on the tip', 'Urinary incontinence', 'Confusion for 20 minutes afterwards'], 0,
-      'A lateralised motor or sensory start marks focal onset. Incontinence, tongue biting and post-ictal confusion occur with any convulsion and do not localise.', ILAE17),
+      'A lateralised motor or sensory start marks focal onset. Incontinence, tongue biting and post-ictal confusion occur with any convulsion and do not localise.', ILAE25),
     q('q5', 'Intermediate', 'A 16-year-old has morning myoclonic jerks, dropping cups shortly after waking, and one generalised tonic-clonic seizure after a late night. The likely syndrome is:',
       ['Juvenile myoclonic epilepsy', 'Childhood absence epilepsy', 'Temporal lobe epilepsy', 'Benign epilepsy with centrotemporal spikes'], 0,
       'Morning myoclonus, generalised seizures provoked by sleep deprivation and onset in adolescence are typical of JME.', NG217),

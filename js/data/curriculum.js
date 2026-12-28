@@ -48,7 +48,7 @@ Many patients have both, since the two sides share a circulation.`,
     title: 'Asthma — Pathophysiology to Presentation',
     system: 'Pulmonology',
     topicId: 'pulm-asthma-1',
-    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-28' },
     sources: [],
     objectives: [
       'Explain the three components of asthma pathophysiology: inflammation, bronchoconstriction, airway remodeling',
@@ -192,7 +192,7 @@ Septic shock is the subset with persistent hypotension requiring vasopressors to
     title: 'COPD — Fixed Obstruction and Phenotypes',
     system: 'Pulmonology',
     topicId: 'pulm-copd-1',
-    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-28' },
     sources: [],
     objectives: [
       'Contrast COPD’s largely fixed airflow obstruction with asthma’s reversible obstruction',
@@ -443,26 +443,26 @@ The TSH-first approach to interpretation works because, in primary thyroid disea
     title: 'Seizures and Epilepsy — Focal vs Generalized',
     system: 'Neurology',
     topicId: 'neuro-seizure-1',
-    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-28' },
     sources: [],
     objectives: [
-      'Distinguish focal (partial) seizures from generalized seizures by onset and awareness',
+      'Distinguish focal seizures from generalized seizures by onset and state of consciousness',
       'Understand the difference between a single seizure and epilepsy',
       'Recognize the basic approach to a first-time seizure',
     ],
-    coreContent: `Seizures are classified first by where they start. Focal seizures begin in one network of neurons in one hemisphere, and may or may not impair awareness (previously called "simple" vs "complex" partial seizures). Generalized seizures involve both hemispheres from the onset, including the classic tonic-clonic ("grand mal") pattern, but also absence seizures (brief lapses in awareness without convulsions) and others.
+    coreContent: `Seizures are classified first by where they start. Focal seizures begin in one network of neurons in one hemisphere. The 2025 ILAE classification sorts them by the state of consciousness during the seizure, preserved or impaired, judged by awareness and responsiveness (the 2017 terms were "aware" and "impaired awareness"; older texts say "simple" and "complex" partial). Generalized seizures involve both hemispheres from the onset, including the classic tonic-clonic ("grand mal") pattern, but also absence seizures (brief lapses in awareness without convulsions) and others.
 
 A single seizure is not the same as epilepsy — epilepsy is a disease defined by a tendency toward recurrent, unprovoked seizures, not a one-time event with a clear provoking cause (such as a fever, acute metabolic disturbance, or alcohol withdrawal).
 
 A first-time seizure work-up focuses on identifying provoking/reversible causes (electrolyte disturbances, hypoglycemia, infection, structural brain lesions) before labeling someone as having epilepsy.`,
     keyConcepts: [
-      'Focal seizures can secondarily generalize, spreading from a focal onset to involve both hemispheres',
+      'A focal seizure can spread to both hemispheres and become a focal to bilateral tonic-clonic seizure (formerly called secondary generalization)',
       'Absence seizures are a generalized seizure type that can be subtle and easily mistaken for simple inattention, especially in children',
       'A postictal state (confusion, drowsiness after the seizure) is typical after tonic-clonic seizures and is a useful supporting clue when the event itself wasn’t witnessed',
     ],
     clinicalPearls: [
       'A detailed description of what happened immediately before, during, and after the event (ideally from a witness) is often more diagnostically useful than any single test',
-      'Tongue biting (especially lateral) and loss of bladder control support a seizure over other causes of transient loss of consciousness, such as syncope',
+      'Lateral tongue biting supports a seizure over other causes of transient loss of consciousness, such as syncope; urinary incontinence occurs in both and does not help tell them apart',
     ],
   },
   {

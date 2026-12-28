@@ -4,6 +4,7 @@ const S = 'Neurology';
 export default [
   {
     topicId: 'neuro-ms-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-28' },
     title: 'Multiple Sclerosis — Dissemination in Space and Time',
     objectives: [
       'Describe the typical clinical attacks of multiple sclerosis',
@@ -17,7 +18,7 @@ Typical first attacks (clinically isolated syndromes) develop over days and reco
 - partial transverse myelitis: sensory level, bladder symptoms, Lhermitte phenomenon
 - brainstem syndromes: internuclear ophthalmoplegia, diplopia, vertigo
 
-Diagnosis (McDonald criteria) requires lesions disseminated in space (different CNS regions) and in time (new lesions over time, or enhancing and non-enhancing lesions together, or CSF-specific oligoclonal bands as a substitute in the 2017 criteria), after reasonable exclusion of alternatives. MRI of the brain and spinal cord is central; CSF supports the diagnosis.
+Diagnosis (McDonald criteria) requires lesions disseminated in space (different CNS regions) and in time (new lesions over time, or enhancing and non-enhancing lesions together, or CSF-specific oligoclonal bands as a substitute in the 2017 criteria), after reasonable exclusion of alternatives. MRI of the brain and spinal cord is central; CSF supports the diagnosis. The 2024 revision adds the optic nerve as a fifth CNS location and, when available, accepts the central vein sign, paramagnetic rim lesions and CSF kappa free light chains as supportive evidence in specific situations.
 
 Red flags for another diagnosis include very severe optic neuritis with poor recovery or bilateral onset, longitudinally extensive myelitis, intractable hiccups or vomiting, prominent cortical signs or systemic features. These should prompt testing for aquaporin-4 and MOG antibodies and other mimics.
 

@@ -36,10 +36,10 @@ export const QUESTIONS_BY_TOPIC = {
       id: 'q1',
       stem: 'Which spirometric finding supports variable expiratory airflow limitation in a patient with suspected asthma?',
       options: [
-        'Asthma shows a restrictive pattern',
+        'A restrictive pattern with reduced total lung capacity',
         'An increase in FEV1 of at least 12% and 200 mL after bronchodilator',
-        'COPD improves more than asthma with bronchodilator',
-        'There is no spirometric difference',
+        'Fixed obstruction with no change after bronchodilator',
+        'An isolated reduction in diffusing capacity',
       ],
       correct: 1,
       explanation: 'A significant bronchodilator response supports variable airflow limitation and asthma, but is not exclusive to asthma: some patients with COPD also show reversibility. Interpret spirometry alongside symptoms and clinical context.',
@@ -146,10 +146,10 @@ export const QUESTIONS_BY_TOPIC = {
       id: 'q1',
       stem: 'Which spirometric criterion supports a diagnosis of COPD in a patient with compatible symptoms and exposure history?',
       options: [
-        'Post-bronchodilator FEV1/FVC remains below 0.70',
+        'Pre-bronchodilator FEV1/FVC below 0.70 that rises above 0.70 after bronchodilator',
         'FEV1/FVC is persistently below 0.70 after bronchodilator',
-        'Neither condition shows any obstruction on spirometry',
-        'COPD causes a restrictive, not obstructive, pattern',
+        'A normal FEV1/FVC with a reduced total lung capacity',
+        'An isolated reduction in diffusing capacity with normal spirometry',
       ],
       correct: 1,
       explanation: 'COPD is supported by persistent post-bronchodilator airflow obstruction (FEV1/FVC below 0.70) in the appropriate clinical context. Bronchodilator reversibility alone does not reliably distinguish COPD from asthma.',
@@ -313,10 +313,10 @@ export const QUESTIONS_BY_TOPIC = {
   'neuro-seizure-1': [
     {
       id: 'q1',
-      stem: 'A seizure that begins in one hemisphere and may or may not impair awareness is classified as:',
+      stem: 'A seizure that begins in one hemisphere, with consciousness either preserved or impaired, is classified as:',
       options: ['Generalized', 'Focal', 'Absence', 'Psychogenic'],
       correct: 1,
-      explanation: 'Focal (partial) seizures begin in one network in one hemisphere, with or without impaired awareness, distinguishing them from generalized seizures.',
+      explanation: 'Focal seizures begin in one network in one hemisphere. The 2025 ILAE classification subdivides them by consciousness (preserved or impaired), distinguishing them from generalized seizures.',
     },
     {
       id: 'q2',
@@ -406,7 +406,7 @@ QUESTIONS_BY_TOPIC['cardio-hf-1'].push(
   { id: 'q4', stem: "Raised jugular venous pressure and peripheral oedema in heart failure primarily reflect:", options: ["Systemic venous congestion","Isolated pulmonary arterial obstruction","Reduced plasma sodium","Increased ejection fraction"], correct: 0, explanation: "Raised right-sided filling pressure produces systemic venous congestion, often seen as elevated JVP and dependent oedema.", difficulty: 'Foundational' },
 );
 QUESTIONS_BY_TOPIC['pulm-asthma-1'].push(
-  { id: 'q3', stem: "Which spirometric finding supports variable expiratory airflow limitation in asthma?", options: ["Reduced FEV1/FVC that improves after bronchodilator","Persistently increased FEV1/FVC","Reduced TLC with normal FEV1/FVC","Isolated reduced diffusing capacity"], correct: 0, explanation: "Asthma commonly produces obstruction that improves after bronchodilator. Normal spirometry between episodes does not exclude asthma.", difficulty: 'Intermediate' },
+  { id: 'q3', stem: "During symptoms, which spirometry pattern is typical of asthma?", options: ["Reduced FEV1/FVC that improves after bronchodilator","Persistently increased FEV1/FVC","Reduced TLC with normal FEV1/FVC","Isolated reduced diffusing capacity"], correct: 0, explanation: "Asthma commonly produces obstruction that improves after bronchodilator. Normal spirometry between episodes does not exclude asthma.", difficulty: 'Intermediate' },
   { id: 'q4', stem: "Which inflammatory cell is strongly associated with classic type 2-high asthma?", options: ["Eosinophil","Erythrocyte","Platelet","Fibroblast only"], correct: 0, explanation: "Type 2-high asthma is commonly associated with eosinophilic airway inflammation, although asthma is biologically heterogeneous.", difficulty: 'Foundational' },
 );
 QUESTIONS_BY_TOPIC['nephro-aki-1'].push(
