@@ -240,9 +240,9 @@ export async function createArena({ quality = 2, onLost, onPace = null, calm = f
   // help, the phone itself is holding the rate (battery saver), so give the sharp picture back.
   let acc = 0, cnt = 0, was = 0, noGain = 0, settled = false, total = 0, shown = 0;
   function pace(raw) {
-    if (frames < 25 || raw > 0.25) return; total += raw; shown++;
+    if (frames < 25 || raw > 1) return; total += raw; shown++;
     if (onPace && total > 12) { const f = onPace; onPace = null; f(shown / total); }
-    if (settled) return; acc += raw; cnt++; if (cnt < 45) return;
+    if (settled) return; acc += raw; cnt++; if (cnt < 45 && acc < 2.5) return; // 45 frames, or 2.5 s when it is really slow
     const avg = acc / cnt; acc = cnt = 0; if (avg < 0.0195) { was = 0; return; }
     if (was && avg > was * 0.93) noGain++; was = avg;
     if (noGain >= 2) { settled = true; ratio = 1; W = 0; return; }
