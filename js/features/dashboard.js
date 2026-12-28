@@ -163,12 +163,18 @@ function dailyRow() {
     ? `<a class="arena-daily done" href="#/daily"><span><b>Daily Round #${n}</b><small>${sq} ${done.rights}/5${done.rank ? ` · #${done.rank} today` : ''}</small></span><span aria-hidden="true">Board ›</span></a>`
     : `<button class="btn btn-signal arena-daily-go" data-go="/daily">Today’s Daily Round #${n} <span aria-hidden="true">→</span></button><p class="arena-daily-note">Same 5 questions for every doctor today. One try.</p>`;
 }
+// A six-second bout from today's arena, silent and looping; the still stays for data savers and reduced motion.
+function liveClip(n) {
+  const c = navigator.connection || {};
+  if (c.saveData || /2g/.test(c.effectiveType || '') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return '';
+  return `<video class="cb-clip" src="img/fight3d/loop-${n + 1}.mp4" autoplay muted loop playsinline disablepictureinpicture preload="auto" tabindex="-1" aria-hidden="true" onplaying="this.classList.add('on')"></video>`;
+}
 function arenaSection() {
   let f = {}; try { f = JSON.parse(localStorage.getItem('med100_fight') || '{}'); } catch { /* private mode */ }
   const lv = Math.min(Math.max(f.tier | 0, 0), 4), rank = FX_RANKS[lv], wins = f.wins | 0, fights = f.fights | 0, st = f.stars | 0;
   const day5 = Math.floor(Date.now() / 864e5) % 5; // a new arena each day
   const up = [2, 2, 3, 3, 3][lv], stars = lv === 4 ? `★ ${st}` : '★'.repeat(Math.min(st, up)) + '☆'.repeat(Math.max(0, up - st));
-  return `<section class="arena"><button class="cb x3 arena-cb" data-go="/fight" aria-label="Open Mortal Rounds"><div class="cb-still" style="background-image:url(${poster(day5)})"></div>
+  return `<section class="arena"><button class="cb x3 arena-cb" data-go="/fight" aria-label="Open Mortal Rounds"><div class="cb-still" style="background-image:url(${poster(day5)})"></div>${liveClip(day5)}
       <div class="cb-text at-top">${big('Mortal Rounds', 'logo')}</div>
       <span class="arena-press">${big('Tap to fight', 'ice')}</span></button>
     <p class="arena-sub">Medical quiz duels · challenge doctors and medical students worldwide</p>

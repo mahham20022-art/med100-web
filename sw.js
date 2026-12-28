@@ -136,6 +136,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   // API calls (accounts, live play) always go to the network.
   if (/^\/(med-api|acct-api|fight-api)\//.test(url.pathname)) return;
+  if (/\.mp4$/.test(url.pathname)) return; // video players ask for byte ranges: leave them to the browser
   if (url.pathname.includes('/build/')) {
     event.respondWith(caches.open(ASSETS).then(async (c) => (await c.match(event.request)) || fetch(event.request).then((r) => { if (r.ok) c.put(event.request, r.clone()); return r; })));
     return;

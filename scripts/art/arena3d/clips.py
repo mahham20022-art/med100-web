@@ -41,6 +41,32 @@ def bvhclip(c,s,e,keep=False,speed=1,fwd=None,yaw=None):
         Q=np.stack([Slerp(np.arange(len(fr)),R.from_quat(Q[:,b]))(t).as_quat() for b in range(22)],1)
         pos=np.stack([np.interp(t,np.arange(len(fr)),pos[:,c]) for c in range(3)],1)
     return pos,Q
+def trim(c,a,b): return c[0][a:b].copy(),c[1][a:b].copy()
+def loopclip(c,s,e,k=9,face=None):
+    # the tail is blended into the frames that lead up to the start, so the loop has no seam
+    p,Q=bvhclip(c,s-k,e,keep=True);
+    # face the way the head looks on average, then settle on the spot
+    h=R.from_quat(Q[:,5]).apply([0,0,1]).mean(0) if face is None else face
+    r=R.from_euler('y',-np.arctan2(h[0],h[2]));p=r.apply(p);Q=(r*R.from_quat(Q.reshape(-1,4))).as_quat().reshape(Q.shape)
+    n=len(p)-k;P2=p[k:].copy();Q2=Q[k:].copy();d=(P2[-1]-p[k-1])*[1,0,1]
+    P2-=np.linspace(0,1,n)[:,None]*d
+    pre=p[:k]+(P2[0]-p[k])*0
+    for i in range(k):
+        w=(i+1)/k;w=w*w*(3-2*w);j=n-k+i
+        P2[j]=P2[j]*(1-w)+pre[i]*w
+        for b in range(22): Q2[j,b]=Slerp([0,1],R.from_quat([Q2[j,b],Q[i,b]]))(w).as_quat()
+    P2=np.concatenate([P2,P2[:1]]);Q2=np.concatenate([Q2,Q2[:1]]);P2-=P2.mean(0)*[1,0,1];return P2,Q2
+def qclip(name,t0=0,t1=None,keep=False):
+    import qg
+    ts,F=qg.clip(name,t0,t1);G=lambda f,b:f(qg.IX[qg.M[b]]);Q=np.zeros((len(F),22,4));pos=[]
+    for bi,b in enumerate(BN):
+        k=b[2:];A=R.identity()
+        if k in NEXT: A=arc(bp(b[:2]+NEXT[k])-bp(b),G(qg.rest,b[:2]+NEXT[k])[1]-G(qg.rest,b)[1])
+        elif k=='Hand': A=arc(bp(b[:2]+'Finger2')-bp(b),np.array([1. if b[0]=='L' else -1.,0,0]))
+        r0=G(qg.rest,b)[0].inv()
+        for i,f in enumerate(F): Q[i,bi]=(G(f,b)[0]*r0*A).as_quat()
+    pos=np.array([G(f,'Pelvis')[1] for f in F])*.895/.92;pos-=pos[0]*[1,0,1]
+    return pos,Q
 def rbclip(name,s,e):
     J=json.load(open(f'/tmp/g3/out/{name}.json'));ix={k:i for i,k in enumerate(J['names'])};F=np.array(J['fr'])[s:e]
     Q=np.stack([(R.from_quat(F[:,ix['Bip01_'+b],:4])*R.from_matrix(B['Bip01_'+b][:3,:3]).inv()).as_quat() for b in BN],1)
@@ -72,6 +98,9 @@ C={
  'high':bvhclip('144_05',551,592,speed=1.1,fwd=('RightFoot',566)),
  'round':bvhclip('135_07',12,56,speed=1.1,fwd=('RightFoot',30)),
  'ko':bvhclip('90_18',13,62,keep=True),
+ 'idleA':loopclip('13_17',172,250),'idleB':loopclip('13_17',368,428),'idleC':loopclip('17_10',94,150),
+ 'slip':bvhclip('13_18',142,174),'duck':bvhclip('17_10',178,197),'reel':bvhclip('13_18',189,212),'feint':bvhclip('14_01',60,84),'pump':bvhclip('144_21',74,104),
+ 'walk':(lambda c:(c[0]*[1,1,0],c[1]))(qclip('Walk_Loop')),'fall2':qclip('Death01',0,1.75),
  'win':winclip(),'hips':rbclip('m_idle_angry_01',400,520)}
 if __name__=='__main__':
     import struct

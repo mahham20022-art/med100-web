@@ -55,7 +55,7 @@ function city(k, z, warm, y0 = 0) { // skyline with lit windows
     k.add(new T.BoxGeometry(w, h, 3), m, V(x, y0 + h / 2, zz));
   }
 }
-const sky = (k, stops, sun) => { const c = canvas(1024, 512, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); stops.forEach(([o, col]) => g.addColorStop(o, col)); x.fillStyle = g; x.fillRect(0, 0, w, h); if (sun) sun(x, w, h); }); const m = new T.MeshBasicMaterial({ map: texOf(c), fog: false, depthWrite: false }); k.own.push(m); const o = new T.Mesh(new T.PlaneGeometry(150, 56), m); o.position.set(0, 19, -58); o.renderOrder = -5; k.live(o); return m; };
+const sky = (k, stops, sun) => { const c = canvas(1024, 512, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); stops.forEach(([o, col]) => g.addColorStop(o, col)); x.fillStyle = g; x.fillRect(0, 0, w, h); if (sun) sun(x, w, h); }); const m = new T.MeshBasicMaterial({ map: texOf(c), fog: false, depthWrite: false }); k.own.push(m); const g = new T.CylinderGeometry(62, 62, 56, 48, 1, true, Math.PI * 0.42, Math.PI * 1.16); g.scale(-1, 1, 1); const o = new T.Mesh(g, m); m.side = T.DoubleSide; o.position.set(0, 19, 3); o.renderOrder = -5; k.live(o); return m; };
 
 /* Each stage returns lights and mood: key, rims, fog, floor, exposure, grade. */
 const BUILD = [

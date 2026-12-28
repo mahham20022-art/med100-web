@@ -3,6 +3,7 @@
 ## Mortal Rounds 3D arena
 - **Doctor characters**: Microsoft Rocketbox avatar library, https://github.com/microsoft/Microsoft-Rocketbox (MIT, below). Meshes compacted, textures resized, boxing gloves added.
 - **Fighting motion**: the data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. BVH conversion by Bruce Hahne.
+- **Walk and one of the falls**: Universal Animation Library by Quaternius (CC0).
 - **Rendering**: three.js, https://threejs.org (MIT, © 2010–2026 three.js authors).
 - **Lettering**: Barlow Condensed, © 2017 The Barlow Project Authors (SIL Open Font License 1.1, `fonts/BarlowCondensed-OFL.txt`).
 
