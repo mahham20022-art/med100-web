@@ -101,6 +101,7 @@ export async function sendAnswer(code, role, i, a) {
   }
 }
 function answerOnce(code, role, i, a) { return call({ t: 'answer', code, role, i, a: { c: !!a.c, t: Math.round(a.t), h: String(a.h || '').slice(0, 16) } }); }
+export function cancelRoom(code) { return call({ t: 'cancel', code }); }
 export function declineRoom(code) { return call({ t: 'decline', code }); }
 export function watchRoom(code, cb, onErr) {
   if (!roomSubs.has(code)) roomSubs.set(code, new Set());
@@ -116,7 +117,7 @@ export function watchRoom(code, cb, onErr) {
 
 // ---- who's online + invites (pushed by the server; the 20 s heartbeat just refreshes "busy") ----
 export async function heartbeat(user, me, rank, busy = false) {
-  hello = { t: 'hello', pid: playerId(user), nick: me.nick, country: me.country, rank, busy };
+  hello = { t: 'hello', pid: playerId(user), nick: me.nick, country: me.country, rank, busy, st: me.st || null };
   await connect();
   ws.send(JSON.stringify(hello));
 }

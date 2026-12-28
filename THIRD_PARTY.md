@@ -1,6 +1,7 @@
 # Third-party work in Med100
 
 ## Mortal Rounds 3D arena
+- **VS screen doctors** (`img/fight3d/card-{red,cobalt,green,violet}.webp`): AI-generated with Canva, invented people, cut out with `scripts/art/cards/key.py`. The bot cards are renders of our own 3D robots (`scripts/art/cards/bots.py`).
 - **Doctor characters**: Microsoft Rocketbox avatar library, https://github.com/microsoft/Microsoft-Rocketbox (MIT, below). Meshes compacted, textures resized, boxing gloves added.
 - **Fighting motion**: the data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. BVH conversion by Bruce Hahne.
 - **Walk and one of the falls**: Universal Animation Library by Quaternius (CC0).

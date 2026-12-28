@@ -16,6 +16,8 @@ const RIVALS = ['cobalt', 'green', 'violet'];
 export function rivalOf(name) { let h = 7; for (const ch of String(name || '')) h = (h * 31 + ch.codePointAt(0)) >>> 0; return RIVALS[h % RIVALS.length]; }
 export const sheet = (who) => `img/fight/f-${who}.png`;
 export const face = (who) => `img/fight3d/face-${who}.webp`;
+/** Cut-out picture for the VS screen: a character, not the player. */
+export const card = (who) => `img/fight3d/card-${who}.webp`;
 export const poster = (lv) => `img/fight3d/still-${(Math.min(Math.max(lv | 0, 0), 4)) + 1}.webp`;
 /** Who stands in the poster of each level (and in the lobby). */
 export const LOBBY_FOE = ['pixel', 'cobalt', 'green', 'cortex', 'omega'];
