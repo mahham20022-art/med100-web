@@ -13,6 +13,22 @@ u=lambda v:v/np.linalg.norm(v)
 def arc(a,b):
     a,b=u(a),u(b);c=np.cross(a,b);s=np.linalg.norm(c);return R.from_rotvec(u(c)*np.arctan2(s,a@b)) if s>1e-6 else R.identity()
 bp=lambda n:B['Bip01_'+n][:3,3]
+from scipy.ndimage import gaussian_filter1d as gf, median_filter
+CT={}   # id(pos) -> foot contacts, filled as clips are built
+def contacts(P,ix,fr,sc):
+    out=[]
+    for s in('Left','Right'):
+        t=P[:,ix[s+'ToeBase']]*sc;a=P[:,ix[s+'Foot']]*sc
+        y=t[:,1]-np.percentile(t[1:,1],8);v=np.linalg.norm(np.gradient(gf(t,1,axis=0),axis=0),axis=1)*30
+        c=((v<.55)&(y<.05)).astype(int);out.append(median_filter(c,5))
+    return np.stack(out,1)[fr]
+def take(c,s,e):
+    # a long, continuous performance: slow drift and slow turning are removed, everything quick is kept
+    p,Q=bvhclip(c,s,e,keep=True);ct=CT[id(p)]
+    h=R.from_quat(Q[:,5]).apply([0,0,1])+R.from_quat(Q[:,3]).apply([0,0,1]);y=gf(np.unwrap(np.arctan2(h[:,0],h[:,2])),26,mode='nearest')
+    r=R.from_euler('y',(-y)[:,None]);xz=p*[1,0,1];p=p-gf(xz,34,axis=0,mode='nearest');p=r.apply(p)
+    Q=np.stack([(r*R.from_quat(Q[:,b])).as_quat() for b in range(22)],1);CT[id(p)]=ct;KEEP.append(p);return p,Q
+KEEP=[]
 def bvhclip(c,s,e,keep=False,speed=1,fwd=None,yaw=None):
     n,p,W,P=load(glob.glob(f'/tmp/g3/cmu/data/*/{c}.bvh')[0]);ix={k:i for i,k in enumerate(n)}
     P0=P[0];h0=P0[ix['Hips'],1]-min(P0[ix['LeftToeBase'],1],P0[ix['LeftFoot'],1]);sc=.895/h0*1.0
@@ -25,7 +41,7 @@ def bvhclip(c,s,e,keep=False,speed=1,fwd=None,yaw=None):
             A=arc(bp(b[:2]+NEXT[k])-bp(b),P0[ix[ch]]-P0[j])
         elif k=='Hand': A=arc(bp(b[:2]+'Finger2')-bp(b),np.array([1. if b[0]=='L' else -1.,0,0]))
         Q[:,bi]=(D*A).as_quat()
-    pos=P[fr,ix['Hips']]*sc
+    pos=P[fr,ix['Hips']]*sc;ct=contacts(P,ix,fr,sc)
     fl=np.percentile(np.minimum(P[1:,ix['LeftToeBase'],1],P[1:,ix['RightToeBase'],1]),5)*sc
     pos[:,1]-=fl
     # yaw to +Z: use fwd limb direction at frame, else hips
@@ -39,8 +55,8 @@ def bvhclip(c,s,e,keep=False,speed=1,fwd=None,yaw=None):
     if speed!=1:
         m=int(round((len(fr)-1)/speed))+1;t=np.linspace(0,len(fr)-1,m)
         Q=np.stack([Slerp(np.arange(len(fr)),R.from_quat(Q[:,b]))(t).as_quat() for b in range(22)],1)
-        pos=np.stack([np.interp(t,np.arange(len(fr)),pos[:,c]) for c in range(3)],1)
-    return pos,Q
+        pos=np.stack([np.interp(t,np.arange(len(fr)),pos[:,c]) for c in range(3)],1);ct=ct[np.round(t).astype(int)]
+    CT[id(pos)]=ct;KEEP.append(pos);return pos,Q
 def trim(c,a,b): return c[0][a:b].copy(),c[1][a:b].copy()
 def loopclip(c,s,e,k=9,face=None):
     # the tail is blended into the frames that lead up to the start, so the loop has no seam
@@ -98,8 +114,8 @@ C={
  'high':bvhclip('144_05',551,592,speed=1.1,fwd=('RightFoot',566)),
  'round':bvhclip('135_07',12,56,speed=1.1,fwd=('RightFoot',30)),
  'ko':bvhclip('90_18',13,62,keep=True),
- 'idleA':loopclip('13_17',172,250),'idleB':loopclip('13_17',368,428),'idleC':loopclip('17_10',94,150),
- 'slip':bvhclip('13_18',142,174),'duck':bvhclip('17_10',178,197),'reel':bvhclip('13_18',189,212),'feint':bvhclip('14_01',60,84),'pump':bvhclip('144_21',74,104),
+ 'takeA':take('13_17',8,770),'takeB':take('14_01',40,690),'takeC':take('13_18',150,560),
+ 'slip':bvhclip('13_18',142,174),'duck':bvhclip('17_10',178,197),'reel':bvhclip('13_18',189,212),
  'walk':(lambda c:(c[0]*[1,1,0],c[1]))(qclip('Walk_Loop')),'fall2':qclip('Death01',0,1.75),
  'win':winclip(),'hips':rbclip('m_idle_angry_01',400,520)}
 if __name__=='__main__':
@@ -111,7 +127,12 @@ if __name__=='__main__':
         for b in range(22):
             for f in range(1,len(Q)):
                 if Q[f,b]@Q[f-1,b]<0: Q[f,b]*=-1
-        a=np.concatenate([np.round(p*4096),np.round(Q.reshape(len(Q),-1)*32767)],1).astype('<i2')
+        ct=CT.get(id(C[k][0]))
+        if ct is None: ct=np.ones((len(p),2),int)
+        if k=='walk':
+            import qg;F=qg.clip('Walk_Loop')[1];z=np.array([[f(qg.IX[qg.M[x+'_Toe0']])[1] for x in S] for f in F]);v=np.gradient(z[:,:,2],axis=0);ct=((v<0)&(z[:,:,1]<z[:,:,1].min(0)+.05)).astype(int)
+        print(k,len(p),'contact L/R %.2f %.2f'%tuple(ct.mean(0)),'both off %.2f'%(ct.sum(1)==0).mean())
+        a=np.concatenate([np.round(p*4096),np.round(Q.reshape(len(Q),-1)*32767),ct*32767],1).astype('<i2')
         hd.append([k,len(Q)]);buf+=a.tobytes()
     h=json.dumps({'bones':BN,'clips':hd}).encode();h+=b' '*(-len(h)%4)
     open(sys.argv[1],'wb').write(struct.pack('<I',len(h))+h+buf);print(hd,len(buf))

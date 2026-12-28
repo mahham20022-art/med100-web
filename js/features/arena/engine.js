@@ -38,7 +38,7 @@ function floorMaterial(mood, refl, quality) {
   return m;
 }
 
-export async function createArena({ quality = 2, onLost, calm = false } = {}) {
+export async function createArena({ quality = 2, onLost, onPace = null, calm = false } = {}) {
   const canvas = document.createElement('canvas'); canvas.className = 'cb-gl'; canvas.setAttribute('aria-hidden', 'true');
   const r = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false });
   r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NoToneMapping; r.info.autoReset = false;
@@ -47,7 +47,7 @@ export async function createArena({ quality = 2, onLost, calm = false } = {}) {
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1.6, 0.1, 120), post = makePost(r, quality);
   scene.fog = new T.FogExp2(0x0, 0.02); scene.background = new T.Color(0x05070b);
   const key = new T.SpotLight(0xffffff, 40, 0, 0.62, 0.7, 1.6), hemi = new T.HemisphereLight(0xffffff, 0x222222, 0.6), rimL = new T.SpotLight(0xffffff, 20, 0, 0.7, 0.8, 1.5), rimR = new T.SpotLight(0xffffff, 20, 0, 0.7, 0.8, 1.5), boom = new T.PointLight(0xffd9a0, 0, 5, 1.8), face = new T.DirectionalLight(0xfff1e4, 1.15);
-  key.castShadow = true; key.shadow.mapSize.setScalar(q > 1 ? 2048 : 1024); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.018; key.shadow.radius = 3; key.shadow.camera.near = 2; key.shadow.camera.far = 11;
+  key.castShadow = true; key.shadow.mapSize.setScalar(q > 1 && matchMedia('(min-width:900px)').matches ? 2048 : 1024); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.018; key.shadow.radius = 3; key.shadow.camera.near = 2; key.shadow.camera.far = 11;
   rimL.position.set(-3.4, 2.9, -3); rimR.position.set(3.4, 2.9, -3); face.position.set(0.6, 2.4, 6);
   for (const l of [key, rimL, rimR]) { l.target.position.set(0, 0.9, 0); scene.add(l, l.target); } scene.add(hemi, boom, face);
 
@@ -80,7 +80,7 @@ export async function createArena({ quality = 2, onLost, calm = false } = {}) {
     if (me && me !== A) me.dispose(); if (op && op !== B) op.dispose(); me = A; op = B; scene.add(me.root, op.root);
     while (blobs.length < 4) { const m = new T.Mesh(new T.PlaneGeometry(0.42, 0.42).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.renderOrder = 1; blobs.push(m); scene.add(m); }
     for (const f of [me, op]) { f.x = f.tx = f === me ? -REST : REST; f.vx = 0; f.dir = f === me ? 1 : -1; f.root.position.x = f.x; f.root.traverse((o) => { if (o.isMesh) { o.castShadow = true; } }); }
-    last = ''; frames = 0; slowFrames = 0;
+    last = ''; frames = 0;
   }
 
   // ---- particles, shockwave, glove trails ----
@@ -161,7 +161,7 @@ export async function createArena({ quality = 2, onLost, calm = false } = {}) {
     if (!spar || q0.length || me.busy() || op.busy()) return; sparT -= dt; if (sparT > 0) return;
     sparT = 0.5 + R() * 1.5; sparN++; const A = R() < 0.5 ? me : op, B = A === me ? op : me, r = R();
     if (shot === 'hero' && sparN % 3 === 0) { strike(A, B, any(['combo', 'heavy', 'side', 'high', 'round'])); return; }
-    if (r < 0.5) { A.play(any(['feint', 'pump']), { speed: 1.1, fade: 0.12 }); A.stiff = 7; A.tx = -A.dir * (REST - 0.2); at(0.55, () => { A.tx = -A.dir * REST; }); if (R() < 0.65) at(0.1, () => B.play(any(['slip', 'duck']), { speed: 1.2, fade: 0.14 })); }
+    if (r < 0.45) { A.stiff = 7; A.tx = -A.dir * (REST - 0.2); at(0.7, () => { A.tx = -A.dir * REST; }); if (R() < 0.65) at(0.1, () => B.play(any(['slip', 'duck']), { speed: 1.2, fade: 0.14 })); }
     else if (r < 0.72) A.play(any(['slip', 'duck']), { speed: 1.1, fade: 0.16 });
     else { const d = (R() - 0.5) * 0.5; me.stiff = op.stiff = 4; me.tx = -REST + d; op.tx = REST + d; at(0.9, () => { me.tx = -REST; op.tx = REST; }); }
   }
@@ -188,10 +188,10 @@ export async function createArena({ quality = 2, onLost, calm = false } = {}) {
   }
 
   // ---- frame ----
-  let W = 0, H = 0, slowFrames = 0, frames = 0, still = false;
-  function resize(w, h) { if (!w || !h) return; const dpr = Math.min(window.devicePixelRatio || 1, q > 1 ? 2 : 1.5) * ratio, a = Math.round(w * dpr), b = Math.round(h * dpr); if (a === W && b === H) return; W = a; H = b; r.setPixelRatio(1); r.setSize(a, b, false); post.size(a, b); refl.rt.setSize(Math.max(2, a >> 1), Math.max(2, b >> 1)); cam.aspect = w / h; cam.updateProjectionMatrix(); pmat.uniforms.h.value = b * 1.7; }
+  let W = 0, H = 0, frames = 0, still = false;
+  function resize(w, h) { if (!w || !h) return; const dpr = Math.min(window.devicePixelRatio || 1, q > 1 ? 1.75 : 1.5) * ratio, a = Math.round(w * dpr), b = Math.round(h * dpr); if (a === W && b === H) return; W = a; H = b; r.setPixelRatio(1); r.setSize(a, b, false); post.size(a, b); refl.rt.setSize(Math.max(2, a / 2.5 | 0), Math.max(2, b / 2.5 | 0)); cam.aspect = w / h; cam.updateProjectionMatrix(); pmat.uniforms.h.value = b * 1.7; }
   function step(raw) {
-    const dt0 = Math.min(raw, 0.05); slow += (slowT - slow) * Math.min(1, dt0 * 9); let dt = dt0 * slow; if (stop > 0) { stop -= dt0; dt *= 0.04; }
+    const dt0 = Math.min(raw, 0.1); slow += (slowT - slow) * Math.min(1, dt0 * 9); let dt = dt0 * slow; if (stop > 0) { stop -= dt0; dt *= 0.04; }
     now += dt; while (q0.length && q0[0].t <= now) q0.shift().f(); if (me && op) sparring(dt);
     if (me && op) {
       for (const f of [me, op]) { const K = f.stiff || 12; if (f.tw) { const w = f.tw; w.t += dt; f.x = w.a + (f.tx - w.a) * ease(clamp(w.t / w.d)); if (w.t >= w.d) f.tw = null; } else f.x += (f.tx - f.x) * Math.min(1, dt * K * 0.55); f.root.position.x = f.x; f.update(dt); const g = f.charge ? 0.55 : 0; f.leather.emissiveIntensity += (g - f.leather.emissiveIntensity) * Math.min(1, dt0 * 10); }
@@ -210,9 +210,10 @@ export async function createArena({ quality = 2, onLost, calm = false } = {}) {
     stage && stage.tick(now);
     post.U.time.value = (n * 7) % 10; post.U.ca.value = ca; post.U.flash.value = Math.min(0.6, flash); post.U.bar.value = bar; post.U.focus.value = camP.z; post.U.near.value = cam.near; post.U.far.value = cam.far;
   }
+  let mirrorN = 0;
   function render(out = null) {
     r.info.reset();
-    if (q > 0 && floor) { // mirror pass
+    if (q > 0 && floor && (still || (mirrorN = 1 - mirrorN))) { // mirror pass, every other frame
       floor.visible = false; const hid = [pts, trail, ring, ...blobs].map((o) => [o, o.visible]); hid.forEach(([o]) => { o.visible = false; });
       const c = refl.cam; c.projectionMatrix.copy(cam.projectionMatrix); c.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
       // reflect about y = 0, then flip the image so triangle winding stays right
@@ -232,9 +233,20 @@ export async function createArena({ quality = 2, onLost, calm = false } = {}) {
   function loop(t) {
     raf = 0; if (dead || still || !canvas.isConnected || !seen || document.hidden) { prevT = 0; return; }
     const raw = prevT ? (t - prevT) / 1000 : 1 / 60; prevT = t; if (!W) resize(canvas.clientWidth, canvas.clientHeight);
-    if (W && me && op && stage) { step(raw); render(); if (firstCb) { const f = firstCb; firstCb = null; f(lit()); } frames++; // keep it smooth on slower phones: fewer pixels first, then no mirror
-      if (frames > 20) { if (raw > 0.030) slowFrames++; else slowFrames = Math.max(0, slowFrames - 0.6); if (slowFrames > 26) { slowFrames = 0; frames = 0; if (ratio > 0.62) { ratio *= 0.82; W = 0; } else if (q > 0) { q = 0; post.U.dofAmt.value = 0; const n = stageN; stageN = -1; setStage(n); } } } }
+    if (W && me && op && stage) { step(raw); render(); if (firstCb) { const f = firstCb; firstCb = null; f(lit()); } frames++; pace(raw); }
     raf = requestAnimationFrame(loop);
+  }
+  // Aim for 60 frames a second: fewer pixels first, then the plain picture. If fewer pixels do not
+  // help, the phone itself is holding the rate (battery saver), so give the sharp picture back.
+  let acc = 0, cnt = 0, was = 0, noGain = 0, settled = false, total = 0, shown = 0;
+  function pace(raw) {
+    if (frames < 25 || raw > 0.25) return; total += raw; shown++;
+    if (onPace && total > 12) { const f = onPace; onPace = null; f(shown / total); }
+    if (settled) return; acc += raw; cnt++; if (cnt < 45) return;
+    const avg = acc / cnt; acc = cnt = 0; if (avg < 0.0195) { was = 0; return; }
+    if (was && avg > was * 0.93) noGain++; was = avg;
+    if (noGain >= 2) { settled = true; ratio = 1; W = 0; return; }
+    if (ratio > 0.6) { ratio *= 0.84; W = 0; } else { settled = true; if (q > 0 && avg > 0.024) { q = 0; post.U.dofAmt.value = 0; const n = stageN; stageN = -1; setStage(n); } }
   }
   function kick() { if (!raf && !dead && !still) { prevT = 0; raf = requestAnimationFrame(loop); } }
   document.addEventListener('visibilitychange', kick);

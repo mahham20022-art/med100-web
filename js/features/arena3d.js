@@ -1,3 +1,4 @@
+import { track } from '../core/track.js';
 // Puts the 3D arena into the cabinet on screen, or says it cannot (then stage.js shows the pixel art).
 let failed = false, plain = false, arena = null, loading = null, job = 0, ok = null, sound = null;
 export function can3d() {
@@ -10,7 +11,7 @@ function get(onFail) {
   if (arena) return Promise.resolve(arena);
   if (!loading) loading = (async () => {
     const m = await import('./arena/engine.js'), weak = (navigator.deviceMemory && navigator.deviceMemory < 4) || (navigator.hardwareConcurrency || 8) < 5;
-    const a = await m.createArena({ quality: plain ? 0 : weak ? 1 : 2, calm: calm(), onLost: () => { drop(); failed = true; onFail && onFail(); } });
+    const a = await m.createArena({ quality: plain ? 0 : weak ? 1 : 2, calm: calm(), onPace: (n) => track('fight/fps-' + (n >= 52 ? '60' : n >= 38 ? '45' : n >= 25 ? '30' : 'under-25')), onLost: () => { drop(); failed = true; onFail && onFail(); } });
     a.setSound((p) => sound && sound(p)); arena = a; loading = null; return a;
   })().catch((e) => { loading = null; failed = true; console.warn('[arena] 3D not available', e && e.message); throw e; });
   return loading;
