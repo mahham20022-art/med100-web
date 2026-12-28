@@ -22,6 +22,7 @@ import { createRoom, cancelRoom, peekRoom, joinRoom, startRoom, sendAnswer, watc
 
 import { BOTS, STAGES, CELL, LOBBY_FOE, rivalOf, sheet, face, card, poster, stageSrc, scene, big, hpBar, warm } from './stage.js';
 import { withRetest, metBefore, logFight } from './learn.js';
+import { hourCard, tickHour, wireHour } from './fight-hour.js';
 import { can3d, mount, onHit, snap, drop } from './arena3d.js';
 
 const ROUNDS = 5; // questions per fight
@@ -255,6 +256,10 @@ const LIVE_KEY = 'med100_fight_live', LIVE_FOR = 4 * 60 * 1000, READ_SECS = 15, 
 export function liveFight() { try { const s = JSON.parse(localStorage.getItem(LIVE_KEY)); return s && Date.now() - s.at < LIVE_FOR ? s : null; } catch { return null; } }
 const keepLive = (s) => { try { s ? localStorage.setItem(LIVE_KEY, JSON.stringify({ ...s, at: Date.now() })) : localStorage.removeItem(LIVE_KEY); } catch { /* private mode */ } };
 
+/** Victory's one emblem: a laurel around a star. */
+const LAUREL = (() => { let l = ''; for (let k = 0; k < 7; k++) { const a = (152 - k * 21) * Math.PI / 180, x = 50 - Math.sin(a) * 36, y = 48 - Math.cos(a) * 36, d = 180 - (152 - k * 21); l += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="4.4" ry="9.5" transform="rotate(${(180 - d - 28).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; }
+  return `<svg class="fx-emblem" viewBox="0 0 100 100" aria-hidden="true"><g>${l}</g><g transform="matrix(-1 0 0 1 100 0)">${l}</g><path d="M50 27l6.2 13.4 14.6 1.7-10.8 10 2.9 14.5L50 59.3l-12.9 7.3L40 52.1l-10.800-10 14.600-1.700z"/></svg>`; })();
+
 // ---- screen ----------------------------------------------------------------
 export function renderFight(root) {
   let prof = load();
@@ -406,7 +411,8 @@ export function renderFight(root) {
       ${need ? `<section class="panel fx-card">${form}</section>` : ''}${asked}
       <div class="fx-go"><button class="fx-play" id="fx-play">Play</button>
         <p class="fx-who" id="fx-who">${whoHtml()}</p>
-        <a class="fx-day" href="#/daily"><b>Daily Round #${Math.floor(Date.now() / 864e5) - 20810}</b><span>Same 5 questions for everyone. One try.</span></a></div>
+        <a class="fx-day" href="#/daily"><b>Daily Round #${Math.floor(Date.now() / 864e5) - 20810}</b><span>Same 5 questions for everyone. One try.</span></a>
+        ${hourCard()}</div>
       <h2 class="fx-tag">Challenge doctors and medical students worldwide. Five questions, one opponent.</h2>
       ${need ? '' : `<section class="panel fx-card"><div class="fx-me"><span class="fx-flag">${flag(prof.country)}</span><div><strong>${esc(prof.nick)}</strong><small>${RANKS[prof.tier]} · ${prof.tier === TOP ? '★ ' + (prof.stars | 0) : starLine(prof.stars | 0, UP[prof.tier])} · ${prof.wins | 0} wins</small></div><button class="btn btn-ghost btn-sm" id="fx-edit">Edit</button></div></section>`}
       <section class="panel fx-card fx-onl-card"><div class="panel-head"><h3><i class="fx-dot"></i>Online now</h3></div><div id="fx-onl">${onlineHtml()}</div>
@@ -421,7 +427,7 @@ export function renderFight(root) {
         <p class="fx-small">Your best round this week, against everyone. Countries too.</p>
         <label class="fx-toggle"><input type="checkbox" id="fx-board" ${prof.board === false ? '' : 'checked'}> Show my name and flag on the board</label></section>
       <button class="fx-mute" id="fx-mute">${muted ? 'Sound off' : 'Sound on'}</button>
-      <p class="fx-small">A right answer scores 100, plus up to 100 for speed. Only live players are people. Pixel, Cortex and Omega are bots, and marked as bots.</p><p class="fx-small" style="opacity:.6">Rounds v43</p>`;
+      <p class="fx-small">A right answer scores 100, plus up to 100 for speed. Only live players are people. Pixel, Cortex and Omega are bots, and marked as bots.</p><p class="fx-small" style="opacity:.6">Rounds v44</p>`;
   }
 
   // ---- the cabinet: HUD + stage + overlay text ----
@@ -508,9 +514,9 @@ export function renderFight(root) {
     const { a, b, win, draw: even } = outcome(mine, opp.answers), n = mine.filter((x) => x.c).length, avg = mine.reduce((t, x) => t + x.t, 0) / Math.max(1, mine.length) / 1000;
     view = { foe: foe(), stage: STAGE, scene: even ? 'idle' : 'end', win, key: `f${fightNo}end` };
     const line = even ? `Level with ${esc(opp.nick)}.` : opp.live ? (win ? `You beat ${esc(opp.nick)} live.` : `${esc(opp.nick)} wins this one.`) : opp.friend ? (win ? `You beat ${esc(opp.nick)}'s run.` : `${esc(opp.nick)}'s run wins this one.`) : win ? `You beat ${esc(opp.nick)}.` : `${esc(opp.nick)} wins this one.`;
-    return `${cabinet({ myPts: a, oppPts: b, poseMe: even ? 'idle' : win ? 'win' : 'ko', poseOpp: even ? 'idle' : win ? 'ko' : 'win', text: even ? 'Draw' : win ? 'K.O.' : 'Defeat', fx: even ? 'end' : win ? 'end shake flash ko' : 'end lost', extra: win ? `<div class="cb-confetti">${'<i></i>'.repeat(28)}</div>` : '' })}
+    return `${cabinet({ myPts: a, oppPts: b, poseMe: even ? 'idle' : win ? 'win' : 'ko', poseOpp: even ? 'idle' : win ? 'ko' : 'win', text: even ? 'Draw' : win ? 'K.O.' : 'Defeat', fx: even ? 'end' : win ? 'end shake flash ko' : 'end lost', extra: '' })}
       <div id="fx-inv">${invitesHtml()}</div>
-      <section class="panel fx-res ${win ? 'win' : even ? 'even' : 'lose'}"><h2 class="fx-big">${win ? 'Victory' : even ? 'Draw' : 'Defeat'}</h2>
+      <section class="panel fx-res ${win ? 'win' : even ? 'even' : 'lose'}">${win ? LAUREL : ''}<h2 class="fx-big">${win ? 'Victory' : even ? 'Draw' : 'Defeat'}</h2>
       <p class="fx-sub">${line}</p>
       <dl class="fx-stats"><div><dt>Score</dt><dd>${a}<small>–${b}</small></dd></div><div><dt>Right</dt><dd>${n}<small>/${ROUNDS}</small></dd></div><div><dt>Average</dt><dd>${avg.toFixed(1)}<small>s</small></dd></div></dl>
       <button class="fx-play" id="fx-again">Rematch</button>
@@ -694,7 +700,9 @@ export function renderFight(root) {
     }
   }
 
+  const hourTick = setInterval(() => tickHour(root), 20000);
   function wire() {
+    wireHour(root);
     const $ = (s) => root.querySelector(s);
     $('#fx-board') && ($('#fx-board').onchange = (e) => { prof.board = e.target.checked; save(prof); track(prof.board ? 'fight/board-on' : 'fight/board-off'); });
     $('#fx-mute') && ($('#fx-mute').onclick = () => { muted = !muted; prof.muted = muted; save(prof); draw(); });
@@ -801,5 +809,5 @@ export function renderFight(root) {
   onHit((p) => thud(muted, p));
   const live = liveFight();
   if (live) { try { resume(live); } catch (e) { console.warn('[fight] resume', e); endRoom(); phase = 'lobby'; draw(); } } else draw();
-  return () => { drop(); onHit(null); remember(); taps.abort(); window.removeEventListener('online', onNet); if (liveTick) clearInterval(liveTick); document.body.classList.remove('in-fight'); document.removeEventListener('visibilitychange', onVis); stop(); leaveRoom(); stopPresence(); goOffline().catch(() => {}); phase = 'gone'; try { speechSynthesis.cancel(); } catch { /* none */ } };
+  return () => { clearInterval(hourTick); drop(); onHit(null); remember(); taps.abort(); window.removeEventListener('online', onNet); if (liveTick) clearInterval(liveTick); document.body.classList.remove('in-fight'); document.removeEventListener('visibilitychange', onVis); stop(); leaveRoom(); stopPresence(); goOffline().catch(() => {}); phase = 'gone'; try { speechSynthesis.cancel(); } catch { /* none */ } };
 }

@@ -1,6 +1,7 @@
 // Dashboard — "Rhythm". Today's day is the hero; the 100 days are a
 // rhythm strip the learner writes; numbers appear only when they say
 // something (no rows of zeros for a new learner).
+import { hourLine } from './fight-hour.js';
 import { poster, big } from './stage.js';
 import { packGrid } from '../core/pack.js';
 import { familyHtml } from './family.js';
@@ -181,7 +182,8 @@ function arenaSection() {
     <div class="arena-row"><div class="arena-stat"><b>${rank} <span class="arena-stars">${stars}</span></b><small>${fights ? `${wins} win${wins === 1 ? '' : 's'} · ${fights} fight${fights === 1 ? '' : 's'}` : '2 wins open Level 2'}</small></div>
       <button class="btn btn-ghost arena-go" data-go="/fight">${fights ? 'Fight again' : 'Fight'}</button></div>
     ${dailyRow()}
-    <a class="arena-board" href="#/board">🏆 High scores this week <span aria-hidden="true">›</span></a>
+    <a class="arena-board" href="#/fight">${hourLine()} <span aria-hidden="true">›</span></a>
+    <a class="arena-board" href="#/board">High scores this week <span aria-hidden="true">›</span></a>
   </section>`;
 }
 

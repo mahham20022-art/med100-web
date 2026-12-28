@@ -4,7 +4,6 @@
 import { state } from '../state.js';
 import { esc } from '../core/dom.js';
 import { track } from '../core/track.js';
-import { pixText } from '../core/pixfont.js';
 import { fetchDaily, postDaily, playerId } from './fight-live.js';
 import { bank, qKey, ansHash, flag, loadFighter, saveFighter, markSeen } from './fight.js';
 
@@ -102,7 +101,7 @@ export function renderDaily(root) {
       <p class="hs-reset">Next Daily Round in ${left(d.nextIn)} · 00:00 UTC</p>`;
     root.innerHTML = `<div class="fx hs dr">
       <div class="hs-cab">
-        <img class="hs-title" src="${pixText('DAILY ROUND', { scale: 4 })}" alt="Daily Round">
+        <h2 class="hs-title">Daily Round</h2>
         ${d ? `<p class="hs-reset">#${d.number} · ${new Date(d.day * 864e5).toUTCString().slice(5, 16)}</p>` : ''}
         ${body}
       </div>
