@@ -1,10 +1,9 @@
 // Dashboard — "Rhythm". Today's day is the hero; the 100 days are a
 // rhythm strip the learner writes; numbers appear only when they say
 // something (no rows of zeros for a new learner).
-import { backdrop, sprite, hpBar, face } from './stage.js';
+import { poster, big } from './stage.js';
 import { packGrid } from '../core/pack.js';
 import { familyHtml } from './family.js';
-import { pixText } from '../core/pixfont.js';
 import { state, subscribe } from '../state.js';
 import { computeStreaks } from '../core/streaks.js';
 import { dailyStreak, activeDates } from '../core/activity.js';
@@ -167,14 +166,11 @@ function dailyRow() {
 function arenaSection() {
   let f = {}; try { f = JSON.parse(localStorage.getItem('med100_fight') || '{}'); } catch { /* private mode */ }
   const lv = Math.min(Math.max(f.tier | 0, 0), 4), rank = FX_RANKS[lv], wins = f.wins | 0, fights = f.fights | 0, st = f.stars | 0;
-  const day5 = Math.floor(Date.now() / 864e5) % 5, foe = ['green', 'cobalt', 'violet'][Math.floor(Date.now() / 864e5) % 3]; // a new arena and rival each day
+  const day5 = Math.floor(Date.now() / 864e5) % 5; // a new arena each day
   const up = [2, 2, 3, 3, 3][lv], stars = lv === 4 ? `★ ${st}` : '★'.repeat(Math.min(st, up)) + '☆'.repeat(Math.max(0, up - st));
-  return `<section class="arena"><button class="cb arena-cb attract" data-go="/fight" aria-label="Open Mortal Rounds">${backdrop(day5)}
-      <div class="cb-hud"><div class="cb-side me"><img class="cb-face" src="${face('red')}" alt=""><div class="cb-name">YOU</div>${hpBar('me at-hp-me', 100)}</div><div class="cb-clock"></div>
-        <div class="cb-side opp"><img class="cb-face" src="${face(foe)}" alt=""><div class="cb-name">RIVAL</div>${hpBar('opp at-hp-opp', 100)}</div></div>
-      <div class="cb-floor">${sprite('red', 'me', 'at-me')}${sprite(foe, 'opp', 'at-opp')}</div><div class="cb-hit at-opp at-h1"></div><div class="cb-hit at-me at-h2"></div>
-      <div class="cb-text at-title"><img src="${pixText('MORTAL ROUNDS', { scale: 4 })}" alt=""></div>
-      <span class="arena-press"><img src="${pixText('TAP TO FIGHT', { scale: 3, top: '#ffffff', bottom: '#c8d2e4' })}" alt=""></span></button>
+  return `<section class="arena"><button class="cb x3 arena-cb" data-go="/fight" aria-label="Open Mortal Rounds"><div class="cb-still" style="background-image:url(${poster(day5)})"></div>
+      <div class="cb-text at-top">${big('Mortal Rounds', 'logo')}</div>
+      <span class="arena-press">${big('Tap to fight', 'ice')}</span></button>
     <p class="arena-sub">Medical quiz duels · challenge doctors and medical students worldwide</p>
     <div class="arena-row"><div class="arena-stat"><b>${rank} <span class="arena-stars">${stars}</span></b><small>${fights ? `${wins} win${wins === 1 ? '' : 's'} · ${fights} fight${fights === 1 ? '' : 's'}` : '2 wins open Level 2'}</small></div>
       <button class="btn btn-ghost arena-go" data-go="/fight">${fights ? 'Fight again' : 'Fight'}</button></div>

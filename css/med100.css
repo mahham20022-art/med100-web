@@ -1265,3 +1265,50 @@ input[type=range]{width:100%;accent-color:var(--signal)}
 .arena-daily span:first-child{display:flex;flex-direction:column;gap:2px}.arena-daily small{font-size:13px;color:var(--muted)}
 .fx-daily-card{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink);border:1.5px solid #f0a020}
 .fx-daily-card b{font-size:16px}.fx-daily-card span{font-size:13.5px;color:var(--muted)}
+
+/* Mortal Rounds in 3D: the arena canvas, the HUD and the lettering around it */
+@font-face{font-family:"Arena";font-style:italic;font-weight:800;font-display:swap;src:url(../fonts/BarlowCondensed-ExtraBoldItalic.woff) format("woff")}
+.cb.x3{aspect-ratio:1.38;background:#05070b;border-radius:20px;isolation:isolate;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 24px 50px -22px rgba(3,8,20,.75);contain:layout paint}
+.cb.x3::after{display:none}
+.cb.x3.fx-hero{aspect-ratio:5/4}.cb.x3.end{aspect-ratio:1/1}
+.cb.x3 .cb-still,.cb.x3 .cb-3d{position:absolute;inset:0;z-index:0}
+.cb.x3 .cb-still{background-size:cover;background-position:50% 88%}
+.cb.x3.gl .cb-still{filter:blur(10px) brightness(.55);transform:scale(1.08)}
+.cb.x3 .cb-gl{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .45s ease}
+.cb.x3.on3d .cb-gl{opacity:1}
+.cb.x3.gl.shake,.cb.x3.gl.ko{animation:none}.cb.x3.gl.flash::before{display:none}.cb.x3.gl.lost{filter:none}
+.x3 .hx{display:inline-block;position:relative;font:italic 800 clamp(34px,11.5vw,64px)/.92 Arena,Impact,sans-serif;letter-spacing:.005em;text-transform:uppercase;white-space:nowrap;padding:.04em .16em .08em .08em;color:transparent;background:linear-gradient(180deg,#fff 18%,#ffe1a1 46%,#ff9a3a 54%,#ffd27a 88%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 0 rgba(40,8,4,.9)) drop-shadow(0 6px 16px rgba(0,0,0,.7));animation:hxIn .42s cubic-bezier(.16,1.2,.3,1) both}
+.x3 .hx.logo{font-size:clamp(44px,13.6vw,92px)}
+.x3 .hx.ice{background-image:linear-gradient(180deg,#fff 20%,#bfeaff 48%,#4fb4ff 56%,#c9efff 90%);font-size:clamp(20px,6.2vw,34px)}
+@keyframes hxIn{0%{opacity:0;transform:scale(2.1) skewX(-14deg)}55%{opacity:1}100%{opacity:1;transform:none}}
+.cb.x3 .cb-text{padding-top:0;align-items:end;justify-items:center;padding-bottom:7%}
+.cb.x3.gl .cb-text .hx:not(.logo){animation-delay:.42s}.cb.x3.gl.enter .cb-text .hx,.cb.x3.gl.flash:not(.end) .cb-text .hx{animation-delay:0s}
+.cb.x3.end .cb-text{padding-bottom:5%}.cb.x3.end .cb-text .hx{font-size:clamp(64px,21vw,130px)}.cb.x3.end.lost .cb-text .hx{font-size:clamp(54px,17vw,110px);background-image:linear-gradient(180deg,#fff 20%,#cfd8e4 48%,#7f8da3 56%,#dfe6ef 90%)}.cb.x3.gl.end .cb-text .hx{animation-delay:1.15s}
+.cb.x3.fx-hero .cb-text{align-items:start;padding:3.5% 0 0}.cb.x3 .cb-text.at-top{align-items:start;padding-top:3%}
+.cb.x3 .cb-hud{gap:6px;padding:10px 10px 26px;background:linear-gradient(rgba(3,6,14,.78),rgba(3,6,14,0))}
+.cb.x3 .cb-side{gap:4px 8px}
+.cb.x3 .cb-face{width:44px;height:44px;border:0;border-radius:10px;object-fit:cover;image-rendering:auto;box-shadow:0 0 0 1.5px rgba(255,255,255,.75),0 4px 12px rgba(0,0,0,.6)}
+.cb.x3 .cb-side.opp .cb-face{transform:none}
+.cb.x3 .cb-name{font:italic 800 17px/1.05 Arena,sans-serif;letter-spacing:.02em;text-shadow:0 1px 3px #000}
+.cb.x3 .cb-rec{font:inherit;font-size:12px;padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.18);color:#fff}
+.cb.x3 .cb-hp{height:15px;border:0;border-radius:3px;background:rgba(8,12,22,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 2px 8px rgba(0,0,0,.5);transform:skewX(-16deg)}
+.cb.x3 .cb-hp.opp{transform:skewX(16deg)}
+.cb.x3 .cb-hp::after{background:linear-gradient(rgba(255,255,255,.42),rgba(255,255,255,0) 46%,rgba(0,0,0,.24))}
+.cb.x3 .cb-hp i{background:linear-gradient(90deg,#ff3d2e,#ffb03a);animation:hpNow3 .28s cubic-bezier(.2,.8,.2,1) .45s both}
+.cb.x3 .cb-hp.opp i{background:linear-gradient(270deg,#2d6bff,#5fe0ff)}
+.cb.x3 .cb-hp.lo i{background:#ff2d2d;animation:hpNow3 .28s cubic-bezier(.2,.8,.2,1) .45s both,hpLow .7s ease-in-out .8s infinite alternate}
+@keyframes hpNow3{from{transform:scaleX(var(--p))}to{transform:scaleX(var(--v))}}@keyframes hpLow{to{filter:brightness(1.7)}}
+.cb.x3 .cb-hp u{background:#fff;animation:hpTrail .7s ease-in .85s both}
+.cb.x3 .cb-clock{min-width:50px;padding:0;font:italic 800 42px/1 Arena,sans-serif;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.cb.x3.danger .cb-clock{color:#ff5a48;animation:cbbeat .5s ease-in-out infinite alternate}
+.cb.x3.danger::before{box-shadow:inset 0 0 0 2px rgba(255,59,47,.9),inset 0 0 60px rgba(255,40,30,.45)}
+.cb.x3 .cb-score{left:14px;right:14px;bottom:8px;font:italic 800 20px/1 Arena,sans-serif;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 1px 6px #000}
+.cb.x3 .cb-dmg{top:30%;font:italic 800 38px/1 Arena,sans-serif;color:#fff;text-shadow:0 0 14px rgba(255,90,40,.95),0 2px 4px #000}
+.cb.x3.gl .cb-dmg{animation-delay:.5s}.cb.x3.gl .cb-dmg.late{animation-delay:1.65s}
+.cb.x3 .cb-combo{top:auto;bottom:25%}.cb.x3.gl .cb-combo{animation-delay:.7s}
+.cb.x3 .cb-stage{bottom:auto;top:auto;bottom:26%;background:none;font:italic 800 20px/1 Arena,sans-serif;letter-spacing:.2em;color:#e9f1ff}.cb.x3.fx-hero .cb-stage{bottom:4%}
+.arena-cb.x3 .arena-press{bottom:3.5%;animation:pressGlow 1.6s ease-in-out infinite}@keyframes pressGlow{50%{opacity:.55}}
+.arena-cb.x3 .cb-still{animation:stillDrift 16s ease-in-out infinite alternate}@keyframes stillDrift{from{transform:scale(1.03)}to{transform:scale(1.1) translate(-1.2%,.6%)}}
+.fx-bot img{image-rendering:auto;object-fit:cover}
+@media (min-width:900px){.cb.x3{aspect-ratio:16/9}.cb.x3.fx-hero{aspect-ratio:2/1}.cb.x3.end{aspect-ratio:16/10}.cb.x3 .cb-face{width:58px;height:58px}.cb.x3 .cb-hud{padding:16px 18px 40px}.cb.x3 .cb-name{font-size:23px}.cb.x3 .cb-hp{height:19px}.cb.x3 .cb-clock{font-size:60px;min-width:80px}.cb.x3 .cb-score{font-size:28px}.cb.x3 .cb-dmg{font-size:56px}}
+@media (prefers-reduced-motion:reduce){.x3 .hx,.arena-cb.x3 .cb-still{animation:none!important}.cb.x3 .cb-hp i,.cb.x3 .cb-hp u{animation:none!important}}

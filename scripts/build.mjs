@@ -40,7 +40,8 @@ writeFileSync('index.html', html);
 const built = readdirSync('build').map((f) => `./build/${f}`);
 const id = createHash('sha256').update(built.sort().join('|') + html).digest('hex').slice(0, 10);
 const shell = ['./', './index.html', './install.js', './manifest.webmanifest', './icons/Icon-192.png',
-  ...readdirSync('img/fight').map((f) => `./img/fight/${f}`),
+  // posters and portraits only: the 3D models load with the first fight, the pixel art only without WebGL
+  ...readdirSync('img/fight3d').filter((f) => /^(still|face)-/.test(f)).map((f) => `./img/fight3d/${f}`),
   './img/arcade/logo.png', './img/arcade/press-start.png', './img/arcade/insert-coin.png'];
 let sw = readFileSync('sw.js', 'utf8');
 sw = sw.replace(/const BUILD = '[^']*';/, `const BUILD = '${id}';`)

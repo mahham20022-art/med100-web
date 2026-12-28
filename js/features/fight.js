@@ -16,11 +16,11 @@ import { esc } from '../core/dom.js';
 import { track } from '../core/track.js';
 import { getQuestionBank } from '../data/questions.js';
 import { ICU_QUESTIONS } from '../data/icu/questions.js';
-import { pixText } from '../core/pixfont.js';
 import { snapshot, write } from '../core/store.js';
 import { createRoom, peekRoom, joinRoom, startRoom, sendAnswer, watchRoom, heartbeat, goOffline, watchOnline, watchInvites, declineRoom, playerId, reconnect, fetchRunsLive, saveRunLive } from './fight-live.js';
 
-import { BOTS, STAGES, CELL, rivalOf, sheet, face, stageSrc, backdrop, sprite, hpBar, warm } from './stage.js';
+import { BOTS, STAGES, CELL, LOBBY_FOE, rivalOf, sheet, face, stageSrc, scene, big, hpBar, warm } from './stage.js';
+import { can3d, mount, onHit, snap, drop } from './arena3d.js';
 
 const ROUNDS = 5; // questions per fight
 const RANKS = ['Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5'];
@@ -123,6 +123,14 @@ function boom(muted) {
     o2.connect(g2).connect(a.destination); o2.start(t + 0.05); o2.stop(t + 1.9);
   });
 }
+/** A glove landing: a short burst of filtered noise over a low thump. */
+function thud(muted, power = 1) {
+  const a = !muted && audio(); if (!a) return;
+  const t = a.currentTime, n = a.createBufferSource(), b = a.createBuffer(1, a.sampleRate * 0.16, a.sampleRate), d = b.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = (Math.random() * 2 - 1) * Math.exp(-k / (a.sampleRate * 0.022));
+  const f = a.createBiquadFilter(), g = a.createGain(), o = a.createOscillator(), g2 = a.createGain(); n.buffer = b; f.type = 'lowpass'; f.frequency.value = 1500 + power * 900; g.gain.value = 0.42 * power;
+  n.connect(f).connect(g).connect(a.destination); n.start(t); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(46, t + 0.13); g2.gain.setValueAtTime(0.75 * power, t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.24); o.connect(g2).connect(a.destination); o.start(t); o.stop(t + 0.26);
+  try { if (navigator.vibrate) navigator.vibrate(Math.round(14 + power * 16)); } catch { /* none */ }
+}
 function tick(muted, good) {
   const a = !muted && audio(); if (!a) return;
   const t = a.currentTime, o = a.createOscillator(), g = a.createGain();
@@ -205,21 +213,20 @@ async function resultCard({ win, me, opp, a, b }) {
   const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
   x.fillStyle = '#0b0d16'; x.fillRect(0, 0, W, H);
-  const [bg, sMe, sOpp, title, big] = await Promise.all([
-    loadImg(stageSrc(STAGE)), loadImg(sheet('red')), loadImg(sheet(opp.bot || rivalOf(opp.nick))),
-    loadImg(pixText('MORTAL ROUNDS', { scale: 12 })), loadImg(pixText(win ? 'K.O.' : 'DEFEAT', { scale: 16 })),
-  ]);
-  x.drawImage(title, (W - title.width) / 2, 60);
-  const sy = 190, sh = 675, k = W / 320; x.drawImage(bg, 0, 0, 320, 200, 0, sy, W, sh);
+  const sy = 190, sh = 675, k = W / 320, still = snap(W, sh);
+  try { await document.fonts.load('80px "Arena"'); } catch { /* falls back */ }
+  const word = (t, y, size, a, b) => { x.save(); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.font = `italic 800 ${size}px Arena, Impact, sans-serif`; x.shadowColor = 'rgba(0,0,0,.8)'; x.shadowBlur = 24; x.shadowOffsetY = 6; const g = x.createLinearGradient(0, y - size * 0.75, 0, y); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillText(t, W / 2, y); x.restore(); };
+  word('MORTAL ROUNDS', 150, 132, '#ffffff', '#ffb14a');
+  const [bg, sMe, sOpp] = still ? [] : await Promise.all([loadImg(stageSrc(STAGE)), loadImg(sheet('red')), loadImg(sheet(opp.bot || rivalOf(opp.nick)))]);
+  if (still) x.drawImage(still, 0, sy); else x.drawImage(bg, 0, 0, 320, 200, 0, sy, W, sh);
   const frame = (img, col, row, side) => {
     const w = CELL.w * k, h = CELL.h * k, dx = 34 * k, dy = sy + 76 * k;
     x.save(); if (side === 'opp') { x.translate(W, 0); x.scale(-1, 1); }
     x.drawImage(img, col * CELL.w, row * CELL.h, CELL.w, CELL.h, dx, dy, w, h); x.restore();
   };
   // the loser is drawn first, so the winner stands in front
-  if (win) { frame(sOpp, 5, 4, 'opp'); frame(sMe, 2, 5, 'me'); } else { frame(sMe, 5, 4, 'me'); frame(sOpp, 2, 5, 'opp'); }
-  x.drawImage(big, (W - big.width) / 2, sy + 40);
-  for (let y = sy; y < sy + sh; y += 4) { x.fillStyle = 'rgba(0,0,0,.12)'; x.fillRect(0, y, W, 1); }
+  if (still) { /* the 3D still has both fighters */ } else if (win) { frame(sOpp, 5, 4, 'opp'); frame(sMe, 2, 5, 'me'); } else { frame(sMe, 5, 4, 'me'); frame(sOpp, 2, 5, 'opp'); }
+  word(win ? 'K.O.' : 'DEFEAT', sy + sh - 36, 170, win ? '#fff3c4' : '#e6ebf2', win ? '#ff7a2e' : '#8593a8');
   const row = (y, name, cc, pts, lead) => {
     x.fillStyle = lead ? '#1d2640' : '#121828'; x.fillRect(60, y, W - 120, 120);
     x.fillStyle = lead ? '#ffd25a' : '#3a4462'; x.fillRect(60, y, 10, 120);
@@ -341,7 +348,7 @@ export function renderFight(root) {
       STAGE = Math.min(Math.max(opp.lvl | 0, 0), 4); LIMIT = LEVELS[STAGE].secs; warm(foe(), STAGE);
       qs = arrange(opp.qids, order); pending = [];
       mine.forEach((a, k) => { if (a.h) sendAnswer(room.code, room.role, k, a).catch(() => {}); });
-      waitFrom = Date.now(); phase = 'fight'; draw();
+      waitFrom = Date.now(); fightNo++; phase = 'fight'; draw();
       if (picked === null) startClock(v.roundAt);
       liveClock(); track('fight/live-resume');
     } else { phase = 'room'; draw(); }
@@ -364,9 +371,10 @@ export function renderFight(root) {
 
   function lobby() {
     const need = !prof.nick || !prof.country;
-    const hero = `<div class="cb fx-hero">${backdrop(rank)}<div class="cb-floor">${sprite('red', 'me', 'p-idle')}${sprite(['pixel', 'cobalt', 'green', 'cortex', 'omega'][rank], 'opp', 'p-idle')}</div>
+    const hero = `<div class="cb x3 fx-hero">${scene(rank, LOBBY_FOE[rank])}
       <div class="cb-stage">${STAGES[rank]}</div>
-      <div class="cb-text"><img src="${pixText('MORTAL ROUNDS', { scale: 4 })}" alt="Mortal Rounds"></div></div>`;
+      <div class="cb-text">${big('Mortal Rounds', 'logo')}</div></div>`;
+    view = { foe: LOBBY_FOE[rank], stage: rank, scene: 'hero', key: 'hero' + rank };
     return `<div id="fx-inv">${invitesHtml()}</div>${hero}<div class="page-heading"><span class="page-eyebrow">Mortal Rounds · medical quiz duels</span><h2>Challenge doctors and medical students worldwide.</h2>
       <p>Five questions, one opponent. Pick someone who is online and fight live, or fight one of the three bots. Same questions for both of you. Win at your top level to earn a star: two open Level 2 and Level 3, three after that. You never lose a star at Level 1.</p></div>
       ${ladder()}
@@ -393,7 +401,7 @@ export function renderFight(root) {
         <p class="fx-small">Your best round this week, against everyone. Countries too.</p>
         <label class="fx-toggle"><input type="checkbox" id="fx-board" ${prof.board === false ? '' : 'checked'}> Show my name and flag on the board</label></section>
       <p class="fx-small">Want to play a friend? Finish a fight, then tap "Challenge a friend". They get the same five questions against your run.</p>
-      <p class="fx-small">${ROUNDS} questions. A right answer scores 100, plus up to 100 for speed. Only live players are people. With no one online, you can fight Pixel, Cortex or Omega. They are bots, and marked as bots.</p><p class="fx-small" style="opacity:.6">Rounds v38</p>`;
+      <p class="fx-small">${ROUNDS} questions. A right answer scores 100, plus up to 100 for speed. Only live players are people. With no one online, you can fight Pixel, Cortex or Omega. They are bots, and marked as bots.</p><p class="fx-small" style="opacity:.6">Rounds v39</p>`;
   }
 
   // ---- the cabinet: HUD + stage + overlay text ----
@@ -401,16 +409,15 @@ export function renderFight(root) {
   const botPick = () => BOTS.find((b) => b.id === prof.bot) || BOTS[0];
   const foe = () => opp.bot || rivalOf(opp.nick);
   function cabinet({ myPts, oppPts, poseMe = 'idle', poseOpp = 'idle', text = '', fx = '', clock = '', extra = '', wasMy = myPts, wasOpp = oppPts }) {
-    return `<div class="cb ${fx}" id="cb">${backdrop(STAGE)}
+    const hits = `${/spark-opp/.test(fx) ? '<div class="cb-hit at-opp"></div>' : ''}${/spark-me/.test(fx) ? `<div class="cb-hit at-me${/spark-opp/.test(fx) ? ' late' : ''}"></div>` : ''}`;
+    return `<div class="cb x3 ${can3d() ? 'gl' : ''} ${fx}" id="cb">${scene(STAGE, foe(), `p-${poseMe}`, `p-${poseOpp}`, hits)}
       <div class="cb-hud">
         <div class="cb-side me"><img class="cb-face" src="${face('red')}" alt=""><div class="cb-name">${flag(me().country)} <b>${esc(me().nick)}</b></div>${hpBar('me', hp(oppPts), hp(wasOpp))}</div>
         <div class="cb-clock" id="fx-clock">${clock}</div>
         <div class="cb-side opp"><img class="cb-face" src="${face(foe())}" alt=""><div class="cb-name">${!opp.live && !opp.bot ? '<small class="cb-rec">REPLAY</small> ' : ''}<b>${esc(opp.nick)}</b>${opp.bot ? ' <small class="cb-rec">BOT</small>' : ` ${flag(opp.country)}`}</div>${hpBar('opp', hp(myPts), hp(wasMy))}</div>
       </div>
-      <div class="cb-floor">${sprite('red', 'me', `p-${poseMe}`)}${sprite(foe(), 'opp', `p-${poseOpp}`)}</div>
-      ${/spark-opp/.test(fx) ? '<div class="cb-hit at-opp"></div>' : ''}${/spark-me/.test(fx) ? `<div class="cb-hit at-me${/spark-opp/.test(fx) ? ' late' : ''}"></div>` : ''}
       ${extra}
-      <div class="cb-text" id="cb-text">${text ? `<img src="${pixText(text, { scale: 5 })}" alt="${esc(text)}">` : ''}</div>
+      <div class="cb-text" id="cb-text">${text ? big(text) : ''}</div>
       <div class="cb-score"><span>${myPts}</span><span>${oppPts}</span></div>
     </div>`;
   }
@@ -425,12 +432,12 @@ export function renderFight(root) {
       const crit = mc && mine[i].t < 4000, swing = i % 2 ? 'kick' : 'punch';
       if (mc) {
         // a fast answer is a kick; if they were right too, they hit back
-        poseMe = crit ? 'kick' : 'punch'; poseOpp = 'hit'; text = crit ? 'CRITICAL!' : 'POW!'; fx = 'shake spark-opp';
+        poseMe = crit ? 'kick' : 'punch'; poseOpp = 'hit'; text = crit ? 'Critical hit' : 'Hit'; fx = 'shake spark-opp';
         if (oa && oa.c) { poseMe += '-hit'; poseOpp = `hit-${swing}`; fx += ' spark-me'; }
-      } else if (oa && oa.c) { poseMe = 'hit'; poseOpp = swing; text = 'OUCH!'; fx = 'shake spark-me'; }
-      else text = 'MISS';
+      } else if (oa && oa.c) { poseMe = 'hit'; poseOpp = swing; text = 'Hit taken'; fx = 'shake spark-me'; }
+      else if (oa) text = 'Both miss';
     } else if (last) {
-      text = myPts > scoreOf(opp.answers.slice(0, i)) ? 'FINAL BLOW!' : 'LAST CHANCE';
+      text = myPts > scoreOf(opp.answers.slice(0, i)) ? 'Final blow' : 'Last chance';
       fx = 'flash';
     }
     let extra = '';
@@ -438,8 +445,15 @@ export function renderFight(root) {
       if (mine[i].c) extra += `<div class="cb-dmg at-opp">-${pts(mine[i])}</div>`;
       if (oa && oa.c) extra += `<div class="cb-dmg at-me${mine[i].c ? ' late' : ''}">-${pts(oa)}</div>`;
       let combo = 0; for (let k = i; k >= 0 && mine[k] && mine[k].c; k--) combo++;
-      if (combo >= 2) extra += `<div class="cb-combo"><img src="${pixText(`${combo} HIT COMBO`, { scale: 3, top: '#9ff0ff', bottom: '#3d8fe0' })}" alt="${combo} hit combo"></div>`;
+      if (combo >= 2) extra += `<div class="cb-combo">${big(`${combo} hit combo`, 'ice')}</div>`;
     }
+    // what the 3D fighters do: my move at once, theirs when their answer is in
+    const mine3 = picked !== null && mine[i].c ? (mine[i].t < 4000 ? ['high', 'side', 'round'][i % 3] : ['combo', 'heavy'][i % 2]) : null, theirs3 = picked !== null && oa && oa.c ? ['combo', 'side', 'heavy', 'high', 'combo'][i] : null;
+    if (picked === null) { view = { scene: 'idle', key: `f${fightNo}q${i}` }; acted = ''; }
+    else if (!oa) { if (mine3) { view = { scene: 'trade', a: mine3, key: `f${fightNo}a${i}` }; acted = 'a'; } }
+    else if (acted === 'a') { if (theirs3) view = { scene: 'trade', b: theirs3, key: `f${fightNo}b${i}` }; }
+    else view = { scene: 'trade', a: mine3, b: theirs3, key: `f${fightNo}t${i}` };
+    Object.assign(view, { foe: foe(), stage: STAGE });
     return `${cabinet({ myPts, oppPts, poseMe, poseOpp, text, fx: fx + (picked === null ? ' live' : ''), clock: picked !== null ? '' : LIMIT, extra, wasMy: scoreOf(mine.slice(0, i)), wasOpp: scoreOf(opp.answers.slice(0, i)) })}
       <div class="fx-meta"><span>ROUND ${i + 1}/${ROUNDS}</span><span id="fx-oppst">${picked !== null ? (!oa ? `waiting for ${esc(opp.nick)}…` : oa.c ? `${esc(opp.nick)} ✓ ${(oa.t / 1000).toFixed(1)}s` : `${esc(opp.nick)} ✗`) : (opp.live && oa ? `${esc(opp.nick)} answered` : '')}</span></div>
       <section class="panel fx-q"><p class="fx-stem">${esc(q.stem)}</p>
@@ -457,7 +471,8 @@ export function renderFight(root) {
     const a = scoreOf(mine), b = scoreOf(opp.answers);
     const ta = mine.reduce((n, x) => n + x.t, 0), tb = opp.answers.reduce((n, x) => n + x.t, 0);
     const win = a > b || (a === b && ta < tb);
-    return `${cabinet({ myPts: a, oppPts: b, poseMe: win ? 'win' : 'ko', poseOpp: win ? 'ko' : 'win', text: win ? 'K.O.' : 'DEFEAT', fx: win ? 'shake flash ko' : 'lost', extra: win ? `<div class="cb-confetti">${'<i></i>'.repeat(28)}</div>` : '' })}
+    view = { foe: foe(), stage: STAGE, scene: 'end', win, key: `f${fightNo}end` };
+    return `${cabinet({ myPts: a, oppPts: b, poseMe: win ? 'win' : 'ko', poseOpp: win ? 'ko' : 'win', text: win ? 'K.O.' : 'Defeat', fx: win ? 'end shake flash ko' : 'end lost', extra: win ? `<div class="cb-confetti">${'<i></i>'.repeat(28)}</div>` : '' })}
       <div id="fx-inv">${invitesHtml()}</div>
       <section class="panel fx-res ${win ? 'win' : 'lose'}"><div class="fx-big">${win ? 'You win' : 'You lose'}</div>
       <div class="fx-line">${a} – ${b}</div>
@@ -469,12 +484,14 @@ export function renderFight(root) {
       <button class="btn btn-ghost" id="fx-lobby">Back</button></section>`;
   }
 
+  let view = null, acted = '', fightNo = 0;
   function draw() {
     // No bottom bar during a fight: it sat over the Next button and one stray tap ended the match.
     document.body.classList.toggle('in-fight', phase === 'intro' || phase === 'intro2' || phase === 'fight');
     if (phase === 'lobby' && !hb) setTimeout(startPresence, 0);
     root.innerHTML = `<div class="fx">${phase === 'lobby' ? lobby() : phase === 'room' ? roomScreen() : phase === 'search' ? `${ladder()}<div class="fx-search"><div class="fx-pulse"></div>${botPick().name} is getting ready · ${RANKS[rank]}…</div>` : phase === 'intro' ? intro(1) : phase === 'intro2' ? intro(2) : phase === 'fight' ? arena() : result()}</div>`;
     wire();
+    const cb = root.querySelector('.cb'); if (cb && view) mount(cb, view, () => { if (phase !== 'gone') draw(); });
   }
 
   function roomScreen() {
@@ -516,7 +533,8 @@ export function renderFight(root) {
   const endRoom = () => { keepLive(null); leaveRoom(); }; // finished or cancelled: nothing to come back to
 
   function intro(step) {
-    return `${cabinet({ myPts: 0, oppPts: 0, text: step === 2 ? 'FIGHT!' : 'ROUND 1', fx: step === 2 ? 'flash' : 'enter', extra: step === 1 ? `<div class="cb-stage">${STAGES[STAGE]}</div>` : '' })}
+    view = { foe: foe(), stage: STAGE, scene: step === 2 ? 'versus' : 'enter', key: `f${fightNo}i${step}` };
+    return `${cabinet({ myPts: 0, oppPts: 0, text: step === 2 ? 'Fight' : 'Round 1', fx: step === 2 ? 'flash' : 'enter', extra: step === 1 ? `<div class="cb-stage">${STAGES[STAGE]}</div>` : '' })}
       <div class="fx-vsline"><span>${flag(me().country)} <b>${esc(me().nick)}</b> · ${opp.live ? 'live' : opp.friend ? 'friend challenge' : RANKS[rank]}</span><em>VS</em>
       <span>${opp.bot ? `<b>${esc(opp.nick)}</b> · ${botPick().level.toLowerCase()} bot, not a person` : opp.live ? `${flag(opp.country)} <b>${esc(opp.nick)}</b> · live now` : opp.friend ? `${flag(opp.country)} <b>${esc(opp.nick)}</b> · their run` : `${flag(opp.country)} <b>${esc(opp.nick)}</b> · ${ago(opp.createdAt)}`}</span></div>`;
   }
@@ -526,7 +544,7 @@ export function renderFight(root) {
     timer = setInterval(() => {
       const el = root.querySelector('#fx-clock'); if (!el) return;
       const left = Math.max(0, LIMIT - (performance.now() - t0) / 1000);
-      const n = Math.ceil(left); if (el.dataset.n !== String(n)) { el.dataset.n = n; const cbx = root.querySelector('#cb'); if (cbx) cbx.classList.toggle('danger', left < 5); if (left < 5 && n > 0) tick(muted, false); el.innerHTML = `<img src="${pixText(String(n).padStart(2, '0'), { scale: 4, top: left < 5 ? '#ff8a7a' : '#ffffff', bottom: left < 5 ? '#d9452f' : '#b8c4d6' })}" alt="${n}">`; }
+      const n = Math.ceil(left); if (el.dataset.n !== String(n)) { el.dataset.n = n; const cbx = root.querySelector('#cb'); if (cbx) cbx.classList.toggle('danger', left < 5); if (left < 5 && n > 0) tick(muted, false); el.textContent = n; }
       const oa = opp.answers[i];
       if (!oppShown && picked === null && oa && !opp.live && performance.now() - t0 >= oa.t) { oppShown = true; const st = root.querySelector('#fx-oppst'); if (st) st.textContent = `${opp.nick} answered`; const o = root.querySelector('.cb-spr.opp'); if (o) { o.classList.add('ready'); } tick(muted, true); }
       if (left <= 0 && picked === null) answer(-1);
@@ -566,7 +584,7 @@ export function renderFight(root) {
     order = opp.qids.map((k) => shuffle(byId.get(k).options.map((_, n) => n))); qs = arrange(opp.qids, order);
     i = 0; mine = []; pending = []; picked = null; saved = null; finishCalled = false; oppHere = true; goneAt = 0; nextAt = 0; roundAt = 0;
     if (opp.live) liveClock();
-    phase = 'intro'; draw(); boom(muted); call('Round one. Fight!', muted);
+    fightNo++; phase = 'intro'; draw(); boom(muted); call('Round one. Fight!', muted);
     setTimeout(() => { if (phase === 'intro') { phase = 'intro2'; draw(); boom(muted); } }, 1300);
     setTimeout(() => { if (phase === 'intro2') { phase = 'fight'; draw(); startClock(); remember(); } }, 2300);
   }
@@ -705,7 +723,8 @@ export function renderFight(root) {
     }
   }, { signal: taps.signal });
 
+  onHit((p) => thud(muted, p));
   const live = liveFight();
   if (live) { try { resume(live); } catch (e) { console.warn('[fight] resume', e); endRoom(); phase = 'lobby'; draw(); } } else draw();
-  return () => { remember(); taps.abort(); window.removeEventListener('online', onNet); if (liveTick) clearInterval(liveTick); document.body.classList.remove('in-fight'); document.removeEventListener('visibilitychange', onVis); stop(); leaveRoom(); stopPresence(); goOffline().catch(() => {}); phase = 'gone'; try { speechSynthesis.cancel(); } catch { /* none */ } };
+  return () => { drop(); onHit(null); remember(); taps.abort(); window.removeEventListener('online', onNet); if (liveTick) clearInterval(liveTick); document.body.classList.remove('in-fight'); document.removeEventListener('visibilitychange', onVis); stop(); leaveRoom(); stopPresence(); goOffline().catch(() => {}); phase = 'gone'; try { speechSynthesis.cancel(); } catch { /* none */ } };
 }

@@ -1,0 +1,230 @@
+// Fighters in 3D. Bodies: Microsoft Rocketbox avatars (MIT). Motion: CMU Motion Capture Database
+// (mocap.cs.cmu.edu), retargeted offline by scripts/art/arena3d/. Robots are built here from code.
+import * as T from '../../vendor/three.js';
+import { robotParts } from './robots.js';
+
+const DIR = 'img/fight3d/';
+const cache = new Map();
+const once = (k, f) => { if (!cache.has(k)) cache.set(k, f().catch((e) => { cache.delete(k); throw e; })); return cache.get(k); };
+async function bin(name) {
+  const r = await fetch(DIR + name); if (!r.ok) throw new Error(`${name} ${r.status}`);
+  const b = await r.arrayBuffer(), n = new DataView(b).getUint32(0, true);
+  return { h: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), b, o: 4 + n };
+}
+const tex = (name, srgb) => once(name, async () => {
+  const im = new Image(); im.src = DIR + name; await im.decode();
+  const t = new T.Texture(im); t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; t.anisotropy = 4; t.flipY = true; t.needsUpdate = true; return t;
+});
+
+export const FPS = 30;
+export const loadClips = () => once('clips.bin', async () => {
+  const { h, b, o } = await bin('clips.bin'), S = 3 + h.bones.length * 4, a = new Int16Array(b, o), clips = {};
+  let at = 0; for (const [k, n] of h.clips) { clips[k] = { n, len: (n - 1) / FPS, d: a.subarray(at, at + n * S) }; at += n * S; }
+  return { bones: h.bones, clips, S };
+});
+const loadGeo = (k) => once(k + '.bin', async () => {
+  const { h, b, o } = await bin(k + '.bin'); let p = o;
+  const parts = h.parts.map((m) => {
+    const g = new T.BufferGeometry(), v = m.v, q = new Int16Array(b, p, v * 4), pos = new Float32Array(v * 3); p += v * 8;
+    for (let i = 0; i < v; i++) for (let c = 0; c < 3; c++) pos[i * 3 + c] = q[i * 4 + c] / 32767 * 2.5;
+    g.setAttribute('position', new T.BufferAttribute(pos, 3));
+    g.setAttribute('normal', new T.BufferAttribute(new Int8Array(b, p, v * 4), 4, true)); p += v * 4;
+    g.setAttribute('uv', new T.BufferAttribute(new Float32Array(b, p, v * 2), 2)); p += v * 8;
+    g.setAttribute('skinIndex', new T.BufferAttribute(new Uint8Array(b, p, v * 4), 4)); p += v * 4;
+    g.setAttribute('skinWeight', new T.BufferAttribute(new Uint8Array(b, p, v * 4), 4, true)); p += v * 4;
+    g.setIndex(new T.BufferAttribute(new Uint16Array(b, p, m.i), 1)); p += m.i * 2 + (m.i * 2) % 4;
+    return { name: m.m, g };
+  });
+  return { bones: h.bones, parts };
+});
+
+// Who is who. Players are always the first doctor; rivals keep the names used in stage.js.
+export const CAST = {
+  red: { body: 'm1', skip: 'opacity', glove: 0xc3121f, rim: 0xff4a3a },
+  cobalt: { body: 'm3', glove: 0x1448c8, rim: 0x4a8dff, extra: { stetoskop: { rough: 0.35, metal: 0.1 } } },
+  green: { body: 'm4', glove: 0x0f7a45, rim: 0x3fe08e },
+  violet: { body: 'f2', glove: 0x6a22b8, rim: 0xb070ff },
+  pixel: { robot: 'pixel', glove: 0x12b8b0, rim: 0x5ff3ff, scale: 0.94 },
+  cortex: { robot: 'cortex', glove: 0x5a1fb5, rim: 0xb25cff, scale: 1.0 },
+  omega: { robot: 'omega', glove: 0x3a0505, rim: 0xff3a1c, scale: 1.1 },
+};
+
+let gloveGeo = null;
+function gloveGeometry() {
+  if (gloveGeo) return gloveGeo;
+  // a boxing glove: padded fist, thumb and cuff. Long axis +Z (away from the wrist), palm −Y.
+  const bulge = (g, f) => { const p = g.attributes.position, v = new T.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); f(v); p.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; };
+  const fist = bulge(new T.SphereGeometry(0.085, 28, 20), (v) => { v.z *= 1.18; v.x *= 0.98; v.y *= 0.92; if (v.z > 0.03) v.y += (v.z - 0.03) * 0.25; if (v.y < -0.045) v.y = -0.045 + (v.y + 0.045) * 0.35; v.z += 0.075; });
+  const thumb = bulge(new T.CapsuleGeometry(0.03, 0.055, 6, 14), (v) => { const y = v.y; v.y = v.z * 0.95 - 0.018; v.z = y + 0.075; v.x += 0.078 - y * y * 4; });
+  const cuff = new T.CylinderGeometry(0.056, 0.05, 0.085, 28, 1, false); cuff.rotateX(Math.PI / 2); cuff.translate(0, 0, -0.022);
+  const lip = new T.TorusGeometry(0.051, 0.0085, 10, 28); lip.translate(0, 0, -0.064);
+  const strap = new T.CylinderGeometry(0.0575, 0.0555, 0.032, 28); strap.rotateX(Math.PI / 2); strap.translate(0, 0, -0.018);
+  gloveGeo = { leather: T.mergeGeometries([fist, thumb, cuff].map((g) => g.toNonIndexed ? g : g)), trim: T.mergeGeometries([lip, strap]) };
+  return gloveGeo;
+}
+
+const q0 = new T.Quaternion(), q1 = new T.Quaternion(), v0 = new T.Vector3(), v1 = new T.Vector3();
+const MIRROR = [0, 1, 2, 3, 4, 5, 14, 15, 16, 17, 18, 19, 20, 21, 6, 7, 8, 9, 10, 11, 12, 13];
+const N = 22, UP = new T.Vector3(0, 1, 0);
+
+export async function makeFighter(who, side, quality) {
+  const cast = CAST[who] || CAST.cobalt, src = cast.body || 'm1';
+  const [clips, geo] = await Promise.all([loadClips(), loadGeo(src)]);
+  const root = new T.Group(), k = cast.scale || 1;
+  // skeleton in metres, from the bind pose
+  const bind = geo.bones.map(([, , m]) => { const M = new T.Matrix4().fromArray(m); M.elements[12] /= 100; M.elements[13] /= 100; M.elements[14] /= 100; return M; });
+  const bones = geo.bones.map(([n]) => { const b = new T.Bone(); b.name = n; return b; });
+  geo.bones.forEach(([, p], i) => {
+    const L = p >= 0 ? bind[p].clone().invert().multiply(bind[i]) : bind[i].clone();
+    L.decompose(bones[i].position, bones[i].quaternion, bones[i].scale);
+    (p >= 0 ? bones[p] : root).add(bones[i]);
+  });
+  const sk = new T.Skeleton(bones, bind.map((m) => m.clone().invert()));
+  const idx = clips.bones.map((n) => geo.bones.findIndex((b) => b[0] === 'Bip01_' + n));
+  const bindQ = idx.map((i) => new T.Quaternion().setFromRotationMatrix(bind[i]));
+  const at = (n) => new T.Vector3().setFromMatrixPosition(bind[geo.bones.findIndex((b) => b[0] === 'Bip01_' + n)]);
+  const mirror = side === 'opp';
+  const hipY = bind[idx[0]].elements[13], mats = [];
+  root.updateMatrixWorld(true);
+
+  if (cast.robot) robotParts(cast.robot, { root, bone: (n) => bones[geo.bones.findIndex((b) => b[0] === 'Bip01_' + n)], at, mats });
+  else {
+    const T2 = (s, c) => tex(`${src}-${s}.webp`, c);
+    const [bc, bn, hc, hn, hs] = await Promise.all([T2('body', 1), T2('bodyn'), T2('head', 1), T2('headn'), T2('heads')]);
+    for (const p of geo.parts) {
+      if (p.name === cast.skip) continue; // his hair is already modelled; the loose strands only add clutter
+      let m;
+      if (p.name === 'body') m = new T.MeshStandardMaterial({ map: bc, normalMap: bn, roughness: 0.82, metalness: 0, envMapIntensity: 0.75 });
+      else if (p.name === 'head') m = skin(new T.MeshStandardMaterial({ map: hc, normalMap: hn, normalScale: new T.Vector2(0.55, 0.55), roughnessMap: hs, roughness: 1, metalness: 0, envMapIntensity: 0.8 }));
+      else {
+        const x = (cast.extra || {})[p.name] || {}, t = await T2(p.name, 1);
+        m = new T.MeshStandardMaterial({ map: t, roughness: x.rough ?? 0.7, metalness: x.metal ?? 0, side: T.DoubleSide, envMapIntensity: 0.7 });
+        if (p.name === 'opacity') { m.alphaTest = 0.35; m.alphaToCoverage = quality > 0; }
+      }
+      mats.push(m);
+      const mesh = new T.SkinnedMesh(p.g, m); mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = true;
+      root.add(mesh); mesh.bind(sk, new T.Matrix4());
+    }
+  }
+  // gloves on both hands; the fingers fold away inside
+  const leather = new T.MeshPhysicalMaterial({ color: cast.glove, roughness: cast.robot ? 0.28 : 0.38, metalness: cast.robot ? 0.85 : 0, clearcoat: 0.7, clearcoatRoughness: 0.28, emissive: cast.rim, emissiveIntensity: 0 });
+  const trim = new T.MeshStandardMaterial({ color: cast.robot ? 0x20242c : 0xf2efe8, roughness: 0.5, metalness: cast.robot ? 0.8 : 0 });
+  mats.push(leather, trim);
+  const gloves = {}, gg = gloveGeometry();
+  for (const s of ['L', 'R']) {
+    const hand = bones[geo.bones.findIndex((b) => b[0] === `Bip01_${s}_Hand`)], w = at(`${s}_Hand`), f = at(`${s}_Finger2`), th = at(`${s}_Finger0`);
+    const z = f.clone().sub(w).normalize(), side2 = th.clone().sub(w); side2.addScaledVector(z, -side2.dot(z)).normalize();
+    const y = z.clone().cross(side2).normalize(), g = new T.Group();
+    g.matrix.makeBasis(side2, y, z).setPosition(w); 
+    const flip = s === 'R' ? 1 : -1; // thumb side is +X on both; keep the back of the hand up
+    const a = new T.Mesh(gg.leather, leather), b = new T.Mesh(gg.trim, trim); a.castShadow = true; a.scale.set(1, flip, 1); b.scale.copy(a.scale);
+    if (flip < 0) { a.material = leather; }
+    g.add(a, b); g.matrix.decompose(g.position, g.quaternion, g.scale); g.scale.setScalar(cast.robot === 'omega' ? 1.35 : 1.12);
+    root.add(g); hand.attach(g); gloves[s] = g;
+    for (const bn2 of bones) if (new RegExp(`^Bip01_${s}_Finger\\d$`).test(bn2.name)) bn2.scale.setScalar(0.02);
+  }
+  root.scale.setScalar(k);
+
+  // ---- pose: clip deltas in body space, blended, then pushed to the bones ----
+  const W = Array.from({ length: N }, () => new T.Quaternion()), P = new T.Vector3();
+  const A = { q: Array.from({ length: N }, () => new T.Quaternion()), p: new T.Vector3() }, B = { q: Array.from({ length: N }, () => new T.Quaternion()), p: new T.Vector3() };
+  function sample(name, t, out) {
+    const c = clips.clips[name], S = clips.S, d = c.d, f = Math.min(Math.max(t * FPS, 0), c.n - 1), i = Math.min(Math.floor(f), c.n - 2), u = f - i, o0 = i * S, o1 = o0 + S;
+    out.p.set(d[o0] + (d[o1] - d[o0]) * u, d[o0 + 1] + (d[o1 + 1] - d[o0 + 1]) * u, d[o0 + 2] + (d[o1 + 2] - d[o0 + 2]) * u).multiplyScalar(1 / 4096);
+    for (let b = 0; b < N; b++) {
+      const s = mirror ? MIRROR[b] : b, a = o0 + 3 + s * 4, e = o1 + 3 + s * 4;
+      const x = d[a] + (d[e] - d[a]) * u, y = d[a + 1] + (d[e + 1] - d[a + 1]) * u, z = d[a + 2] + (d[e + 2] - d[a + 2]) * u, w = d[a + 3] + (d[e + 3] - d[a + 3]) * u;
+      if (mirror) out.q[b].set(x, -y, -z, w); else out.q[b].set(x, y, z, w);
+      out.q[b].normalize();
+    }
+    if (mirror) out.p.x *= -1;
+    return out;
+  }
+  const mix = (a, b, w) => { a.p.lerp(b.p, w); for (let i = 0; i < N; i++) a.q[i].slerp(b.q[i], w); };
+  const layers = []; // { name, t, speed, w, fade, hold }
+  const f = {
+    soles: { 12: 0, 20: 0 }, who, cast, root, gloves, mats, leather, side, scale: k, time: Math.random() * 3, energy: 1, hit: 0, hitV: 0, hitYaw: 0, lean: 0, ko: false,
+    clipLen: (n) => clips.clips[n].len,
+    /** Play a clip once over the guard. from/to in clip seconds; hold keeps the last frame. */
+    play(name, { speed = 1, from = 0, to = null, fade = 0.1, out = 0.22, hold = false, loop = false } = {}) {
+      for (const l of layers) l.dying = true;
+      layers.push({ name, t: from, speed, to: to ?? clips.clips[name].len, w: 0, fade, out, hold, loop, from });
+    },
+    clear(out = 0.3) { for (const l of layers) { l.dying = true; l.out = out; } },
+    /** Knock the upper body back (power about 0.3–1.4). */
+    knock(power, yaw = 0) { f.hitV += power * 9; f.hitYaw = yaw; },
+    busy: () => layers.some((l) => !l.dying),
+    update(dt) {
+      f.time += dt * f.energy; f.turn += (f.turnTo - f.turn) * Math.min(1, dt * 7); root.rotation.y = (Math.PI / 2 - f.turn) * (mirror ? -1 : 1);
+      // guard: two stances mixed on a boxer's bounce
+      const s = Math.sin(f.time * 4.2), g = 0.10 + 0.13 * (0.5 + 0.5 * s);
+      sample('guard', 0, A); sample('low', 0, B); B.p.x = A.p.x; B.p.z = A.p.z; mix(A, B, g);
+      let ground = 1;
+      for (let i = layers.length - 1; i >= 0; i--) if (layers[i].w <= 0 && layers[i].dying) layers.splice(i, 1);
+      for (const l of layers) {
+        l.t += dt * l.speed;
+        if (l.t >= l.to) { if (l.loop) l.t = l.from + (l.t - l.to); else { l.t = l.to; if (!l.hold) l.dying = true; } }
+        l.w = Math.min(1, Math.max(0, l.w + (l.dying ? -dt / l.out : dt / l.fade)));
+        if (!l.w) continue;
+        const e = l.w * l.w * (3 - 2 * l.w);
+        mix(A, sample(l.name, l.t, B), e); if (l.name === 'ko') ground = Math.min(ground, 1 - e);
+      }
+      // body knock: a damped spring on the spine
+      f.hitV += (-f.hit * 130 - f.hitV * 13) * dt; f.hit += f.hitV * dt;
+      const bend = f.hit * 0.9 + f.lean;
+      for (let b = 0; b < N; b++) W[b].copy(A.q[b]);
+      if (Math.abs(bend) > 1e-3) {
+        const yaw = f.hit * f.hitYaw * (mirror ? -1 : 1);
+        const amt = [0.12, 0.35, 0.6, 0.85, 1.15, 1.55]; // pelvis … head
+        for (let b = 0; b < N; b++) {
+          const w = b < 6 ? amt[b] : (b >= 10 && b < 14) || b >= 18 ? 0 : 0.8;
+          if (!w) continue; q0.setFromEuler(eu.set(-bend * w * 0.6, yaw * w * 0.7, 0)); W[b].premultiply(q0);
+        }
+      }
+      // breathing
+      q0.setFromEuler(eu.set(Math.sin(f.time * 1.9) * 0.018, 0, 0)); for (const b of [2, 3, 6, 14]) W[b].premultiply(q0);
+      P.copy(A.p); P.multiplyScalar(hipY / 0.895);
+      // planted feet lie flat on the floor
+      if (ground === 1) for (const b of [12, 20]) { const w = f.soles[b] || 0; if (w > 0.01) { v0.set(0, 1, 0).applyQuaternion(W[b]); q0.setFromUnitVectors(v0, UP); q1.identity().slerp(q0, w); W[b].premultiply(q1); W[b + 1].premultiply(q1); } }
+      for (let b = 0; b < N; b++) W[b].multiply(bindQ[b]);
+      // write local rotations
+      const spineIdx = idx[0], pb = bones[spineIdx];
+      pb.quaternion.copy(W[0]); pb.position.copy(P);
+      for (let b = 1; b < N; b++) {
+        bones[idx[b]].quaternion.copy(q1.copy(W[par[b]]).invert()).multiply(W[b]);
+      }
+      // feet on the floor: lift or lower the hips so the lower sole touches it
+      root.updateMatrixWorld(true);
+      let low = 9; for (const b of [12, 13, 20, 21]) { v0.setFromMatrixPosition(bones[idx[b]].matrixWorld); const h = v0.y - root.position.y - (b % 8 === 4 ? 0.098 : 0.012) * k; if (h < low) low = h; }
+      for (const b of [12, 20]) { const h = (v0.setFromMatrixPosition(bones[idx[b]].matrixWorld).y - root.position.y) / k - low / k; const w = 1 - Math.min(1, Math.max(0, (h - 0.12) / 0.09)); f.soles[b] += (w - f.soles[b]) * (dt ? Math.min(1, dt * 18) : 1); }
+      if (ground < 1) { // lying down: nothing below the floor
+        for (const b of [0, 3, 5, 8, 16]) { v0.setFromMatrixPosition(bones[idx[b]].matrixWorld); low = Math.min(low, v0.y - root.position.y - 0.10 * k); }
+        low = Math.min(low, 0) * (1 - ground) + low * ground;
+      }
+      pb.position.y -= low / k;
+      root.updateMatrixWorld(true);
+    },
+    /** World position of a glove centre or a joint. */
+    pos(n, out = new T.Vector3()) { if (n === 'L' || n === 'R') return gloves[mirror ? (n === 'L' ? 'R' : 'L') : n].localToWorld(out.set(0, 0, 0.09)); const m = mirror && /^[LR]_/.test(n) ? (n[0] === 'L' ? 'R' : 'L') + n.slice(1) : n; return out.setFromMatrixPosition(bones[idx[clips.bones.indexOf(m)]].matrixWorld); },
+    /** How far a limb reaches past the root, in facing direction, at a moment of a clip. */
+    reach(name, t, limb) {
+      const L = layers.splice(0); const keep = [f.hit, f.hitV, f.time], tn = f.turn; f.hit = f.hitV = 0; f.turn = f.turnTo = 0.08;
+      layers.push({ name, t, speed: 0, to: 1e9, w: 1, fade: 1, out: 1, hold: true }); f.update(0);
+      f.pos(limb, v1); const r = v1.sub(root.position), d = mirror ? -r.x : r.x, y = r.y; layers.splice(0); layers.push(...L); [f.hit, f.hitV, f.time] = keep; f.turn = tn; f.turnTo = 0.46; f.update(0); return { x: d, y };
+    },
+    dispose() { root.removeFromParent(); for (const m of mats) m.dispose(); },
+  };
+  const eu = new T.Euler(), par = idx.map((i) => idx.indexOf(geo.bones[i][1])); // the pelvis is the root bone
+  f.turn = 0.46; f.turnTo = 0.46; root.rotation.y = 0; // f.turn: opened towards the camera
+  f.update(0);
+  return f;
+}
+
+// Skin: wrap the light a little and warm the shadow edge, so faces do not look like plastic.
+function skin(m) {
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      reflectedLight.directDiffuse += diffuseColor.rgb * vec3(.20,.055,.035) * smoothstep(0., .5, dot(reflectedLight.directDiffuse, vec3(.33))) * .55;`);
+  };
+  return m;
+}
