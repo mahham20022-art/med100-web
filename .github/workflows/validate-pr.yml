@@ -23,5 +23,7 @@ jobs:
           while IFS= read -r file; do
             node --check --input-type=module < "$file"
           done < <(find js -type f -name '*.js' -print)
+      - name: Build crawlable topic pages (days/ and rounds/ are generated, not committed)
+        run: node scripts/seo/build.mjs
       - name: Validate local imports and HTML assets
         run: node scripts/validate-static.mjs && node scripts/audit/questions.mjs
