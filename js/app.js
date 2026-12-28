@@ -41,26 +41,22 @@ const withBanks = (fn) => lazy(async () => fn);
 
 const $ = (id) => document.getElementById(id);
 
-// The splash is the loading screen: it stays at least long enough for the
-// trace to finish writing (shorter for returning visitors), then fades.
-const SPLASH_T0 = performance.now();
-let SPLASH_MIN = 2700;
-try {
-  if (localStorage.getItem('med100_seen') === '1') { SPLASH_MIN = 1300; $('loading-screen').classList.add('is-quick'); }
-  localStorage.setItem('med100_seen', '1');
-} catch (e) { /* private mode */ }
-if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) SPLASH_MIN = 200;
-let splashGone = false;
+// The splash (splash.js, loaded before this file) is the loading screen. It stays at least as long as
+// its opening needs, a tap cuts it short, and then today's bead opens onto the screen drawn below it.
+const splash = window.med100Splash;
+const SPLASH_T0 = splash ? splash.start : performance.now();
+let splashGone = false, splashThen = null;
 function leaveSplash(then) {
   if (splashGone) { then(); return; }
-  const wait = Math.max(0, SPLASH_MIN - (performance.now() - SPLASH_T0));
-  setTimeout(() => {
-    then();
-    splashGone = true;
+  const waiting = splashThen; splashThen = then; if (waiting) return; // the newest screen wins
+  const go = () => {
+    if (splashGone) return; splashGone = true; splashThen();
     const el = $('loading-screen');
-    el.classList.add('is-leaving');
-    setTimeout(() => el.classList.add('hidden'), 600);
-  }, wait);
+    if (splash) { requestAnimationFrame(() => splash.leave()); return; }
+    el.classList.add('is-leaving'); setTimeout(() => el.classList.add('hidden'), 600);
+  };
+  window.addEventListener('med100-skip', go, { once: true });
+  setTimeout(go, Math.max(0, (splash ? splash.min : 300) - (performance.now() - SPLASH_T0)));
 }
 
 function showLoading() {

@@ -15,6 +15,7 @@ const SHELL_FILES = [
   './',
   './index.html',
   './install.js',
+  './splash.js',
   './manifest.webmanifest',
   './css/med100.css',
   './js/core/rhythm.js',

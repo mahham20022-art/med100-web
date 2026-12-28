@@ -235,6 +235,8 @@ function template() {
   activeSet = activeDates();
   const { current, total } = computeStreaks(state.completedDays);
   const nextDay = Math.min(total + 1, TOTAL_DAYS), today = getDay(nextDay), isDone = total >= TOTAL_DAYS;
+  // what the entrance needs next time: the days taken and today's topic
+  try { localStorage.setItem('med100_splash', JSON.stringify({ done: state.completedDays, next: nextDay, title: today && !today.comingSoon ? today.title : '' })); } catch { /* private mode */ }
   return `<div class="dash">
     ${arenaSection()}
     ${hero(nextDay, today, isDone)}
