@@ -43,6 +43,8 @@ const SHELL_FILES = [
   './js/features/arena/robots.js',
   './js/features/arena/stages3d.js',
   './js/features/arena/post.js',
+  './js/features/arena/finish.js',
+  './js/features/arena/xray.js',
   './js/vendor/three.js',
   './img/fight3d/face-cobalt.webp',
   './img/fight3d/face-cortex.webp',

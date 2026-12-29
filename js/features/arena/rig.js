@@ -17,8 +17,8 @@ const tex = (name, srgb) => once(name, async () => {
 });
 
 export const FPS = 30;
-export const loadClips = () => once('clips2.bin', async () => {
-  const { h, b, o } = await bin('clips2.bin'), S = 5 + h.bones.length * 4, a = new Int16Array(b, o), clips = {};
+export const loadClips = () => once('clips3.bin', async () => {
+  const { h, b, o } = await bin('clips3.bin'), S = 5 + h.bones.length * 4, a = new Int16Array(b, o), clips = {};
   let at = 0; for (const [k, n] of h.clips) { clips[k] = { n, len: (n - 1) / FPS, d: a.subarray(at, at + n * S) }; at += n * S; }
   return { bones: h.bones, clips, S };
 });
@@ -204,6 +204,9 @@ export async function makeFighter(who, side, quality) {
   }
   const pb0 = bones[idx[0]], q1b = new T.Quaternion();
   const f = {
+    y: 0, vy: 0, vx: 0, z: 0, zt: 0, air: false, lift: null, land: null,
+    /** Where a joint sits in the bind pose, and a way to hang something on it there. */
+    bindAt: at, attach(n, m) { const i = geo.bones.findIndex((b) => b[0] === 'Bip01_' + n); m.applyMatrix4(sk.boneInverses[i]); bones[i].add(m); },
     sink: 0, feet, soles: { 12: 0, 20: 0 }, base, layers, who, cast, root, gloves, mats, leather, side, scale: k, time: Math.random() * 3, energy: 1, hit: 0, hitV: 0, hd: 0, hdV: 0, pain: 0, blink: 2, hitYaw: 0, lean: 0, ko: false,
     clipLen: (n) => clips.clips[n].len,
     /** Play a clip once over the guard. from/to in clip seconds; hold keeps the last frame. */

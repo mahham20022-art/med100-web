@@ -4,6 +4,7 @@ import * as T from '../../vendor/three.js';
 import { makeFighter, CAST } from './rig.js';
 import { makeStage } from './stages3d.js';
 import { makePost } from './post.js';
+import { makeFinishers } from './finish.js';
 
 const REST = 0.84; // each fighter's distance from the centre
 const MOVES = { // clip, contact second(s), striking limb, power, speed
@@ -106,6 +107,8 @@ export async function createArena({ quality = 2, onLost, onPace = null, calm = f
 
   // ---- choreography ----
   let now = 0, q0 = [], shake = 0, stop = 0, ca = 0, slow = 1, slowT = 1, flash = 0, bar = 0, barT = 0, shot = null, shotAt = 0, dust = 0, script = 0;
+  let rt = 0, rq = [], fin = null, cine = null, cineAt = 0, ended = false, hooks = {}, xrOn = false, gl = 0, tWide = 0.055;
+  const real = (d, f) => { rq.push({ t: rt + d, f }); rq.sort((a, b) => a.t - b.t); };
   const at = (d, f) => { q0.push({ t: now + d, f, s: script }); q0.sort((a, b) => a.t - b.t); };
   const reachMemo = new Map();
   function strike(A, B, name, { ko = false, delay = 0 } = {}) {
@@ -117,7 +120,7 @@ export async function createArena({ quality = 2, onLost, onPace = null, calm = f
       A.play(name, { from: M.from, speed: M.rate, fade: 0.09, out: 0.26 }); A.energy = 1;
       // stand where the limb lands on the head or chest
       const bx = B.tx, gap = rc.x + (M.body ? 0.10 : 0.07) * B.scale; A.tx = bx - A.dir * Math.max(M.body ? 0.72 : 0.8, gap); A.stiff = 46; A.tw = { a: A.x, t: 0, d: (first - M.from) / M.rate };
-      tOwner = A; tLimb = main[1]; tUntil = now + (main[0] - M.from) / M.rate + 0.12; tq = []; trailM.uniforms.c.value.set(A.cast.rim); A.leather.emissiveIntensity = 0.0; A.charge = 1; A.turnTo = 0.08; B.turnTo = 0.16;
+      tOwner = A; tLimb = main[1]; tUntil = now + (main[0] - M.from) / M.rate + 0.12; tWide = 0.055; tq = []; trailM.uniforms.c.value.set(A.cast.rim); A.leather.emissiveIntensity = 0.0; A.charge = 1; A.turnTo = 0.08; B.turnTo = 0.16;
       if (ko) shotTo('ko', 0);
     });
     M.hits.forEach(([t, limb, pw], i) => at(delay + (t - M.from) / M.rate, () => {
@@ -130,7 +133,13 @@ export async function createArena({ quality = 2, onLost, onPace = null, calm = f
     const end = delay + len / M.rate - 0.1; at(end, () => { if (!A.ko) { A.tx = -A.dir * REST; A.stiff = 9; } if (!B.ko) { B.tx = -B.dir * REST; B.stiff = 9; } A.charge = 0; A.turnTo = B.turnTo = 0.3; });
     return end;
   }
-  function reset() { script++; q0 = []; slow = slowT = 1; stop = 0; flash = 0; for (const f of [me, op]) if (f) { f.ko = false; f.tw = null; f.clear(0.25); f.tx = -f.dir * REST; f.stiff = 9; f.energy = 1; f.charge = 0; f.turnTo = 0.3; } }
+  fin = makeFinishers({ scene, cam, at, real, spark,
+    slow: (v, snap) => { slowT = v; if (snap) slow = v; }, film: (f, blend) => { cine = f; cineAt = rt; shot = 'film'; cut = blend ? blend : 'snap'; },
+    hit: (p, pw, who, dir, quiet) => { impact(p, pw, who, dir); stop = Math.min(stop, 0.05); if (!quiet || pw > 1) sound && sound(pw); }, sfx: (k, p) => sound && sound(p, k),
+    flash: (v) => { flash = calm ? 0 : v; }, ca: (v) => { ca = v; }, shake: (v) => { if (!calm) shake = Math.max(shake, v); }, glitch: (v) => { gl = v; }, xray: (v) => { xrOn = !!v; },
+    trail: (who, limb, dur, wide) => { if (!who) { tOwner = null; tq = []; return; } tOwner = who; tLimb = limb; tUntil = now + dur; tWide = wide; tq = []; trailM.uniforms.c.value.set(who.cast.rim); },
+    say: (t) => hooks.say && hooks.say(t), end: () => { barT = 0; ended = true; hooks.done && hooks.done(); } });
+  function reset() { script++; q0 = []; rq = []; fin.stop(); xrOn = false; gl = 0; for (const f of [me, op]) if (f) Object.assign(f, { y: 0, vy: 0, vx: 0, z: 0, zt: 0, air: false, lift: null, land: null }); slow = slowT = 1; stop = 0; flash = 0; for (const f of [me, op]) if (f) { f.ko = false; f.tw = null; f.clear(0.25); f.tx = -f.dir * REST; f.stiff = 9; f.energy = 1; f.charge = 0; f.turnTo = 0.3; } }
 
   // ---- camera: named shots, eased between ----
   const lookAt = V(0, 1, 0), camP = V(0, 1.3, 5), camL = V(0, 1, 0); let cut = true, fovNow = 32, tight = 1;
@@ -139,6 +148,7 @@ export async function createArena({ quality = 2, onLost, onPace = null, calm = f
     const asp = cam.aspect, t = now - shotAt, mid = me && op ? (me.x + op.x) / 2 : 0, wide = Math.max(1, 1.62 / asp) * tight;
     const base = { p: V(mid * 0.5 + Math.sin(now * 0.23) * 0.22, 1.18 + Math.sin(now * 0.31) * 0.05, 3.8 * wide), l: V(mid * 0.6, 1.16, 0), f: 38 };
     if (!me) return base;
+    if (shot === 'film' && cine) return cine(rt - cineAt);
     if (shot === 'enter') { const e = ease(clamp(t / 1.35)); return { p: V(-2.3 + e * 2.9, 0.42 + e * 0.7, 3.0 + e * 1.4 * wide), l: V(-0.55 + e * 0.6, 1.22 - e * 0.15, 0), f: 34 }; }
     if (shot === 'versus') { const e = ease(clamp(t / 1.0)); return { p: V(0.5 - e * 0.5, 0.95 + e * 0.2, (3.0 + e * 0.8) * wide), l: V(0, 1.16, 0), f: 38 }; }
     if (shot === 'hit') return { p: V(mid + 0.35, 1.2, 3.35 * wide), l: V(mid, 1.2, 0), f: 38 };
@@ -152,7 +162,7 @@ export async function createArena({ quality = 2, onLost, onPace = null, calm = f
   }
 
   // ---- state from the game ----
-  let sound = null;
+  let sound = null; const warmed = new Set();
   /** Show a moment of the fight. key must change for a new action to play. */
   // ---- between answers the fighters keep working: feints, slips, a step in or out ----
   let spar = false, sparT = 1, sparN = 0;
@@ -165,10 +175,15 @@ export async function createArena({ quality = 2, onLost, onPace = null, calm = f
     else if (r < 0.72) A.play(any(['slip', 'duck']), { speed: 1.1, fade: 0.16 });
     else { const d = (R() - 0.5) * 0.5; me.stiff = op.stiff = 4; me.tx = -REST + d; op.tx = REST + d; at(0.9, () => { me.tx = -REST; op.tx = REST; }); }
   }
-  function show({ key: k, scene: s, a = null, b = null, win = true }) {
+  function show({ key: k, scene: s, a = null, b = null, win = true, say = null, done = null }) {
     if (!me || !op || k === last) return; const prev = last; last = k; spar = s === 'hero' || s === 'idle';
     if (s === 'hero') { reset(); shotTo('hero', prev ? 0.8 : 0); return; }
-    if (s === 'enter') { reset(); me.clear(0.01); op.clear(0.01); for (const f of [me, op]) { f.x = -f.dir * 2.2; f.tw = { a: f.x, t: 0, d: 1.2 }; f.play('walk', { speed: 1.2, fade: 0.01, loop: true, from: f === me ? 0 : 0.5, out: 0.35 }); f.turnTo = 0.3; } at(0.9, () => { me.clear(0.4); op.clear(0.4); me.turnTo = op.turnTo = 0.3; }); shotTo('enter', 0); cut = 'snap'; barT = 1; return; }
+    if (s === 'finish') { reset(); hooks = { say, done }; ended = false; barT = 1; me.x = me.tx; op.x = op.tx; const W = win ? me : op, L = win ? op : me; fin.play(W, L); return; }
+    if (s === 'after') { // the film has ended, or was skipped
+      hooks = {}; barT = 0; if (ended) { ended = false; return; }
+      const W = win ? me : op, L = win ? op : me; reset(); fin.dark(0.45); me.clear(0.001); op.clear(0.001); W.x = W.tx = -W.dir * REST * 0.6; L.x = L.tx = W.dir * 1.0; L.play('ko', { from: 1.55, hold: true, fade: 0.001 }); L.ko = true; W.play('win', { fade: 0.001, loop: true }); W.turn = W.turnTo = 0.95; shotTo('win', 0); cut = 'snap'; return;
+    }
+    if (s === 'enter') { if (!warmed.has(me.who + op.who)) { warmed.add(me.who + op.who); try { fin.warm(me, op, () => { r.setRenderTarget(post.main); r.compile(scene, cam); r.setRenderTarget(null); }); } catch (e) { console.warn('[arena] warm', e && e.message); } } reset(); me.clear(0.01); op.clear(0.01); for (const f of [me, op]) { f.x = -f.dir * 2.2; f.tw = { a: f.x, t: 0, d: 1.2 }; f.play('walk', { speed: 1.2, fade: 0.01, loop: true, from: f === me ? 0 : 0.5, out: 0.35 }); f.turnTo = 0.3; } at(0.9, () => { me.clear(0.4); op.clear(0.4); me.turnTo = op.turnTo = 0.3; }); shotTo('enter', 0); cut = 'snap'; barT = 1; return; }
     if (s === 'versus') { shotTo('versus', 0.4); barT = 0; spar = true; sparT = 0.15; return; }
     if (s === 'idle') { reset(); shotTo('base', 0.7); barT = 0; return; }
     if (s === 'trade') { // a: my move, b: theirs
@@ -192,29 +207,36 @@ export async function createArena({ quality = 2, onLost, onPace = null, calm = f
   function resize(w, h) { if (!w || !h) return; const dpr = Math.min(window.devicePixelRatio || 1, q > 1 ? 1.75 : 1.5) * ratio, a = Math.round(w * dpr), b = Math.round(h * dpr); if (a === W && b === H) return; W = a; H = b; r.setPixelRatio(1); r.setSize(a, b, false); post.size(a, b); refl.rt.setSize(Math.max(2, a / 2.5 | 0), Math.max(2, b / 2.5 | 0)); cam.aspect = w / h; cam.updateProjectionMatrix(); pmat.uniforms.h.value = b * 1.7; }
   function step(raw) {
     const dt0 = Math.min(raw, 0.1); slow += (slowT - slow) * Math.min(1, dt0 * 9); let dt = dt0 * slow; if (stop > 0) { stop -= dt0; dt *= 0.04; }
-    now += dt; while (q0.length && q0[0].t <= now) q0.shift().f(); if (me && op) sparring(dt);
+    rt += dt0; while (rq.length && rq[0].t <= rt) rq.shift().f(); now += dt; while (q0.length && q0[0].t <= now) q0.shift().f(); if (me && op) sparring(dt);
     if (me && op) {
-      for (const f of [me, op]) { const K = f.stiff || 12; if (f.tw) { const w = f.tw; w.t += dt; f.x = w.a + (f.tx - w.a) * ease(clamp(w.t / w.d)); if (w.t >= w.d) f.tw = null; } else f.x += (f.tx - f.x) * Math.min(1, dt * K * 0.55); f.root.position.x = f.x; f.update(dt); const g = f.charge ? 0.55 : 0; f.leather.emissiveIntensity += (g - f.leather.emissiveIntensity) * Math.min(1, dt0 * 10); }
+      for (const f of [me, op]) { const K = f.stiff || 12; if (f.air) { f.tw = null; f.x += f.vx * dt; f.vy -= 9.8 * dt; f.y += f.vy * dt; f.tx = f.x; if (f.y <= 0 && f.vy < 0) { f.y = 0; f.air = false; f.tx = f.x + f.vx * 0.12; f.stiff = 8; const g = f.land; f.land = null; g && g(); } } else if (f.lift !== null) f.y += (f.lift + Math.sin(now * 3) * 0.03 - f.y) * Math.min(1, dt * 2.6);
+        f.z += (f.zt - f.z) * Math.min(1, dt * 9); f.root.position.y = f.y; f.root.position.z = f.z;
+        if (f.tw) { const w = f.tw; w.t += dt; f.x = w.a + (f.tx - w.a) * ease(clamp(w.t / w.d)); if (w.t >= w.d) f.tw = null; } else f.x += (f.tx - f.x) * Math.min(1, dt * K * 0.55); f.root.position.x = f.x; f.update(dt); const g = f.charge ? Math.max(0.55, f.charge * 1.2) : 0; f.leather.emissiveIntensity += (g - f.leather.emissiveIntensity) * Math.min(1, dt0 * 10); }
       let bi = 0; for (const f of [me, op]) for (const s of ['L_Foot', 'R_Foot']) { const p = f.pos(s), b = blobs[bi++]; b.position.set(p.x + f.dir * 0.07, 0.006, p.z); b.material.opacity = clamp(1 - (p.y - 0.1) * 3) * 0.85; b.visible = b.material.opacity > 0.02; }
     }
     // trail
     if (tOwner && now < tUntil) { const p = tOwner.pos(tLimb, V()); tq.unshift(p); if (tq.length > TR) tq.length = TR; } else if (tq.length) tq.length = Math.max(0, tq.length - 2);
-    for (let i = 0; i < TR; i++) { const p = tq[Math.min(i, tq.length - 1)], w = 0.055 * (1 - i / TR); if (!p) { tv.fill(0); ta.fill(0); break; } tv.set([p.x, p.y + w, p.z, p.x, p.y - w, p.z], i * 6); ta[i * 2] = ta[i * 2 + 1] = i < tq.length ? 1 - i / Math.max(2, tq.length) : 0; } trailG.attributes.position.needsUpdate = trailG.attributes.a.needsUpdate = true;
+    for (let i = 0; i < TR; i++) { const p = tq[Math.min(i, tq.length - 1)], w = tWide * (1 - i / TR); if (!p) { tv.fill(0); ta.fill(0); break; } tv.set([p.x, p.y + w, p.z, p.x, p.y - w, p.z], i * 6); ta[i * 2] = ta[i * 2 + 1] = i < tq.length ? 1 - i / Math.max(2, tq.length) : 0; } trailG.attributes.position.needsUpdate = trailG.attributes.a.needsUpdate = true;
     // particles
     for (let i = 0; i < N; i++) { const o = P[i]; if (o.l > 0) { o.l -= dt; const d = Math.exp(-o.drag * dt); o.v.multiplyScalar(d); o.v.y -= o.grav * dt; o.p.addScaledVector(o.v, dt); if (o.p.y < 0.01) { o.p.y = 0.01; o.v.y *= -0.35; } const k = clamp(o.l / o.L); pp.set([o.p.x, o.p.y, o.p.z], i * 3); pc.set([o.col.r * 5, o.col.g * 5, o.col.b * 5, k * k], i * 4); ps[i] = o.size * (0.5 + k); } else ps[i] = 0; } for (const n of ['position', 'c', 's']) pg.attributes[n].needsUpdate = true;
     if (ring.visible) { ringT += dt0 * (stop > 0 ? 0.6 : 2.6); ringM.uniforms.t.value = Math.min(1, ringT); ring.quaternion.copy(cam.quaternion); if (ringT >= 1) ring.visible = false; }
     boom.intensity *= Math.exp(-dt0 * 9); ca *= Math.exp(-dt0 * 6); shake *= Math.exp(-dt0 * 6.5); flash *= Math.exp(-dt0 * 9); bar += (barT - bar) * Math.min(1, dt0 * 6);
     // camera
-    const w = wanted(); if (cut === 'snap') { camP.copy(w.p); camL.copy(w.l); fovNow = w.f; cut = 0.5; } else { const k = 1 - Math.exp(-dt0 * 3.2 / Math.max(0.12, cut)); camP.lerp(w.p, k); camL.lerp(w.l, k); fovNow += (w.f - fovNow) * k; }
+    const w = wanted(); if (cut === 'snap') { camP.copy(w.p); camL.copy(w.l); fovNow = w.f; cut = shot === 'film' ? 0.1 : 0.5; } else { const k = 1 - Math.exp(-dt0 * 3.2 / Math.max(0.12, cut)); camP.lerp(w.p, k); camL.lerp(w.l, k); fovNow += (w.f - fovNow) * k; }
     const n = performance.now() / 1000; cam.position.copy(camP).add(V(calm ? 0 : Math.sin(n * 0.9) * 0.02 + Math.sin(n * 2.3) * 0.006, calm ? 0 : Math.sin(n * 1.3) * 0.012, 0)).add(V((Math.sin(n * 61) + Math.sin(n * 37)) * shake * 0.5, (Math.sin(n * 53) + Math.cos(n * 41)) * shake * 0.5, 0)); cam.fov = fovNow; cam.lookAt(lookAt.copy(camL)); cam.rotateZ(Math.sin(n * 47) * shake * 0.25); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-    stage && stage.tick(now);
+    stage && stage.tick(now); const dk = fin.tick(dt, dt0); if (stage) { const m = stage.mood; key.intensity = m.key[1] * 1.5 * (1 + dk * 0.25); hemi.intensity = m.hemi[2] * 1.15 * (1 - dk * 0.7); rimL.intensity = m.rimL[1] * 1.9 * (1 + dk * 0.5); rimR.intensity = m.rimR[1] * 1.9 * (1 + dk * 0.5); scene.environmentIntensity = 0.85 * (1 - dk * 0.55); } post.U.dim.value = dk; post.U.gl.value += (gl - post.U.gl.value) * Math.min(1, dt0 * 10); post.U.xr.value = xrOn ? 1 : 0;
     post.U.time.value = (n * 7) % 10; post.U.ca.value = ca; post.U.flash.value = Math.min(0.6, flash); post.U.bar.value = bar; post.U.focus.value = camP.z; post.U.near.value = cam.near; post.U.far.value = cam.far;
   }
   let mirrorN = 0;
+  const NIGHT = new T.Color(0x01040a);
   function render(out = null) {
     r.info.reset();
+    if (xrOn && stage) { // the radiograph: two bodies on a dark film, nothing else in the room
+      const hid = [stage.group, floor, pts, trail, ring, fin.hidden()[0], ...blobs].map((o) => [o, o.visible]), bg = scene.background, fg = scene.fog; hid.forEach(([o]) => { o.visible = false; }); scene.background = NIGHT; scene.fog = null; r.shadowMap.autoUpdate = false;
+      r.setRenderTarget(post.main); r.clear(); r.render(scene, cam); hid.forEach(([o, v]) => { o.visible = v; }); scene.background = bg; scene.fog = fg; r.shadowMap.autoUpdate = true; post.draw(out); return;
+    }
     if (q > 0 && floor && (still || (mirrorN = 1 - mirrorN))) { // mirror pass, every other frame
-      floor.visible = false; const hid = [pts, trail, ring, ...blobs].map((o) => [o, o.visible]); hid.forEach(([o]) => { o.visible = false; });
+      floor.visible = false; const hid = [pts, trail, ring, ...blobs, ...fin.hidden()].map((o) => [o, o.visible]); hid.forEach(([o]) => { o.visible = false; });
       const c = refl.cam; c.projectionMatrix.copy(cam.projectionMatrix); c.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
       // reflect about y = 0, then flip the image so triangle winding stays right
       const vm = cam.matrixWorldInverse.clone().multiply(FLIP); c.matrixWorldInverse.copy(FLIP).multiply(vm); c.matrixWorld.copy(c.matrixWorldInverse).invert(); c.matrixWorldAutoUpdate = false;
@@ -257,7 +279,7 @@ export async function createArena({ quality = 2, onLost, onPace = null, calm = f
     manual(on = true) { still = on; if (!on) kick(); }, step: (dt) => step(dt), render, shotTo: (n) => { shotTo(n, 0); cut = 'snap'; },
     snap, first: (f) => { firstCb = f; }, holds: (v) => !!(me && op && names[0] === (v.me || 'red') && op.who === v.foe && names[1] === v.foe && stageN === v.stage),
     get me() { return me; }, get op() { return op; },
-    dispose() { dead = true; if (raf) cancelAnimationFrame(raf); io && io.disconnect(); ro && ro.disconnect(); document.removeEventListener('visibilitychange', kick); me && me.dispose(); op && op.dispose(); stage && stage.dispose(); post.dispose(); pm.dispose(); refl.rt.dispose(); r.dispose(); r.forceContextLoss(); canvas.remove(); },
+    dispose() { dead = true; if (raf) cancelAnimationFrame(raf); io && io.disconnect(); ro && ro.disconnect(); document.removeEventListener('visibilitychange', kick); fin.dispose(); me && me.dispose(); op && op.dispose(); stage && stage.dispose(); post.dispose(); pm.dispose(); refl.rt.dispose(); r.dispose(); r.forceContextLoss(); canvas.remove(); },
   };
 }
 export { CAST };

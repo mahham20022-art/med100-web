@@ -20,7 +20,7 @@ import { ICU_QUESTIONS } from '../data/icu/questions.js';
 import { snapshot, write } from '../core/store.js';
 import { createRoom, cancelRoom, peekRoom, joinRoom, startRoom, sendAnswer, watchRoom, heartbeat, goOffline, watchOnline, watchInvites, declineRoom, playerId, reconnect, fetchRunsLive, saveRunLive } from './fight-live.js';
 
-import { BOTS, STAGES, CELL, LOBBY_FOE, FIGHTERS, isFighter, drawnAs, sheet, face, card, poster, stageSrc, scene, big, hpBar, warm } from './stage.js';
+import { BOTS, STAGES, CELL, LOBBY_FOE, FIGHTERS, FINISHER, isFighter, drawnAs, sheet, face, card, poster, stageSrc, scene, big, hpBar, warm } from './stage.js';
 import { withRetest, metBefore, logFight } from './learn.js';
 import { hourCard, tickHour, wireHour } from './fight-hour.js';
 import { can3d, mount, onHit, snap, drop } from './arena3d.js';
@@ -140,6 +140,20 @@ function tick(muted, good) {
   o.type = 'square'; o.frequency.value = good ? 880 : 160;
   g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + (good ? 0.12 : 0.3));
   o.connect(g).connect(a.destination); o.start(t); o.stop(t + 0.35);
+}
+/** Sounds of the final blow: all synthesised. */
+function sfx(muted, kind, p = 1) {
+  const a = !muted && audio(); if (!a) return; const t = a.currentTime;
+  const tone = (type, f0, f1, len, vol, at = 0) => { const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t + at); o.frequency.exponentialRampToValueAtTime(f1, t + at + len); g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(vol, t + at + Math.min(0.03, len / 4)); g.gain.exponentialRampToValueAtTime(0.0001, t + at + len); o.connect(g).connect(a.destination); o.start(t + at); o.stop(t + at + len + 0.05); };
+  const noise = (type, f0, f1, len, vol, q = 1, rise = 0.2) => { const n = a.createBufferSource(), b = a.createBuffer(1, a.sampleRate * len, a.sampleRate), d = b.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1; const f = a.createBiquadFilter(), g = a.createGain(); n.buffer = b; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + len * rise); g.gain.exponentialRampToValueAtTime(0.0001, t + len); n.connect(f).connect(g).connect(a.destination); n.start(t); };
+  if (kind === 'charge0') { tone('sine', 62, 40, 1.4, 0.35 * p); noise('lowpass', 160, 60, 1.4, 0.2, 1, 0.1); }
+  else if (kind === 'charge') { tone('sawtooth', 90, 880, 1.15, 0.05); tone('sine', 180, 1760, 1.15, 0.09); noise('bandpass', 700, 4200, 1.15, 0.05, 6, 0.9); }
+  else if (kind === 'zap') { for (let i = 0; i < 6; i++) tone('square', 1500 - i * 160, 90, 0.07, 0.05, i * 0.075); noise('highpass', 2600, 900, 0.7, 0.12, 1, 0.03); }
+  else if (kind === 'whoosh') noise('bandpass', 260, 1700, 0.5, 0.28 * p, 1.4, 0.55);
+  else if (kind === 'slash') { noise('highpass', 5200, 1800, 0.24, 0.2 * p, 1, 0.08); tone('triangle', 3400, 1200, 0.22, 0.05 * p); }
+  else if (kind === 'hush') tone('sine', 1240, 1230, 1.1, 0.03);
+  else if (kind === 'xray') { tone('sine', 58, 34, 1.1, 0.8); tone('sine', 1960, 1950, 0.9, 0.035, 0.05); noise('lowpass', 900, 90, 0.9, 0.22, 1, 0.02); }
+  else if (kind === 'land') { tone('sine', 96, 34, 0.32, 0.8 * Math.min(1, p)); noise('lowpass', 700, 120, 0.26, 0.3, 1, 0.03); try { if (navigator.vibrate) navigator.vibrate(35); } catch { /* none */ } }
 }
 function call(text, muted) {
   if (muted || !('speechSynthesis' in window)) return;
@@ -430,7 +444,7 @@ export function renderFight(root) {
         <p class="fx-small">Your best round this week, against everyone. Countries too.</p>
         <label class="fx-toggle"><input type="checkbox" id="fx-board" ${prof.board === false ? '' : 'checked'}> Show my name and flag on the board</label></section>
       <button class="fx-mute" id="fx-mute">${muted ? 'Sound off' : 'Sound on'}</button>
-      <p class="fx-small">A right answer scores 100, plus up to 100 for speed. Only live players are people. Pixel, Cortex and Omega are bots, and marked as bots.</p><p class="fx-small" style="opacity:.6">Rounds v45</p>`;
+      <p class="fx-small">A right answer scores 100, plus up to 100 for speed. Only live players are people. Pixel, Cortex and Omega are bots, and marked as bots.</p><p class="fx-small" style="opacity:.6">Rounds v46</p>`;
   }
 
   // ---- the cabinet: HUD + stage + overlay text ----
@@ -513,9 +527,24 @@ export function renderFight(root) {
     }).join('')}</section>`;
   }
 
+  // ---- the final blow: a short film over the whole screen, then the result ----
+  let cine = false, filmed = 0;
+  // The page's entrance animation leaves a transform behind, which would trap a fixed element inside the page.
+  const pageStill = (v) => { const m = root.closest('main'); if (m) m.style.animation = v; };
+  function film() {
+    const { win } = outcome(mine, opp.answers), who = win ? mineF() : foe(), no = fightNo;
+    view = { foe: foe(), stage: STAGE, scene: 'finish', win, key: `f${fightNo}fin`, say: (t) => { call(t, muted); const s = root.querySelector('#fin-say'); if (s) s.textContent = t; },
+      done: () => { if (!cine || no !== fightNo) return; const x = root.querySelector('#cb-text'); if (x) x.innerHTML = big(win ? 'K.O.' : 'Defeat'); const f = root.querySelector('.fin'); if (f) f.classList.add('over'); boom(muted); setTimeout(() => endFilm(no), 1500); } };
+    return `<div class="fin ${win ? 'win' : 'lose'}" id="fx-fin" role="button" tabindex="0" aria-label="Final blow. Tap to skip.">
+      <div class="cb x3 gl on3d cine"><div class="cb-3d"></div><div class="cb-text" id="cb-text"></div></div>
+      <div class="fin-name"><small>${esc(win ? me().nick : opp.nick)}</small><b>${FINISHER[who] || ''}</b></div><p id="fin-say" aria-hidden="true"></p><span class="fin-skip">Tap to skip</span></div>`;
+  }
+  function endFilm(no = fightNo) { if (!cine || no !== fightNo) return; cine = false; try { speechSynthesis.cancel(); } catch { /* none */ } if (phase === 'result') { window.scrollTo(0, 0); draw(); } }
+
   function result() {
+    if (cine) return film();
     const { a, b, win, draw: even } = outcome(mine, opp.answers), n = mine.filter((x) => x.c).length, avg = mine.reduce((t, x) => t + x.t, 0) / Math.max(1, mine.length) / 1000;
-    view = { foe: foe(), stage: STAGE, scene: even ? 'idle' : 'end', win, key: `f${fightNo}end` };
+    view = { foe: foe(), stage: STAGE, scene: even ? 'idle' : filmed === fightNo ? 'after' : 'end', win, key: `f${fightNo}end` };
     const line = even ? `Level with ${esc(opp.nick)}.` : opp.live ? (win ? `You beat ${esc(opp.nick)} live.` : `${esc(opp.nick)} wins this one.`) : opp.friend ? (win ? `You beat ${esc(opp.nick)}'s run.` : `${esc(opp.nick)}'s run wins this one.`) : win ? `You beat ${esc(opp.nick)}.` : `${esc(opp.nick)} wins this one.`;
     return `${cabinet({ myPts: a, oppPts: b, poseMe: even ? 'idle' : win ? 'win' : 'ko', poseOpp: even ? 'idle' : win ? 'ko' : 'win', text: even ? 'Draw' : win ? 'K.O.' : 'Defeat', fx: even ? 'end' : win ? 'end shake flash ko' : 'end lost', extra: '' })}
       <div id="fx-inv">${invitesHtml()}</div>
@@ -534,7 +563,7 @@ export function renderFight(root) {
   let view = null, acted = '', fightNo = 0;
   function draw() {
     // No bottom bar during a fight: it sat over the Next button and one stray tap ended the match.
-    document.body.classList.toggle('in-fight', phase === 'intro' || phase === 'intro2' || phase === 'fight');
+    document.body.classList.toggle('in-fight', phase === 'intro' || phase === 'intro2' || phase === 'fight' || cine); document.body.classList.toggle('in-film', cine); if (cine) pageStill('none');
     if (phase === 'lobby' && !hb) setTimeout(startPresence, 0);
     root.innerHTML = `<div class="fx">${phase === 'lobby' ? lobby() : phase === 'room' ? roomScreen() : phase === 'intro' ? intro(1) : phase === 'intro2' ? intro(2) : phase === 'fight' ? arena() : result()}</div>`;
     wire();
@@ -664,7 +693,7 @@ export function renderFight(root) {
     order = opp.qids.map((k) => shuffle(byId.get(k).options.map((_, n) => n))); qs = arrange(opp.qids, order);
     i = 0; mine = []; pending = []; picked = null; saved = null; finishCalled = false; oppHere = true; goneAt = 0; nextAt = 0; roundAt = 0;
     if (opp.live) liveClock();
-    fightNo++; phase = 'intro'; window.scrollTo(0, 0); draw(); boom(muted); call('Round one. Fight!', muted);
+    fightNo++; cine = false; phase = 'intro'; window.scrollTo(0, 0); draw(); boom(muted); call('Round one. Fight!', muted);
     const no = fightNo, bell = () => { if (phase !== 'intro' || no !== fightNo) return; phase = 'intro2'; draw(); boom(muted); setTimeout(() => { if (phase === 'intro2' && no === fightNo) { phase = 'fight'; draw(); startClock(); remember(); } }, 1000); };
     skipVs = bell; setTimeout(bell, 2800);
   }
@@ -691,21 +720,24 @@ export function renderFight(root) {
     logFight(qs.map((q, k) => ({ qid: qKey(q), d: q.difficulty === 'Foundational' ? 0 : q.difficulty === 'Intermediate' ? 1 : 2, c: mine[k] && mine[k].c ? 1 : 0 })), STAGE, seenAtStart);
     save(prof); recordActivity();
     track(`fight/${win ? 'win' : even ? 'draw' : 'lose'}/${opp.live ? 'live' : opp.friend ? 'friend' : 'lv' + (tier + 1)}${opp.bot ? '-' + opp.bot : ''}`);
+    const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    cine = !even && !calm && can3d() && !!root.querySelector('.cb.on3d'); if (cine) { filmed = fightNo; const no = fightNo; setTimeout(() => endFilm(no), 11000); setTimeout(() => { if (cine && no === fightNo && !root.querySelector('.cine canvas')) { filmed = 0; endFilm(no); } }, 1500); }
     phase = 'result'; endRoom(); window.scrollTo(0, 0); draw();
-    if (win) boom(muted);
+    if (win && !cine) boom(muted);
     // Only fresh question sets are saved as runs: replaying a recorded run and saving it again
     // is how the same five questions kept coming back.
     // Replays (recorded runs, friend challenges) still count on the board, but are not kept as opponents.
     if (prof.nick && prof.country) {
       await Promise.all(pending).catch(() => {});
       saved = await saveRun({ uid: PLAYER().uid, nick: prof.nick, country: prof.country, tier: opp.live ? (opp.lvl | 0) : tier, qids: qs.map(qKey), answers: mine.map(({ c, t, h }) => ({ c, t, h })), score: a, f: mineF(), replay: true, board: prof.board !== false });
-      if (phase === 'result') draw();
+      if (phase === 'result' && !cine) draw();
     }
   }
 
   const hourTick = setInterval(() => tickHour(root), 20000);
   function wire() {
     wireHour(root);
+    const fin = root.querySelector('#fx-fin'); if (fin) fin.onclick = () => { track('fight/finisher-skip'); endFilm(); };
     const $ = (s) => root.querySelector(s);
     $('#fx-board') && ($('#fx-board').onchange = (e) => { prof.board = e.target.checked; save(prof); track(prof.board ? 'fight/board-on' : 'fight/board-off'); });
     $('#fx-mute') && ($('#fx-mute').onclick = () => { muted = !muted; prof.muted = muted; save(prof); draw(); });
@@ -810,8 +842,8 @@ export function renderFight(root) {
     }
   }, { signal: taps.signal });
 
-  onHit((p) => thud(muted, p));
+  onHit((p, kind) => (kind ? sfx(muted, kind, p) : thud(muted, p)));
   const live = liveFight();
   if (live) { try { resume(live); } catch (e) { console.warn('[fight] resume', e); endRoom(); phase = 'lobby'; draw(); } } else draw();
-  return () => { clearInterval(hourTick); drop(); onHit(null); remember(); taps.abort(); window.removeEventListener('online', onNet); if (liveTick) clearInterval(liveTick); document.body.classList.remove('in-fight'); document.removeEventListener('visibilitychange', onVis); stop(); leaveRoom(); stopPresence(); goOffline().catch(() => {}); phase = 'gone'; try { speechSynthesis.cancel(); } catch { /* none */ } };
+  return () => { cine = false; pageStill(''); clearInterval(hourTick); drop(); onHit(null); remember(); taps.abort(); window.removeEventListener('online', onNet); if (liveTick) clearInterval(liveTick); document.body.classList.remove('in-fight', 'in-film'); document.removeEventListener('visibilitychange', onVis); stop(); leaveRoom(); stopPresence(); goOffline().catch(() => {}); phase = 'gone'; try { speechSynthesis.cancel(); } catch { /* none */ } };
 }

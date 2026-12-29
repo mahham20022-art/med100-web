@@ -105,6 +105,33 @@ def winclip():
     for i,t in enumerate(ph):
         for b,a in((4,-.08),(5,-.16)): Q[i,b]=(R.from_rotvec([a,0,0])*R.from_quat(Q[i,b])).as_quat()
     return p,Q
+def author(keys,n,guard=('14_01',702)):
+    # a move written by hand on a planted guard: hips, spine and arms follow keyframes, the engine keeps the feet down
+    p0,Q0=bvhclip(guard[0],guard[1],guard[1]+1);T=n/30;ts=[k[0] for k in keys];P=np.zeros((n+1,3));Q=np.zeros((n+1,22,4))
+    ix=BN.index
+    for i in range(n+1):
+        t=i/30;j=max(0,min(len(ts)-2,np.searchsorted(ts,t,side='right')-1));w=min(1,max(0,(t-ts[j])/(ts[j+1]-ts[j])));w=w*w*(3-2*w);a,b=keys[j][1],keys[j+1][1]
+        g=lambda k,d:np.array(a.get(k,d),float)*(1-w)+np.array(b.get(k,d),float)*w
+        P[i]=p0[0]+g('hip',[0,0,0]);Q[i]=Q0[0]
+        pitch,yaw,roll=g('spine',[0,0,0]);head=g('head',[0,0,0])
+        for bn,k in(('Pelvis',.25),('Spine',.5),('Spine1',.75),('Spine2',1),('Neck',1),('Head',1)):
+            r=R.from_euler('yxz',[yaw*k,pitch*k,roll*k])
+            if bn=='Head': r=r*R.from_euler('yxz',[head[1],head[0],head[2]])
+            Q[i,ix(bn)]=(r*R.from_quat(Q0[0,ix(bn)]*.0+[0,0,0,1])).as_quat()
+        for s in S:
+            x=1 if s=='L' else -1;up=u(g(s+'u',[x*.3,-.85,.35]));fo=u(g(s+'f',[-x*.15,.8,.6]));b0=ix(s+'_UpperArm');body=R.from_euler('yxz',[yaw,pitch,roll])
+            up=body.apply(up);fo=body.apply(fo)
+            Q[i,b0-1]=(body*R.from_rotvec([0,0,x*g('shrug',0.)])).as_quat()
+            Q[i,b0]=arc(bp(f'{s}_Forearm')-bp(f'{s}_UpperArm'),up).as_quat();Q[i,b0+1]=arc(bp(f'{s}_Hand')-bp(f'{s}_Forearm'),fo).as_quat();Q[i,b0+2]=arc(bp(f'{s}_Finger2')-bp(f'{s}_Hand'),fo).as_quat()
+    return P,Q
+_lo=lambda **k:k
+BACK=_lo(hip=[0,-.09,-.10],spine=[-.10,0,0],Lu=[.45,-.55,-.7],Lf=[-.25,.1,1],Ru=[-.45,-.55,-.7],Rf=[.25,.1,1])
+SHOVE=[(0,{}),(.35,BACK),(.55,dict(BACK,hip=[0,-.10,-.11])),(.75,BACK),(.87,_lo(hip=[0,-.13,.24],spine=[.24,0,0],Lu=[.10,.02,1],Lf=[-.05,.06,1],Ru=[-.10,.02,1],Rf=[.05,.06,1])),(1.15,_lo(hip=[0,-.12,.22],spine=[.22,0,0],Lu=[.12,.0,1],Lf=[-.05,.08,1],Ru=[-.12,.0,1],Rf=[.05,.08,1])),(1.6,{})]
+UPR=_lo(hip=[0,.02,-.05],spine=[-.26,0,0],head=[.15,0,0],shrug=.35,Lu=[.35,.95,.12],Lf=[-.3,1,-.15],Ru=[-.35,.95,.12],Rf=[.3,1,-.15])
+DOWN=_lo(hip=[0,-.36,.16],spine=[.72,0,0],head=[-.35,0,0],Lu=[.2,-.35,.9],Lf=[-.05,-.5,.85],Ru=[-.2,-.35,.9],Rf=[.05,-.5,.85])
+SLAM=[(0,{}),(.45,UPR),(.8,dict(UPR,hip=[0,.03,-.07])),(.93,DOWN),(1.45,dict(DOWN,hip=[0,-.35,.16])),(2.0,{})]
+LIFT=[(0,{}),(.4,_lo(hip=[0,-.05,.02],spine=[-.04,.25,0],Ru=[-.15,-.15,1],Rf=[0,.3,1],Lu=[.75,-.65,-.2],Lf=[.35,-.6,.6])),(1.0,_lo(hip=[0,-.03,-.03],spine=[-.16,.25,0],Ru=[-.12,.5,.85],Rf=[0,.85,.5],Lu=[.85,-.4,-.2],Lf=[.5,-.35,.7])),(1.5,_lo(hip=[0,-.03,-.04],spine=[-.18,.25,0],Ru=[-.12,.55,.8],Rf=[0,.9,.45],Lu=[.85,-.35,-.2],Lf=[.5,-.3,.7])),(1.64,_lo(hip=[0,-.18,.12],spine=[.3,.1,0],Ru=[-.12,-.45,.9],Rf=[0,-.75,.65],Lu=[.6,-.7,-.4],Lf=[.3,-.7,.4])),(2.0,_lo(hip=[0,-.16,.1],spine=[.26,.1,0],Ru=[-.12,-.45,.9],Rf=[0,-.7,.7],Lu=[.6,-.7,-.4],Lf=[.3,-.7,.4])),(2.5,{})]
+DAZED=[(k*.3,_lo(hip=[.045*np.sin(a),-.05-.012*np.cos(2*a),.03*np.cos(a)],spine=[.16+.13*np.cos(a),.1*np.sin(a),.13*np.sin(a)],head=[.3+.12*np.cos(a+.7),.22*np.sin(a-.6),.16*np.sin(a-.8)],Lu=[.22,-1,.05+.12*np.cos(a)],Lf=[.05,-1,.3],Ru=[-.22,-1,.05-.1*np.cos(a)],Rf=[-.05,-1,.26])) for k in range(9) for a in [k/8*2*np.pi]]
 C={
  'guard':bvhclip('144_05',540,541),
  'low':bvhclip('14_01',702,703),
@@ -117,7 +144,10 @@ C={
  'takeA':take('13_17',8,770),'takeB':take('14_01',40,690),'takeC':take('13_18',150,560),
  'slip':bvhclip('13_18',142,174),'duck':bvhclip('17_10',178,197),'reel':bvhclip('13_18',189,212),
  'walk':(lambda c:(c[0]*[1,1,0],c[1]))(qclip('Walk_Loop')),'fall2':qclip('Death01',0,1.75),
- 'win':winclip(),'hips':rbclip('m_idle_angry_01',400,520)}
+ 'win':winclip(),'hips':rbclip('m_idle_angry_01',400,520),
+ # finishers
+ 'butter':bvhclip('88_06',0,46,fwd=('RightFoot',20)),'flipk':bvhclip('87_04',18,53),'jkick':bvhclip('90_06',88,134,fwd=('LeftFoot',111)),
+ 'shove':author(SHOVE,48),'slam':author(SLAM,60),'lift':author(LIFT,75),'dazed':author(DAZED,72)}
 if __name__=='__main__':
     import struct
     sel=sys.argv[2:] or list(C);hd=[];buf=b''

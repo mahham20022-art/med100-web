@@ -12,7 +12,7 @@ function get(onFail) {
   if (!loading) loading = (async () => {
     const m = await import('./arena/engine.js'), weak = (navigator.deviceMemory && navigator.deviceMemory < 4) || (navigator.hardwareConcurrency || 8) < 5;
     const a = await m.createArena({ quality: plain ? 0 : weak ? 1 : 2, calm: calm(), onPace: (n) => track('fight/fps-' + (n >= 52 ? '60' : n >= 38 ? '45' : n >= 25 ? '30' : 'under-25')), onLost: () => { drop(); failed = true; onFail && onFail(); } });
-    a.setSound((p) => sound && sound(p)); arena = a; loading = null; return a;
+    a.setSound((p, kind) => sound && sound(p, kind)); arena = a; loading = null; return a;
   })().catch((e) => { loading = null; failed = true; console.warn('[arena] 3D not available', e && e.message); throw e; });
   return loading;
 }

@@ -15,6 +15,8 @@ const RIVALS = ['cobalt', 'green', 'violet'];
 /** The four doctors a player can be. */
 export const FIGHTERS = [['red', 'Man, dark hair, red gloves'], ['violet', 'Woman, ponytail, purple gloves'], ['green', 'Man, surgical cap, green gloves'], ['cobalt', 'Man, grey beard, blue gloves']];
 export const isFighter = (f) => FIGHTERS.some(([k]) => k === f);
+/** The last blow of each fighter: our own names, all from the ward. */
+export const FINISHER = { red: 'Code Red', violet: 'Butterfly Needle', green: 'Final Cut', cobalt: 'Old School', pixel: 'Hard Reset', cortex: 'Action Potential', omega: 'Meltdown' };
 /** Who an opponent is drawn as: their own choice, or one picked from their name that is not mine. */
 export const drawnAs = (f, name, mine) => { if (isFighter(f)) return f; const w = rivalOf(name); return w === mine ? RIVALS.find((x) => x !== mine) : w; };
 /** The same name always gets the same fighter. */
