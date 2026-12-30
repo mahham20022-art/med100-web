@@ -10,6 +10,7 @@
 // bot, and the screen says so. Runs, live rooms and who's online go through
 // The Tract's edge server (fight-live.js; no Firebase). If it is unreachable,
 // the fight still works against the bot and nothing is saved.
+import { dailyState } from './daily-state.js';
 import { state } from '../state.js';
 import { recordActivity } from '../core/activity.js';
 import { esc } from '../core/dom.js';
@@ -398,15 +399,27 @@ export function renderFight(root) {
   // My record so far. Right answers and time are counted from v43 on.
   const record = () => ({ w: prof.wins | 0, p: prof.ans ? Math.round(prof.right / prof.ans * 100) : null, t: prof.ans ? Math.round(prof.ms / prof.ans / 100) / 10 : null });
 
+  // What still has to happen before a locked level opens.
+  const toOpen = (k) => {
+    if (k > prof.tier + 1) return `Opens after ${RANKS[k - 1]}`;
+    const n = Math.max(1, UP[prof.tier] - (prof.stars | 0));
+    return prof.tier === 0 ? `${n} more win${n > 1 ? 's' : ''} at ${RANKS[0]} to open` : `${n} more star${n > 1 ? 's' : ''} at ${RANKS[prof.tier]} to open`;
+  };
   function ladder() {
     return `<div class="fx-levels" role="radiogroup" aria-label="Choose your level">${RANKS.map((r, k) => {
       const locked = k > prof.tier, top = k === prof.tier;
-      return `<button class="fx-lv${k === rank ? ' now' : ''}${k < prof.tier ? ' done' : ''}${locked ? ' locked' : ''}" data-rank="${k}" role="radio" aria-checked="${k === rank}" ${locked ? 'aria-disabled="true"' : ''}>
-      <span class="lv-n">LV${k + 1}</span><span class="lv-t"><b>${r}</b><small>${LEVELS[k].blurb} · ${LEVELS[k].secs}s</small></span>
-      ${locked ? '<span class="lv-lock" aria-label="Locked">🔒</span>' : top ? `<span class="lv-stars" aria-label="${prof.stars | 0} stars">${k === TOP ? `★ ${prof.stars | 0}` : starLine(prof.stars | 0, UP[prof.tier])}</span>` : '<span class="lv-ok">✓</span>'}</button>`;
+      return `<button class="fx-lv${k === rank ? ' now' : ''}${k < prof.tier ? ' done' : ''}${locked ? ' locked' : ''}${k === prof.tier + 1 ? ' next' : ''}" data-rank="${k}" role="radio" aria-checked="${k === rank}" ${locked ? 'aria-disabled="true"' : ''}>
+      <span class="lv-n">LV${k + 1}</span><span class="lv-t"><b>${r}</b><small>${LEVELS[k].blurb} · ${LEVELS[k].secs}s</small>${locked ? `<em class="lv-need">${toOpen(k)}</em>` : ''}</span>
+      ${locked ? (k === prof.tier + 1 ? `<span class="lv-pips" aria-hidden="true">${Array.from({ length: UP[prof.tier] }, (_, n) => `<i class="${n < (prof.stars | 0) ? 'on' : ''}"></i>`).join('')}</span>` : '<span class="lv-lock" aria-label="Locked">🔒</span>') : top ? `<span class="lv-stars" aria-label="${prof.stars | 0} stars">${k === TOP ? `★ ${prof.stars | 0}` : starLine(prof.stars | 0, UP[prof.tier])}</span>` : '<span class="lv-ok">✓</span>'}</button>`;
     }).join('')}</div>`;
   }
 
+  function dailyCard(from = '') {
+    const s = dailyState(), days = s.run > 1 ? `${s.run} days in a row` : '';
+    return s.done
+      ? `<a class="fx-day done" href="#/daily"><span><b>Daily Round #${s.number}</b><small>${s.marks}${s.done.rank ? ` · #${s.done.rank} today` : ''}${days ? ` · ${days}` : ''}</small></span><i>Board</i></a>`
+      : `<a class="fx-day" href="#/daily"${from ? ` data-from="${from}"` : ''}><span><b>Daily Round #${s.number}</b><small>${days ? `${days}. Today is still open.` : '5 questions, the same for everyone. One try.'}</small></span><i class="go">Start</i></a>`;
+  }
   function lobby() {
     const need = !prof.nick || !prof.country;
     const hf = LOBBY_FOE[rank] === mineF() ? 'red' : LOBBY_FOE[rank];
@@ -428,7 +441,7 @@ export function renderFight(root) {
       <div class="fx-pickrow" role="radiogroup" aria-label="Your fighter"><span>Your fighter</span>${FIGHTERS.map(([k, t]) => `<button class="fx-pick ${k}" data-f="${k}" role="radio" aria-checked="${k === mineF()}" aria-label="${t}"><i style="background-image:url(${card(k)})"></i></button>`).join('')}</div>
       <div class="fx-go"><button class="fx-play" id="fx-play">Play</button>
         <p class="fx-who" id="fx-who">${whoHtml()}</p>
-        <a class="fx-day" href="#/daily"><b>Daily Round #${Math.floor(Date.now() / 864e5) - 20810}</b><span>Same 5 questions for everyone. One try.</span></a>
+        ${dailyCard()}
         ${hourCard()}</div>
       <h2 class="fx-tag">Challenge doctors and medical students worldwide. Five questions, one opponent.</h2>
       ${need ? '' : `<section class="panel fx-card"><div class="fx-me"><span class="fx-flag">${flag(prof.country)}</span><div><strong>${esc(prof.nick)}</strong><small>${RANKS[prof.tier]} · ${prof.tier === TOP ? '★ ' + (prof.stars | 0) : starLine(prof.stars | 0, UP[prof.tier])} · ${prof.wins | 0} wins</small></div><button class="btn btn-ghost btn-sm" id="fx-edit">Edit</button></div></section>`}
@@ -444,7 +457,7 @@ export function renderFight(root) {
         <p class="fx-small">Your best round this week, against everyone. Countries too.</p>
         <label class="fx-toggle"><input type="checkbox" id="fx-board" ${prof.board === false ? '' : 'checked'}> Show my name and flag on the board</label></section>
       <button class="fx-mute" id="fx-mute">${muted ? 'Sound off' : 'Sound on'}</button>
-      <p class="fx-small">A right answer scores 100, plus up to 100 for speed. Only live players are people. Pixel, Cortex and Omega are bots, and marked as bots.</p><p class="fx-small" style="opacity:.6">Rounds v46</p>`;
+      <p class="fx-small">A right answer scores 100, plus up to 100 for speed. Only live players are people. Pixel, Cortex and Omega are bots, and marked as bots.</p><p class="fx-small" style="opacity:.6">Rounds v47</p>`;
   }
 
   // ---- the cabinet: HUD + stage + overlay text ----
@@ -505,7 +518,7 @@ export function renderFight(root) {
           if (picked !== null) cls = k === q.correct ? ' right' : k === picked ? ' wrong' : ' dim';
           return `<button class="fx-opt${cls}" data-k="${k}" ${picked !== null ? 'disabled' : ''}><span class="fx-key">${'ABCD'[k]}</span>${esc(o)}</button>`;
         }).join('')}</div>
-        ${picked !== null ? `${again(q)}<p class="fx-expl">${esc(brief(q.explanation))}${brief(q.explanation).length < String(q.explanation || '').trim().length ? ' <small>Full explanation after the fight.</small>' : ''}</p><button class="btn btn-primary" id="fx-next" ${oa ? '' : 'disabled'}>${!oa ? `Waiting for ${esc(opp.nick)}…` : last ? 'See the result' : 'Next round'}</button>` : ''}
+        ${picked !== null ? `${again(q)}<div class="fx-fb"><p class="fx-expl">${esc(brief(q.explanation))}${brief(q.explanation).length < String(q.explanation || '').trim().length ? ' <small>Full explanation after the fight.</small>' : ''}</p><button class="btn btn-primary" id="fx-next" ${oa ? '' : 'disabled'}>${!oa ? `Waiting for ${esc(opp.nick)}…` : last ? 'See the result' : 'Next round'}</button></div>` : ''}
       </section>
       <button class="fx-quit" id="fx-quit">Leave the fight</button>`;
   }
@@ -555,6 +568,7 @@ export function renderFight(root) {
       ${starNote ? `<p class="fx-star">${starNote}</p>` : ''}
       <button class="btn btn-primary" id="fx-share">Challenge a friend</button>
       <p class="fx-small" id="fx-sharemsg" aria-live="polite">${esc(shareMsg)}</p>
+      ${dailyState().done ? '' : dailyCard('result')}
       <button class="btn btn-ghost" id="fx-lobby">Change opponent</button>
       <p class="fx-small">${saved === true ? 'Your score counts on the high-score board.' : saved === false ? 'Your score could not be saved this time.' : ''} <a href="#/board">High scores</a></p></section>${review()}`;
   }
@@ -737,6 +751,7 @@ export function renderFight(root) {
   const hourTick = setInterval(() => tickHour(root), 20000);
   function wire() {
     wireHour(root);
+    root.querySelectorAll('.fx-day').forEach((a) => a.addEventListener('click', () => track(a.dataset.from ? 'fight/daily-from-result' : 'fight/daily-from-lobby')));
     const fin = root.querySelector('#fx-fin'); if (fin) fin.onclick = () => { track('fight/finisher-skip'); endFilm(); };
     const $ = (s) => root.querySelector(s);
     $('#fx-board') && ($('#fx-board').onchange = (e) => { prof.board = e.target.checked; save(prof); track(prof.board ? 'fight/board-on' : 'fight/board-off'); });

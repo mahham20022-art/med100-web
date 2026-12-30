@@ -7,6 +7,7 @@ import { packGrid } from '../core/pack.js';
 import { familyHtml } from './family.js';
 import { state, subscribe } from '../state.js';
 import { computeStreaks } from '../core/streaks.js';
+import { dailyState } from './daily-state.js';
 import { dailyStreak, activeDates } from '../core/activity.js';
 import { icuTopicLabel } from '../data/icu/topics.js';
 import { getDay, getDayByTopicId } from '../data/curriculum.js';
@@ -159,10 +160,11 @@ const FX_RANKS = ['Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5'];
 function dailyRow() {
   const day = Math.floor(Date.now() / 864e5), n = day - 20811 + 1;
   let done = null; try { const d = JSON.parse(localStorage.getItem('med100_daily') || 'null'); if (d && d.day === day) done = d; } catch { /* private mode */ }
+  const { run } = dailyState();
   const sq = done ? [...(done.marks || '')].map((c) => (c === '1' ? '🟩' : '🟥')).join('') : '';
   return done
-    ? `<a class="arena-daily done" href="#/daily"><span><b>Daily Round #${n}</b><small>${sq} ${done.rights}/5${done.rank ? ` · #${done.rank} today` : ''}</small></span><span aria-hidden="true">Board ›</span></a>`
-    : `<button class="btn btn-signal arena-daily-go" data-go="/daily">Today’s Daily Round #${n} <span aria-hidden="true">→</span></button><p class="arena-daily-note">Same 5 questions for every doctor today. One try.</p>`;
+    ? `<a class="arena-daily done" href="#/daily"><span><b>Daily Round #${n}</b><small>${sq} ${done.rights}/5${done.rank ? ` · #${done.rank} today` : ''}${run > 1 ? ` · ${run} days in a row` : ''}</small></span><span aria-hidden="true">Board ›</span></a>`
+    : `<button class="btn btn-signal arena-daily-go" data-go="/daily">Today’s Daily Round #${n} <span aria-hidden="true">→</span></button><p class="arena-daily-note">${run > 1 ? `${run} days in a row. Today is still open.` : 'Same 5 questions for every doctor today. One try.'}</p>`;
 }
 // A six-second bout from today's arena, silent and looping; the still stays for data savers and reduced motion.
 function liveClip(n) {

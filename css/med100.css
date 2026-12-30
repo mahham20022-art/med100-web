@@ -1281,7 +1281,8 @@ input[type=range]{width:100%;accent-color:var(--signal)}
 .fx-play{display:block;width:100%;min-height:66px;border:0;border-radius:16px;background:linear-gradient(#f0503c,#c9301f);color:#fff;font:italic 800 36px/1 Arena,Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;box-shadow:0 14px 28px -12px rgba(201,48,31,.75),inset 0 1px rgba(255,255,255,.35)}
 .fx-play:active:not(:disabled){transform:scale(.985)}.fx-play:disabled{opacity:.6}.fx-play:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .fx-who{display:flex;gap:8px;align-items:center;justify-content:center;margin:0;font-size:14px;line-height:1.4;color:var(--ink-3);text-align:center}.fx-who .fx-dot{flex:none;margin:0}
-.fx-day{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:8px 16px;border-radius:14px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--ink);text-decoration:none}.fx-day b{font-size:15px;white-space:nowrap}.fx-day span{font-size:12.5px;color:var(--muted);text-align:right;line-height:1.35}
+.fx-day{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:10px 12px 10px 16px;border-radius:14px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--ink);text-decoration:none;text-align:left}.fx-day b{display:block;font-size:15.5px}.fx-day small{display:block;margin-top:2px;font-size:13px;color:var(--muted);line-height:1.4}
+.fx-day i{flex:none;font-style:normal;font-weight:600;font-size:14.5px;line-height:1;padding:12px 16px;border-radius:10px;color:var(--muted)}.fx-day i.go{background:var(--ink);color:#fff}
 .fx-tag{font-size:17px;line-height:1.4;font-weight:600;margin:0 0 16px;letter-spacing:-.01em}
 .fx-bots-h:first-child{margin-top:0}.fx-onl-card .btn-primary{width:100%;margin-top:12px}
 .fx .fx-card+.fx-card{margin-top:14px}
@@ -1387,3 +1388,18 @@ input[type=range]{width:100%;accent-color:var(--signal)}
 .fin .cb-text{padding-bottom:6%!important}.fin .cb-text .hx{font-size:clamp(84px,30vw,190px)!important;animation-delay:0s!important}
 .fin.over .fin-name,.fin.over .fin-skip,.fin.over #fin-say{opacity:0;transition:opacity .3s;animation:none}
 body.in-film{overflow:hidden}body.in-film .app-header,body.in-film .bottom-nav{visibility:hidden}
+.lv-need{display:block;margin-top:3px;font-style:normal;font-weight:600;font-size:13px;line-height:1.35;color:var(--ink)}
+.fx-lv.locked{opacity:1;filter:none;background:transparent;border-style:dashed}.fx-lv.locked .lv-n{background:var(--paper-3);color:var(--muted);box-shadow:none}.fx-lv.locked .lv-lock{opacity:.55}.fx-lv.locked:not(.next) .lv-need{color:var(--muted);font-weight:500}
+.fx-lv .lv-pips{margin-left:auto}
+.dr-run{margin:12px 0 16px;text-align:center}.dr-run p{margin:8px 0 0;font-size:14px;color:#e9ecf5}.dr-days{display:flex;justify-content:center;gap:10px}.dr-days span{display:grid;justify-items:center;gap:5px;font-size:12px;color:#a8b0d0}.dr-days i{width:22px;height:22px;border-radius:7px;background:#232a4d}.dr-days .on i{background:#ffd25a}.dr-days .now i{box-shadow:0 0 0 2px #0b0f24,0 0 0 3.5px #8f9ac8}
+/* After an answer the explanation and the next button stay in view, whatever the length of the question */
+.fx-fb .btn{width:100%}
+@media (max-width:899px){
+body.in-fight .app-header{display:none}body.in-fight{padding-top:env(safe-area-inset-top,0px)}
+.fx-opts:has(.right) .dim{display:none}
+.fx-q .fx-fb{position:sticky;bottom:0;margin:12px -18px -18px;padding:2px 18px calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--surface) 14px);border-radius:0 0 var(--r-xl) var(--r-xl)}
+.dr .fx-q .fx-fb{padding-top:14px;background:linear-gradient(transparent,#fffdf8 14px)}
+.fx-q .fx-expl{color:var(--ink)}
+}
+@media (max-width:899px) and (max-height:760px){.cb.x3:not(.fx-hero):not(.end):not(.cine){aspect-ratio:1.7}.cb.x3 .cb-combo{bottom:37%}}
+.dr .dr-more{margin-top:14px}
