@@ -112,7 +112,7 @@ export async function createArena({ quality = 2, onLost, onPace = null, calm = f
 
   // ---- choreography ----
   let hurt = null, hurtP = 0, now = 0, q0 = [], shake = 0, stop = 0, ca = 0, slow = 1, slowT = 1, flash = 0, bar = 0, barT = 0, shot = null, shotAt = 0, dust = 0;
-  let rt = 0, rq = [], fin = null, cine = null, cineAt = 0, ended = false, hooks = {}, xrOn = false, gl = 0, tWide = 0.055;
+  let rt = 0, rq = [], fin = null, cine = null, cineAt = 0, ended = false, hooks = {}, xrOn = false, gl = 0, tWide = 0.055, room = false, crtTo = 0, cuts2 = [null, null];
   const real = (d, f) => { rq.push({ t: rt + d, f }); rq.sort((a, b) => a.t - b.t); };
   let inSpar = false; const at = (d, f) => { q0.push({ t: now + d, f, play: inSpar }); q0.sort((a, b) => a.t - b.t); };
   const reachMemo = new Map();
@@ -144,10 +144,10 @@ export async function createArena({ quality = 2, onLost, onPace = null, calm = f
   fin = makeFinishers({ scene, cam, at, real, spark,
     slow: (v, snap) => { slowT = v; if (snap) slow = v; }, film: (f, blend) => { cine = f; cineAt = rt; shot = 'film'; cut = blend ? blend : 'snap'; },
     hit: (p, pw, who, dir, quiet) => { impact(p, pw, who, dir); stop = Math.min(stop, 0.05); if (!quiet || pw > 1) sound && sound(pw); }, sfx: (k, p) => sound && sound(p, k),
-    flash: (v) => { flash = calm ? 0 : v; }, ca: (v) => { ca = v; }, shake: (v) => { if (!calm) shake = Math.max(shake, v); }, glitch: (v) => { gl = v; }, xray: (v) => { xrOn = !!v; },
+    flash: (v) => { flash = calm ? 0 : v; }, ca: (v) => { ca = v; }, shake: (v) => { if (!calm) shake = Math.max(shake, v); }, glitch: (v) => { gl = v; }, now: () => now, cut: (i, v) => { cuts2[i] = v; }, crt: (v) => { crtTo = v; }, room: (on) => { room = on; stage.group.visible = !on; floor.visible = !on; }, xray: (v) => { xrOn = !!v; },
     trail: (who, limb, dur, wide) => { if (!who) { tOwner = null; tq = []; return; } tOwner = who; tLimb = limb; tUntil = now + dur; tWide = wide; tq = []; trailM.uniforms.c.value.set(who.cast.rim); },
     say: (t) => hooks.say && hooks.say(t), end: () => { barT = 0; ended = true; hooks.done && hooks.done(); } });
-  function reset() { q0 = []; rq = []; fin.stop(); xrOn = false; gl = 0; for (const f of [me, op]) if (f) Object.assign(f, { y: 0, vy: 0, vx: 0, z: 0, zt: 0, air: false, lift: null, land: null }); slow = slowT = 1; stop = 0; flash = 0; for (const f of [me, op]) if (f) { f.ko = false; f.aims = null; f.tw = null; f.clear(0.25); f.tx = -f.dir * REST; f.stiff = 9; f.energy = 1; f.charge = 0; f.turnTo = 0.3; } }
+  function reset() { q0 = []; rq = []; fin.stop(); xrOn = false; gl = 0; crtTo = 0; cuts2 = [null, null]; post.U.crt.value = 0; room = false; if (stage) { stage.group.visible = true; floor.visible = true; } for (const f of [me, op]) if (f) Object.assign(f, { y: 0, vy: 0, vx: 0, z: 0, zt: 0, air: false, lift: null, land: null }); slow = slowT = 1; stop = 0; flash = 0; for (const f of [me, op]) if (f) { f.frozen = false; f.ko = false; f.aims = null; f.tw = null; f.clear(0.25); f.tx = -f.dir * REST; f.stiff = 9; f.energy = 1; f.charge = 0; f.turnTo = 0.3; } }
 
   // ---- camera: named shots, eased between ----
   const lookAt = V(0, 1, 0), camP = V(0, 1.3, 5), camL = V(0, 1, 0); let cut = true, fovNow = 32, tight = 1;
@@ -220,6 +220,7 @@ export async function createArena({ quality = 2, onLost, onPace = null, calm = f
       for (const f of [me, op]) { const K = f.stiff || 12; if (f.air) { f.tw = null; f.x += f.vx * dt; f.vy -= 9.8 * dt; f.y += f.vy * dt; f.tx = f.x; if (f.y <= 0 && f.vy < 0) { f.y = 0; f.air = false; f.tx = f.x + f.vx * 0.12; f.stiff = 8; const g = f.land; f.land = null; g && g(); } } else if (f.lift !== null) f.y += (f.lift + Math.sin(now * 3) * 0.03 - f.y) * Math.min(1, dt * 2.6);
         f.z += (f.zt - f.z) * Math.min(1, dt * 9); f.root.position.y = f.y; f.root.position.z = f.z;
         if (f.tw) { const w = f.tw; w.t += dt; f.x = w.a + (f.tx - w.a) * ease(clamp(w.t / w.d)); if (w.t >= w.d) f.tw = null; } else f.x += (f.tx - f.x) * Math.min(1, dt * K * 0.55); f.root.position.x = f.x;
+        if (f.frozen) { f.root.updateMatrixWorld(true); continue; }
         f.aim = null; if (f.aims) for (const a of f.aims) { const d = now - a.t, w = clamp(d < 0 ? 1 + d / 0.13 : 1 - (d - 0.03) / 0.13); if (w > 0 && (!f.aim || w > f.aim.w)) { const h = a.B.pos('Head', V()); h.y += 0.075 * a.B.scale; h.x -= f.dir * 0.1 * a.B.scale; f.aim = { limb: a.limb, to: h, w: ease(w) }; } }
         f.update(dt); if (stop > 0 && f === hurt) f.root.position.x += Math.sin(rt * 95) * 0.014 * hurtP; const g = f.charge ? 0.16 : 0; f.leather.emissiveIntensity += (g - f.leather.emissiveIntensity) * Math.min(1, dt0 * 10); }
       let bi = 0; for (const f of [me, op]) for (const s of ['L_Foot', 'R_Foot']) { const p = f.pos(s), b = blobs[bi++]; b.position.set(p.x + f.dir * 0.07, 0.006, p.z); b.material.opacity = clamp(1 - (p.y - 0.1) * 3) * 0.85; b.visible = b.material.opacity > 0.02; }
@@ -234,8 +235,8 @@ export async function createArena({ quality = 2, onLost, onPace = null, calm = f
     // camera
     const w = wanted(); if (cut === 'snap') { camP.copy(w.p); camL.copy(w.l); fovNow = w.f; cut = shot === 'film' ? 0.1 : 0.5; } else { const k = 1 - Math.exp(-dt0 * 3.2 / Math.max(0.12, cut)); camP.lerp(w.p, k); camL.lerp(w.l, k); fovNow += (w.f - fovNow) * k; }
     const n = performance.now() / 1000; cam.position.copy(camP).add(V(calm ? 0 : Math.sin(n * 0.9) * 0.02 + Math.sin(n * 2.3) * 0.006, calm ? 0 : Math.sin(n * 1.3) * 0.012, 0)).add(V((Math.sin(n * 61) + Math.sin(n * 37)) * shake * 0.5, (Math.sin(n * 53) + Math.cos(n * 41)) * shake * 0.5, 0)); cam.fov = fovNow; cam.lookAt(lookAt.copy(camL)); cam.rotateZ(Math.sin(n * 47) * shake * 0.25); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-    stage && stage.tick(now); const dk = fin.tick(dt, dt0); if (stage) { const m = stage.mood; key.intensity = m.key[1] * 1.9 * (1 + dk * 0.25); hemi.intensity = m.hemi[2] * 0.7 * (1 - dk * 0.7); rimL.intensity = m.rimL[1] * 2.1 * (1 + dk * 0.5); rimR.intensity = m.rimR[1] * 2.1 * (1 + dk * 0.5); scene.environmentIntensity = 0.55 * (1 - dk * 0.5); } post.U.dim.value = Math.max(dk, 0.42); post.U.gl.value += (gl - post.U.gl.value) * Math.min(1, dt0 * 10); post.U.xr.value = xrOn ? 1 : 0;
-    post.U.time.value = (n * 7) % 10; post.U.ca.value = ca; post.U.flash.value = Math.min(0.6, flash); post.U.bar.value = bar; post.U.focus.value = camP.z; post.U.near.value = cam.near; post.U.far.value = cam.far;
+    stage && stage.tick(now); const dk = fin.tick(dt, dt0); if (stage) { const m = stage.mood; key.intensity = m.key[1] * 1.9 * (1 + dk * 0.25); hemi.intensity = m.hemi[2] * 0.7 * (1 - dk * 0.7); rimL.intensity = m.rimL[1] * 2.1 * (1 + dk * 0.5); rimR.intensity = m.rimR[1] * 2.1 * (1 + dk * 0.5); scene.environmentIntensity = 0.55 * (1 - dk * 0.5); } post.U.dim.value = room ? 0 : Math.max(dk, 0.42); post.U.fx.value = fin.busy() ? 1 : 0; post.U.crt.value += clamp(crtTo - post.U.crt.value, -dt0 * 3.2, dt0 * 3.2); [post.U.ct1, post.U.ct2].forEach((c, i) => { const v = cuts2[i]; if (v) c.value.set(v[0], v[1], v[2], c.value.w + (v[3] - c.value.w) * Math.min(1, dt0 * 14)); else c.value.w *= Math.exp(-dt0 * 9); }); post.U.gl.value += (gl - post.U.gl.value) * Math.min(1, dt0 * 10); post.U.xr.value = xrOn ? 1 : 0;
+    post.U.time.value = (n * 7) % 10; post.U.ca.value = ca; post.U.flash.value = Math.min(0.6, flash); post.U.bar.value = bar; post.U.focus.value = room ? 60 : camP.z; post.U.near.value = cam.near; post.U.far.value = cam.far;
   }
   let mirrorN = 0;
   const NIGHT = new T.Color(0x01040a);
@@ -245,7 +246,7 @@ export async function createArena({ quality = 2, onLost, onPace = null, calm = f
       const hid = [stage.group, floor, pts, trail, ring, fin.hidden()[0], ...blobs].map((o) => [o, o.visible]), bg = scene.background, fg = scene.fog; hid.forEach(([o]) => { o.visible = false; }); scene.background = NIGHT; scene.fog = null; r.shadowMap.autoUpdate = false;
       r.setRenderTarget(post.main); r.clear(); r.render(scene, cam); hid.forEach(([o, v]) => { o.visible = v; }); scene.background = bg; scene.fog = fg; r.shadowMap.autoUpdate = true; post.draw(out); return;
     }
-    if (q > 0 && floor && (still || (mirrorN = 1 - mirrorN))) { // mirror pass, every other frame
+    if (q > 0 && floor && !room && (still || (mirrorN = 1 - mirrorN))) { // mirror pass, every other frame
       floor.visible = false; const hid = [pts, trail, ring, ...blobs, ...fin.hidden()].map((o) => [o, o.visible]); hid.forEach(([o]) => { o.visible = false; });
       const c = refl.cam; c.projectionMatrix.copy(cam.projectionMatrix); c.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
       // reflect about y = 0, then flip the image so triangle winding stays right

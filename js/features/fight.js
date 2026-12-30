@@ -152,6 +152,11 @@ function sfx(muted, kind, p = 1) {
   else if (kind === 'zap') { for (let i = 0; i < 6; i++) tone('square', 1500 - i * 160, 90, 0.07, 0.05, i * 0.075); noise('highpass', 2600, 900, 0.7, 0.12, 1, 0.03); }
   else if (kind === 'whoosh') noise('bandpass', 260, 1700, 0.5, 0.28 * p, 1.4, 0.55);
   else if (kind === 'slash') { noise('highpass', 5200, 1800, 0.24, 0.2 * p, 1, 0.08); tone('triangle', 3400, 1200, 0.22, 0.05 * p); }
+  else if (kind === 'fire') { noise('lowpass', 240, 1500, 1.3, 0.5 * p, 0.8, 0.45); noise('bandpass', 700, 2600, 1.1, 0.07 * p, 0.7, 0.4); tone('sine', 70, 46, 1.2, 0.3 * p); }
+  else if (kind === 'ice') { for (let i = 0; i < 9; i++) { const f = 1700 + ((i * 733) % 2600); tone('sine', f, f * 0.98, 0.32, 0.022 * p, i * 0.06); } noise('highpass', 5200, 3000, 0.7, 0.06 * p, 1, 0.3); }
+  else if (kind === 'shatter') { noise('highpass', 3200, 5200, 0.7, 0.32, 1, 0.02); tone('sine', 120, 38, 0.35, 0.6); for (let i = 0; i < 14; i++) { const f = 2100 + ((i * 911) % 3900); tone('triangle', f, f * 0.8, 0.22, 0.035, 0.02 + i * 0.045); } }
+  else if (kind === 'tap') { tone('sine', 1900, 1500, 0.09, 0.22); tone('sine', 420, 300, 0.06, 0.2); }
+  else if (kind === 'off') { tone('sine', 1300, 38, 0.38, 0.3); noise('highpass', 2400, 600, 0.3, 0.09, 1, 0.05); }
   else if (kind === 'hush') tone('sine', 1240, 1230, 1.1, 0.03);
   else if (kind === 'xray') { tone('sine', 58, 34, 1.1, 0.8); tone('sine', 1960, 1950, 0.9, 0.035, 0.05); noise('lowpass', 900, 90, 0.9, 0.22, 1, 0.02); }
   else if (kind === 'land') { tone('sine', 96, 34, 0.32, 0.8 * Math.min(1, p)); noise('lowpass', 700, 120, 0.26, 0.3, 1, 0.03); try { if (navigator.vibrate) navigator.vibrate(35); } catch { /* none */ } }
@@ -457,7 +462,7 @@ export function renderFight(root) {
         <p class="fx-small">Your best round this week, against everyone. Countries too.</p>
         <label class="fx-toggle"><input type="checkbox" id="fx-board" ${prof.board === false ? '' : 'checked'}> Show my name and flag on the board</label></section>
       <button class="fx-mute" id="fx-mute">${muted ? 'Sound off' : 'Sound on'}</button>
-      <p class="fx-small">A right answer scores 100, plus up to 100 for speed. Only live players are people. Pixel, Cortex and Omega are bots, and marked as bots.</p><p class="fx-small" style="opacity:.6">Rounds v48</p>`;
+      <p class="fx-small">A right answer scores 100, plus up to 100 for speed. Only live players are people. Pixel, Cortex and Omega are bots, and marked as bots.</p><p class="fx-small" style="opacity:.6">Rounds v49</p>`;
   }
 
   // ---- the cabinet: HUD + stage + overlay text ----
@@ -735,7 +740,7 @@ export function renderFight(root) {
     save(prof); recordActivity();
     track(`fight/${win ? 'win' : even ? 'draw' : 'lose'}/${opp.live ? 'live' : opp.friend ? 'friend' : 'lv' + (tier + 1)}${opp.bot ? '-' + opp.bot : ''}`);
     const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    cine = !even && !calm && can3d() && !!root.querySelector('.cb.on3d'); if (cine) { filmed = fightNo; const no = fightNo; setTimeout(() => endFilm(no), 11000); setTimeout(() => { if (cine && no === fightNo && !root.querySelector('.cine canvas')) { filmed = 0; endFilm(no); } }, 1500); }
+    cine = !even && !calm && can3d() && !!root.querySelector('.cb.on3d'); if (cine) { filmed = fightNo; const no = fightNo; setTimeout(() => endFilm(no), 14000); setTimeout(() => { if (cine && no === fightNo && !root.querySelector('.cine canvas')) { filmed = 0; endFilm(no); } }, 1500); }
     phase = 'result'; endRoom(); window.scrollTo(0, 0); draw();
     if (win && !cine) boom(muted);
     // Only fresh question sets are saved as runs: replaying a recorded run and saving it again

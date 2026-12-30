@@ -1378,7 +1378,7 @@ input[type=range]{width:100%;accent-color:var(--signal)}
 /* The final blow: a film over the whole screen */
 .fin{position:fixed;inset:0;z-index:80;background:#000;display:grid;place-content:center;justify-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;animation:finIn .25s ease-out both}
 @keyframes finIn{from{opacity:0}}
-.fin .cine.cb.x3{width:min(100vw,calc((100dvh - 170px)*.8));aspect-ratio:4/5;max-width:none;margin:0;border-radius:0;box-shadow:none;animation:none}
+.fin .cine.cb.x3{width:min(100vw,calc((100dvh - 150px)*.68));aspect-ratio:.68;max-width:none;margin:0;border-radius:0;box-shadow:none;animation:none}
 @media (min-width:700px) and (orientation:landscape){.fin .cine.cb.x3{width:min(100vw,calc(100dvh*1.7));aspect-ratio:1.7}}
 .fin-name{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 26px);text-align:center;color:#fff;pointer-events:none;animation:finName .6s cubic-bezier(.2,1,.3,1) .15s both}
 .fin-name small{display:block;font-size:14px;font-weight:600;color:#aeb9c8;margin-bottom:4px}.fin-name b{display:block;font:italic 800 clamp(40px,12vw,76px)/.95 Arena,Impact,sans-serif;text-transform:uppercase;text-shadow:0 3px 18px #000}
