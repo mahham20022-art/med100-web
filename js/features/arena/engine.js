@@ -18,7 +18,7 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const ease = (t) => t * t * (3 - 2 * t), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
 function floorMaterial(mood, refl, quality) {
-  const f = mood.floor, m = new T.MeshStandardMaterial({ map: f.map, roughness: f.rough, metalness: 0.05, envMapIntensity: quality ? 0.35 : 0.9 });
+  const f = mood.floor, m = new T.MeshStandardMaterial({ map: f.map, color: 0xbfc4c8, roughness: f.rough, metalness: 0.05, envMapIntensity: quality ? 0.35 : 0.9 });
   if (!quality) return m;
   const U = { rT: { value: refl.rt.texture }, rM: { value: refl.mat }, wet: { value: f.wet }, tm: { value: 0 }, rip: { value: f.ripple ? 1 : 0 } }; m.userData.U = U;
   m.onBeforeCompile = (s) => {
@@ -47,7 +47,7 @@ export async function createArena({ quality = 2, onLost, onPace = null, calm = f
   let dead = false, q = quality, ratio = 1;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1.6, 0.1, 120), post = makePost(r, quality);
   scene.fog = new T.FogExp2(0x0, 0.02); scene.background = new T.Color(0x05070b);
-  const key = new T.SpotLight(0xffffff, 40, 0, 0.62, 0.7, 1.6), hemi = new T.HemisphereLight(0xffffff, 0x222222, 0.6), rimL = new T.SpotLight(0xffffff, 20, 0, 0.7, 0.8, 1.5), rimR = new T.SpotLight(0xffffff, 20, 0, 0.7, 0.8, 1.5), boom = new T.PointLight(0xffd9a0, 0, 5, 1.8), face = new T.DirectionalLight(0xfff1e4, 1.15);
+  const key = new T.SpotLight(0xffffff, 40, 0, 0.62, 0.7, 1.6), hemi = new T.HemisphereLight(0xffffff, 0x222222, 0.6), rimL = new T.SpotLight(0xffffff, 20, 0, 0.7, 0.8, 1.5), rimR = new T.SpotLight(0xffffff, 20, 0, 0.7, 0.8, 1.5), boom = new T.PointLight(0xffd9a0, 0, 5, 1.8), face = new T.DirectionalLight(0xfff1e4, 0.5);
   key.castShadow = true; key.shadow.mapSize.setScalar(q > 1 && matchMedia('(min-width:900px)').matches ? 2048 : 1024); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.018; key.shadow.radius = 3; key.shadow.camera.near = 2; key.shadow.camera.far = 11;
   rimL.position.set(-3.4, 2.9, -3); rimR.position.set(3.4, 2.9, -3); face.position.set(0.6, 2.4, 6);
   for (const l of [key, rimL, rimR]) { l.target.position.set(0, 0.9, 0); scene.add(l, l.target); } scene.add(hemi, boom, face);
@@ -63,11 +63,11 @@ export async function createArena({ quality = 2, onLost, onPace = null, calm = f
     if (stage) { scene.remove(stage.group, floor); stage.dispose(); floor.geometry.dispose(); floor.material.dispose(); env && env.dispose(); }
     stage = makeStage(n); const m = stage.mood; scene.add(stage.group);
     const s = m.floor.size || 22; floor = new T.Mesh(new T.PlaneGeometry(s, s).rotateX(-Math.PI / 2), floorMaterial(m, refl, q)); floor.position.set(0, 0, m.floor.size ? 0 : -1); floor.receiveShadow = true; scene.add(floor);
-    key.color.set(m.key[0]); key.intensity = m.key[1] * 1.5; key.position.set(...m.key[2]); rimL.color.set(m.rimL[0]); rimL.intensity = m.rimL[1] * 1.9; rimR.color.set(m.rimR[0]); rimR.intensity = m.rimR[1] * 1.9; hemi.color.set(m.hemi[0]); hemi.groundColor.set(m.hemi[1]); hemi.intensity = m.hemi[2] * 1.15;
+    key.color.set(m.key[0]); key.intensity = m.key[1] * 1.9; key.position.set(...m.key[2]); rimL.color.set(m.rimL[0]); rimL.intensity = m.rimL[1] * 2.1; rimR.color.set(m.rimR[0]); rimR.intensity = m.rimR[1] * 2.1; hemi.color.set(m.hemi[0]); hemi.groundColor.set(m.hemi[1]); hemi.intensity = m.hemi[2] * 0.7;
     scene.fog.color.set(m.fog[0]); scene.fog.density = m.fog[1]; scene.background.set(m.fog[0]); post.U.grade.value.set(...m.grade); post.U.exp.value = m.exposure * 1.08;
     // reflections come from the room itself
     const vis = [me, op].filter(Boolean); vis.forEach((f) => { f.root.visible = false; }); scene.environment = null; floor.visible = false; stage.tick(0.4);
-    const hold = scene.fog; scene.fog = null; env = pm.fromScene(scene, 0.03, 0.1, 100, { position: V(0, 1.3, 0.4) }); scene.fog = hold; scene.environment = env.texture; scene.environmentIntensity = 0.85; floor.visible = true; vis.forEach((f) => { f.root.visible = true; });
+    const hold = scene.fog; scene.fog = null; env = pm.fromScene(scene, 0.03, 0.1, 100, { position: V(0, 1.3, 0.4) }); scene.fog = hold; scene.environment = env.texture; scene.environmentIntensity = 0.55; floor.visible = true; vis.forEach((f) => { f.root.visible = true; });
   }
 
   // ---- fighters ----
@@ -86,11 +86,16 @@ export async function createArena({ quality = 2, onLost, onPace = null, calm = f
 
   // ---- particles, shockwave, glove trails ----
   const N = 260, pp = new Float32Array(N * 3), pc = new Float32Array(N * 4), ps = new Float32Array(N), P = Array.from({ length: N }, () => ({ l: 0 })); let pi = 0;
-  const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(pp, 3)); pg.setAttribute('c', new T.BufferAttribute(pc, 4)); pg.setAttribute('s', new T.BufferAttribute(ps, 1));
-  const pmat = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { h: { value: 500 } }, vertexShader: 'attribute vec4 c;attribute float s;uniform float h;varying vec4 k;void main(){k=c;vec4 p=modelViewMatrix*vec4(position,1.);gl_PointSize=s*h/-p.z;gl_Position=projectionMatrix*p;}', fragmentShader: 'varying vec4 k;void main(){vec2 d=gl_PointCoord-.5;float a=smoothstep(.5,0.,length(d));gl_FragColor=vec4(k.rgb*k.a*a*a,1.);}' });
-  const pts = new T.Points(pg, pmat); pts.frustumCulled = false; scene.add(pts);
-  const spark = (p, v, col, life, size, grav = 9, drag = 2) => { const o = P[pi]; pi = (pi + 1) % N; Object.assign(o, { p: p.clone(), v, col: new T.Color(col), l: life, L: life, size, grav, drag }); };
-  const ringM = new T.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { t: { value: 1 }, c: { value: new T.Color(1, 0.8, 0.5) } }, vertexShader: 'varying vec2 u;void main(){u=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform float t;uniform vec3 c;void main(){float d=length(u)*2.,a=atan(u.y,u.x);float r=smoothstep(.13,.0,abs(d-t*.92))*(1.-t);float s=pow(max(0.,sin(a*7.+2.)*sin(a*11.)),6.)*smoothstep(t*1.05,0.,d)*smoothstep(.0,.25,d)*(1.-t)*1.6;float core=exp(-d*d*60.)*pow(1.-t,4.)*2.2;gl_FragColor=vec4(c*(r*.7+s*1.5+core),1.);}' });
+  // each spark is a streak: a quad stretched along its own movement
+  const pv = new Float32Array(N * 3), pg = new T.BufferGeometry(), quad4 = [];
+  { const co = new Float32Array(N * 12), ix = []; for (let i = 0; i < N; i++) { co.set([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], i * 12); const b = i * 4; ix.push(b, b + 1, b + 2, b, b + 2, b + 3); } pg.setAttribute('position', new T.BufferAttribute(co, 3)); pg.setIndex(ix); }
+  for (const [n, a, k] of [['o', pp, 3], ['v', pv, 3], ['c', pc, 4], ['s', ps, 1]]) { const A4 = new Float32Array(N * 4 * k), at4 = new T.BufferAttribute(A4, k); pg.setAttribute(n, at4); quad4.push(() => { for (let i = 0; i < N; i++) for (let q = 0; q < 4; q++) for (let c = 0; c < k; c++) A4[(i * 4 + q) * k + c] = a[i * k + c]; at4.needsUpdate = true; }); }
+  const pmat = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { h: { value: 500 } },
+    vertexShader: 'attribute vec3 o,v;attribute vec4 c;attribute float s;varying vec4 k;varying vec2 q;void main(){k=c;q=position.xy+.5;vec4 a=modelViewMatrix*vec4(o,1.),b=modelViewMatrix*vec4(o-v*.03,1.);vec2 d=a.xy-b.xy;float l=length(d);d=l>.0005?d/l:vec2(1.,0.);vec4 p=mix(b,a,q.x);p.xy+=d*(q.x-.5)*s+vec2(-d.y,d.x)*position.y*s;gl_Position=projectionMatrix*p;if(s<=0.)gl_Position=vec4(2.,2.,2.,1.);}',
+    fragmentShader: 'varying vec4 k;varying vec2 q;void main(){float y=1.-abs(q.y-.5)*2.;float a=y*y*smoothstep(0.,.85,q.x)*smoothstep(1.,.9,q.x);gl_FragColor=vec4(k.rgb*k.a*a,1.);}' });
+  const pts = new T.Mesh(pg, pmat); pts.frustumCulled = false; scene.add(pts);
+  const spark = (p, v, col, life, size, grav = 9, drag = 2) => { const o = P[pi]; pi = (pi + 1) % N; Object.assign(o, { p: p.clone().addScaledVector(v, 0.02), v, col: new T.Color(col), l: life, L: life, size, grav, drag }); };
+  const ringM = new T.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { t: { value: 1 }, rr: { value: 0 }, c: { value: new T.Color(1, 0.8, 0.5) } }, vertexShader: 'varying vec2 u;void main(){u=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform float t,rr;uniform vec3 c;float hs(float x){return fract(sin(x*91.7+rr*13.)*4375.5);}void main(){float d=length(u)*2.,a=atan(u.y,u.x)+rr;float e=1.-t;float r=smoothstep(.05*e+.006,0.,abs(d-pow(t,.42)*.94))*e*e*.55;float z=a/6.2832*13.,id=floor(z),f=abs(fract(z)-.5)*2.;float L=(.28+.72*hs(id))*min(1.,.35+t*5.);float w=mix(.05,.42,smoothstep(L,0.,d));float s=smoothstep(w,0.,f)*smoothstep(L,L*.25,d)*max(0.,1.-t*2.7);float core=exp(-d*d*190.)*max(0.,1.-t*5.)*.8;gl_FragColor=vec4(c*(r+s*1.8+core),1.);}' });
   const ring = new T.Mesh(new T.PlaneGeometry(1.7, 1.7), ringM); ring.visible = false; ring.renderOrder = 9; scene.add(ring); let ringT = 9;
   const TR = 16, trailG = new T.BufferGeometry(), tv = new Float32Array(TR * 6), ta = new Float32Array(TR * 2), ti = []; for (let i = 0; i < TR - 1; i++) ti.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); trailG.setIndex(ti); trailG.setAttribute('position', new T.BufferAttribute(tv, 3)); trailG.setAttribute('a', new T.BufferAttribute(ta, 1));
   const trailM = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { c: { value: new T.Color() } }, vertexShader: 'attribute float a;varying float k;void main(){k=a;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying float k;uniform vec3 c;void main(){gl_FragColor=vec4(c*k*k*1.5,1.);}' });
@@ -100,26 +105,29 @@ export async function createArena({ quality = 2, onLost, onPace = null, calm = f
     const col = who.cast.robot ? 0x9fd8ff : 0xffc27a, n = Math.round(26 + power * 34);
     for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, e = (Math.random() - 0.35) * 2.2, s = (1.5 + Math.random() * 5.5) * (0.6 + power * 0.5); spark(p, V(dir * s * (0.35 + Math.random() * 0.8), Math.sin(a) * s * 0.55 + e, Math.cos(a) * s * 0.5), i % 4 ? col : 0xffffff, 0.22 + Math.random() * 0.5, 0.012 + Math.random() * 0.022, 9, 2.2); }
     if (!who.cast.robot) for (let i = 0; i < 16; i++) spark(p, V(dir * (0.6 + Math.random() * 2.4), 0.6 + Math.random() * 2.2, (Math.random() - 0.5) * 2), 0x9fc4d8, 0.5 + Math.random() * 0.4, 0.012, 7, 1); // sweat
-    ring.position.copy(p); ring.visible = true; ringT = 0; ringM.uniforms.c.value.set(who.cast.robot ? 0x9fd8ff : 0xffcf8a); ring.scale.setScalar(0.7 + power * 0.6);
-    boom.position.copy(p); boom.position.z += 0.5; boom.intensity = 5.5 * power; boom.color.set(col);
-    if (!calm) { shake = Math.max(shake, 0.05 * power + 0.02); stop = 0.055 + power * 0.05; ca = 0.055 * power; } const h = p.clone().project(cam); post.U.hit.value.set(h.x * 0.5 + 0.5, h.y * 0.5 + 0.5);
+    ring.position.copy(p); ring.visible = true; ringT = 0; ringM.uniforms.rr.value = Math.random() * 6.28; ringM.uniforms.c.value.set(who.cast.robot ? 0x9fd8ff : 0xffcf8a); ring.scale.setScalar(0.62 + power * 0.45);
+    boom.position.copy(p); boom.position.z += 0.5; boom.intensity = (who.cast.robot ? 1.3 : 2.2) * power; boom.color.set(col);
+    if (!calm) { shake = Math.max(shake, 0.05 * power + 0.02); stop = 0.06 + power * 0.065; ca = 0.04 * power; } hurt = who; hurtP = power; const h = p.clone().project(cam); post.U.hit.value.set(h.x * 0.5 + 0.5, h.y * 0.5 + 0.5);
   }
 
   // ---- choreography ----
-  let now = 0, q0 = [], shake = 0, stop = 0, ca = 0, slow = 1, slowT = 1, flash = 0, bar = 0, barT = 0, shot = null, shotAt = 0, dust = 0, script = 0;
+  let hurt = null, hurtP = 0, now = 0, q0 = [], shake = 0, stop = 0, ca = 0, slow = 1, slowT = 1, flash = 0, bar = 0, barT = 0, shot = null, shotAt = 0, dust = 0;
   let rt = 0, rq = [], fin = null, cine = null, cineAt = 0, ended = false, hooks = {}, xrOn = false, gl = 0, tWide = 0.055;
   const real = (d, f) => { rq.push({ t: rt + d, f }); rq.sort((a, b) => a.t - b.t); };
-  const at = (d, f) => { q0.push({ t: now + d, f, s: script }); q0.sort((a, b) => a.t - b.t); };
+  let inSpar = false; const at = (d, f) => { q0.push({ t: now + d, f, play: inSpar }); q0.sort((a, b) => a.t - b.t); };
   const reachMemo = new Map();
+  const scuff = (B, dir, pw) => { for (let i = 0; i < 12 * pw; i++) spark(V(B.x + (Math.random() - 0.5) * 0.4, 0.03, (Math.random() - 0.5) * 0.5), V(-dir * Math.random() * 0.8, 0.3 + Math.random() * 0.7, (Math.random() - 0.5) * 0.9), 0x12161a, 0.35 + Math.random() * 0.3, 0.03, 1.5, 3); }; // scuffed dust
   function strike(A, B, name, { ko = false, delay = 0 } = {}) {
     const M = MOVES[name], main = M.hits[M.hits.length - 1], k = `${A.who}|${A.side}|${name}`;
     if (!reachMemo.has(k)) { A.clear(0.001); reachMemo.set(k, M.hits.map(([t, l]) => A.reach(name, t, l))); }
     const rc = reachMemo.get(k)[M.hits.length - 1], first = M.hits[0][0];
     const len = A.clipLen(name) - M.from;
     at(delay, () => {
+      if (B.busy() && !ko) B.clear(0.09); // nobody ducks under a hit that lands
+      A.aims = M.body ? null : M.hits.map(([t, l]) => ({ limb: l, t: now + (t - M.from) / M.rate, B })).filter((x) => x.limb.length === 1);
       A.play(name, { from: M.from, speed: M.rate, fade: 0.09, out: 0.26 }); A.energy = 1;
       // stand where the limb lands on the head or chest
-      const bx = B.tx, gap = rc.x + (M.body ? 0.10 : 0.07) * B.scale; A.tx = bx - A.dir * Math.max(M.body ? 0.72 : 0.8, gap); A.stiff = 46; A.tw = { a: A.x, t: 0, d: (first - M.from) / M.rate };
+      const hd = M.body ? 0 : clamp((B.pos('Head', V()).x - B.x) * B.dir - 0.04, 0, 0.45) * 0.9, bx = B.tx - A.dir * hd, gap = rc.x + (M.body ? 0.10 : 0.07) * B.scale; A.tx = bx - A.dir * Math.max(M.body ? 0.72 : 0.8, gap); A.stiff = 46; A.tw = { a: A.x, t: 0, d: (first - M.from) / M.rate };
       tOwner = A; tLimb = main[1]; tUntil = now + (main[0] - M.from) / M.rate + 0.12; tWide = 0.055; tq = []; trailM.uniforms.c.value.set(A.cast.rim); A.leather.emissiveIntensity = 0.0; A.charge = 1; A.turnTo = 0.08; B.turnTo = 0.16;
       if (ko) shotTo('ko', 0);
     });
@@ -128,7 +136,7 @@ export async function createArena({ quality = 2, onLost, onPace = null, calm = f
       p.lerp(head, 0.45); p.z = Math.max(p.z, head.z) + 0.1; p.x -= A.dir * 0.05;
       impact(p, pw * (ko && last ? 1.35 : 1), B, A.dir); sound && sound(pw);
       if (ko && last) { B.play(name === 'high' ? 'fall2' : 'ko', { from: 0.1, speed: name === 'high' ? 1.35 : 1.0, fade: 0.1, hold: true }); B.ko = true; B.knock(0.5); B.tx = B.x + A.dir * 0.35; B.stiff = 5; slow = 0.16; slowT = 0.16; flash = calm ? 0 : 0.3; at(0.1, () => { slowT = 0.3; }); shotTo('koOver', 0); at(0.3, () => shotTo('ko', 0)); at(0.42, () => { slowT = 1; }); at(0.62, () => { dust = 1; shake = Math.max(shake, 0.05); for (let n = 0; n < 40; n++) { const a = Math.random() * 6.28; spark(V(B.x + A.dir * 0.5 + Math.cos(a) * 0.3, 0.05, Math.sin(a) * 0.35), V(Math.cos(a) * (0.6 + Math.random() * 1.3), 0.3 + Math.random() * 0.7, Math.sin(a) * 1.1), 0x5d6a78, 0.8 + Math.random() * 0.6, 0.05, 0.6, 3); } }); }
-      else { if (!M.body && pw >= 0.8) at(0.05, () => B.play('reel', { from: 0.06, speed: 1.15, fade: 0.12, out: 0.3 })); if (pw > 1 && shot === 'hit') { shotTo('low', 0); at(0.75, () => { if (shot === 'low') shotTo('base', 0); }); } B.knock((M.body ? 0.9 : 1.1) * pw * (M.body ? -0.55 : 1), (limb[0] === 'L' ? -1 : 1) * 0.8); if (last) { B.tx = B.x + A.dir * 0.2 * pw; B.stiff = 20; } }
+      else { if (!M.body && pw >= 0.8) at(0.05, () => B.play('reel', { from: 0.06, speed: 1.1, fade: 0.06, out: 0.34 })); if (pw > 1 && shot === 'hit') { shotTo('low', 0); at(0.75, () => { if (shot === 'low') shotTo('base', 0); }); } B.knock((M.body ? 1.1 : 1.5) * pw * (M.body ? -0.6 : 1), (limb[0] === 'L' ? -1 : 1) * 0.8); if (last) { B.tx = B.x + A.dir * 0.36 * pw; B.stiff = 22; scuff(B, A.dir, pw); } }
     }));
     const end = delay + len / M.rate - 0.1; at(end, () => { if (!A.ko) { A.tx = -A.dir * REST; A.stiff = 9; } if (!B.ko) { B.tx = -B.dir * REST; B.stiff = 9; } A.charge = 0; A.turnTo = B.turnTo = 0.3; });
     return end;
@@ -139,24 +147,24 @@ export async function createArena({ quality = 2, onLost, onPace = null, calm = f
     flash: (v) => { flash = calm ? 0 : v; }, ca: (v) => { ca = v; }, shake: (v) => { if (!calm) shake = Math.max(shake, v); }, glitch: (v) => { gl = v; }, xray: (v) => { xrOn = !!v; },
     trail: (who, limb, dur, wide) => { if (!who) { tOwner = null; tq = []; return; } tOwner = who; tLimb = limb; tUntil = now + dur; tWide = wide; tq = []; trailM.uniforms.c.value.set(who.cast.rim); },
     say: (t) => hooks.say && hooks.say(t), end: () => { barT = 0; ended = true; hooks.done && hooks.done(); } });
-  function reset() { script++; q0 = []; rq = []; fin.stop(); xrOn = false; gl = 0; for (const f of [me, op]) if (f) Object.assign(f, { y: 0, vy: 0, vx: 0, z: 0, zt: 0, air: false, lift: null, land: null }); slow = slowT = 1; stop = 0; flash = 0; for (const f of [me, op]) if (f) { f.ko = false; f.tw = null; f.clear(0.25); f.tx = -f.dir * REST; f.stiff = 9; f.energy = 1; f.charge = 0; f.turnTo = 0.3; } }
+  function reset() { q0 = []; rq = []; fin.stop(); xrOn = false; gl = 0; for (const f of [me, op]) if (f) Object.assign(f, { y: 0, vy: 0, vx: 0, z: 0, zt: 0, air: false, lift: null, land: null }); slow = slowT = 1; stop = 0; flash = 0; for (const f of [me, op]) if (f) { f.ko = false; f.aims = null; f.tw = null; f.clear(0.25); f.tx = -f.dir * REST; f.stiff = 9; f.energy = 1; f.charge = 0; f.turnTo = 0.3; } }
 
   // ---- camera: named shots, eased between ----
   const lookAt = V(0, 1, 0), camP = V(0, 1.3, 5), camL = V(0, 1, 0); let cut = true, fovNow = 32, tight = 1;
   function shotTo(name, blend = 0.6) { if (shot === name) return; shot = name; shotAt = now; cut = blend === 0 ? 'snap' : blend; }
   function wanted() {
-    const asp = cam.aspect, t = now - shotAt, mid = me && op ? (me.x + op.x) / 2 : 0, wide = Math.max(1, 1.62 / asp) * tight;
-    const base = { p: V(mid * 0.5 + Math.sin(now * 0.23) * 0.22, 1.18 + Math.sin(now * 0.31) * 0.05, 3.8 * wide), l: V(mid * 0.6, 1.16, 0), f: 38 };
+    const asp = cam.aspect, t = now - shotAt, tall = me && op ? Math.max(0, me.scale - 1, op.scale - 1) * 1.5 : 0, mid = me && op ? (me.x + op.x) / 2 : 0, wide = Math.max(1, 1.62 / asp) * tight, near = Math.max(1, 1.34 / asp) * tight * (me && op ? Math.max(1, 0.35 + 0.68 * Math.max(me.scale, op.scale)) : 1);
+    const base = { p: V(mid * 0.5 + Math.sin(now * 0.23) * 0.2, 0.86 + Math.sin(now * 0.31) * 0.05, 3.4 * near), l: V(mid * 0.6, 1.05 + tall, 0), f: 38 };
     if (!me) return base;
     if (shot === 'film' && cine) return cine(rt - cineAt);
     if (shot === 'enter') { const e = ease(clamp(t / 1.35)); return { p: V(-2.3 + e * 2.9, 0.42 + e * 0.7, 3.0 + e * 1.4 * wide), l: V(-0.55 + e * 0.6, 1.22 - e * 0.15, 0), f: 34 }; }
-    if (shot === 'versus') { const e = ease(clamp(t / 1.0)); return { p: V(0.5 - e * 0.5, 0.95 + e * 0.2, (3.0 + e * 0.8) * wide), l: V(0, 1.16, 0), f: 38 }; }
-    if (shot === 'hit') return { p: V(mid + 0.35, 1.2, 3.35 * wide), l: V(mid, 1.2, 0), f: 38 };
+    if (shot === 'versus') { const e = ease(clamp(t / 1.0)); return { p: V(0.5 - e * 0.5, 0.8 + e * 0.1, (2.9 + e * 0.5) * near), l: V(0, 1.05, 0), f: 38 }; }
+    if (shot === 'hit') return { p: V(mid + 0.45, 1.0, 2.75 * near), l: V(mid, 1.15 + tall, 0), f: 38 };
     if (shot === 'low') return { p: V(mid - 0.75, 0.5, 2.35 * wide), l: V(mid + 0.1, 1.24, 0), f: 44 };
     if (shot === 'koOver') { const L = me.ko ? me : op, W = me.ko ? op : me; return { p: V(W.x - W.dir * 0.75, 1.72, 1.75 * Math.sqrt(wide)), l: V(L.x, 1.32, 0), f: 40 }; }
     if (shot === 'ko') { const L = me.ko ? me : op, W = me.ko ? op : me, e = ease(clamp(t / 3.2)); return { p: V(mid + W.dir * (-0.6 + e * 1.0), 0.66 + e * 0.3, (3.35 + e * 0.8) * wide), l: V(mid + W.dir * 0.3, 1.04 - e * 0.2, 0), f: 38 }; }
     if (shot === 'win') { const W = me.ko ? op : me, e = ease(clamp(t / 6)); return { p: V(W.x + W.dir * (1.9 - e * 1.1), 0.62 + e * 0.45, (3.1 + e * 0.5) * wide), l: V(W.x + W.dir * 0.8, 0.96, 0), f: 38 }; }
-    if (shot === 'hero') { const a = Math.sin(now * 0.22) * 0.42; return { p: V(Math.sin(a) * 3.5, 0.8 + Math.sin(now * 0.21) * 0.12, Math.cos(a) * 3.7 * wide), l: V(0, 1.3, 0), f: 37 }; }
+    if (shot === 'hero') { const a = Math.sin(now * 0.22) * 0.42; return { p: V(Math.sin(a) * 3.5, 0.8 + Math.sin(now * 0.21) * 0.12, Math.cos(a) * 3.35 * near), l: V(0, 1.2, 0), f: 37 }; }
     if (shot === 'portraitMe' || shot === 'portraitOp') { const F = shot === 'portraitMe' ? me : op; F.turn = F.turnTo = 0.95; if (!F.posed) { F.posed = 1; F.play('hips', { fade: 0.001, loop: true }); F.update(0.01); } const h = F.pos('Head', V()); return { p: h.clone().add(V(F.dir * 0.34, 0.02, 1.32)), l: h.clone().add(V(F.dir * 0.02, 0.05, 0)), f: 27 }; }
     return base;
   }
@@ -187,7 +195,7 @@ export async function createArena({ quality = 2, onLost, onPace = null, calm = f
     if (s === 'versus') { shotTo('versus', 0.4); barT = 0; spar = true; sparT = 0.15; return; }
     if (s === 'idle') { reset(); shotTo('base', 0.7); barT = 0; return; }
     if (s === 'trade') { // a: my move, b: theirs
-      let d = 0.02; script++; shotTo('hit', 0.28); if (a) d = strike(me, op, a, { delay: d }) - 0.12; if (b) d = strike(op, me, b, { delay: a ? d : 0.02 });
+      let d = 0.02; q0 = q0.filter((x) => !x.play); shotTo('hit', 0.28); if (a) d = strike(me, op, a, { delay: d }) - 0.12; if (b) d = strike(op, me, b, { delay: a ? d : 0.02 });
       if (!a && !b) { me.play('combo', { from: 0, speed: 1.1 }); op.play('combo', { from: 0.1, speed: 1.05 }); at(0.1, () => { me.tx = -REST - 0.25; op.tx = REST + 0.25; }); d = 1.2; at(1.0, () => { me.tx = -REST; op.tx = REST; }); }
       at(d + 0.35, () => { shotTo('base', shot === 'low' ? 0 : 1.1); spar = true; }); return;
     }
@@ -204,27 +212,29 @@ export async function createArena({ quality = 2, onLost, onPace = null, calm = f
 
   // ---- frame ----
   let W = 0, H = 0, frames = 0, still = false;
-  function resize(w, h) { if (!w || !h) return; const dpr = Math.min(window.devicePixelRatio || 1, q > 1 ? 1.75 : 1.5) * ratio, a = Math.round(w * dpr), b = Math.round(h * dpr); if (a === W && b === H) return; W = a; H = b; r.setPixelRatio(1); r.setSize(a, b, false); post.size(a, b); refl.rt.setSize(Math.max(2, a / 2.5 | 0), Math.max(2, b / 2.5 | 0)); cam.aspect = w / h; cam.updateProjectionMatrix(); pmat.uniforms.h.value = b * 1.7; }
+  function resize(w, h) { if (!w || !h) return; const dpr = Math.min(window.devicePixelRatio || 1, q > 1 ? 2.25 : 1.5) * ratio, a = Math.round(w * dpr), b = Math.round(h * dpr); if (a === W && b === H) return; W = a; H = b; r.setPixelRatio(1); r.setSize(a, b, false); post.size(a, b); refl.rt.setSize(Math.max(2, a / 2.5 | 0), Math.max(2, b / 2.5 | 0)); cam.aspect = w / h; cam.updateProjectionMatrix(); pmat.uniforms.h.value = b * 1.7; }
   function step(raw) {
     const dt0 = Math.min(raw, 0.1); slow += (slowT - slow) * Math.min(1, dt0 * 9); let dt = dt0 * slow; if (stop > 0) { stop -= dt0; dt *= 0.04; }
-    rt += dt0; while (rq.length && rq[0].t <= rt) rq.shift().f(); now += dt; while (q0.length && q0[0].t <= now) q0.shift().f(); if (me && op) sparring(dt);
+    rt += dt0; while (rq.length && rq[0].t <= rt) rq.shift().f(); now += dt; while (q0.length && q0[0].t <= now) q0.shift().f(); if (me && op) { inSpar = true; sparring(dt); inSpar = false; }
     if (me && op) {
       for (const f of [me, op]) { const K = f.stiff || 12; if (f.air) { f.tw = null; f.x += f.vx * dt; f.vy -= 9.8 * dt; f.y += f.vy * dt; f.tx = f.x; if (f.y <= 0 && f.vy < 0) { f.y = 0; f.air = false; f.tx = f.x + f.vx * 0.12; f.stiff = 8; const g = f.land; f.land = null; g && g(); } } else if (f.lift !== null) f.y += (f.lift + Math.sin(now * 3) * 0.03 - f.y) * Math.min(1, dt * 2.6);
         f.z += (f.zt - f.z) * Math.min(1, dt * 9); f.root.position.y = f.y; f.root.position.z = f.z;
-        if (f.tw) { const w = f.tw; w.t += dt; f.x = w.a + (f.tx - w.a) * ease(clamp(w.t / w.d)); if (w.t >= w.d) f.tw = null; } else f.x += (f.tx - f.x) * Math.min(1, dt * K * 0.55); f.root.position.x = f.x; f.update(dt); const g = f.charge ? Math.max(0.55, f.charge * 1.2) : 0; f.leather.emissiveIntensity += (g - f.leather.emissiveIntensity) * Math.min(1, dt0 * 10); }
+        if (f.tw) { const w = f.tw; w.t += dt; f.x = w.a + (f.tx - w.a) * ease(clamp(w.t / w.d)); if (w.t >= w.d) f.tw = null; } else f.x += (f.tx - f.x) * Math.min(1, dt * K * 0.55); f.root.position.x = f.x;
+        f.aim = null; if (f.aims) for (const a of f.aims) { const d = now - a.t, w = clamp(d < 0 ? 1 + d / 0.13 : 1 - (d - 0.03) / 0.13); if (w > 0 && (!f.aim || w > f.aim.w)) { const h = a.B.pos('Head', V()); h.y += 0.075 * a.B.scale; h.x -= f.dir * 0.1 * a.B.scale; f.aim = { limb: a.limb, to: h, w: ease(w) }; } }
+        f.update(dt); if (stop > 0 && f === hurt) f.root.position.x += Math.sin(rt * 95) * 0.014 * hurtP; const g = f.charge ? 0.16 : 0; f.leather.emissiveIntensity += (g - f.leather.emissiveIntensity) * Math.min(1, dt0 * 10); }
       let bi = 0; for (const f of [me, op]) for (const s of ['L_Foot', 'R_Foot']) { const p = f.pos(s), b = blobs[bi++]; b.position.set(p.x + f.dir * 0.07, 0.006, p.z); b.material.opacity = clamp(1 - (p.y - 0.1) * 3) * 0.85; b.visible = b.material.opacity > 0.02; }
     }
     // trail
     if (tOwner && now < tUntil) { const p = tOwner.pos(tLimb, V()); tq.unshift(p); if (tq.length > TR) tq.length = TR; } else if (tq.length) tq.length = Math.max(0, tq.length - 2);
     for (let i = 0; i < TR; i++) { const p = tq[Math.min(i, tq.length - 1)], w = tWide * (1 - i / TR); if (!p) { tv.fill(0); ta.fill(0); break; } tv.set([p.x, p.y + w, p.z, p.x, p.y - w, p.z], i * 6); ta[i * 2] = ta[i * 2 + 1] = i < tq.length ? 1 - i / Math.max(2, tq.length) : 0; } trailG.attributes.position.needsUpdate = trailG.attributes.a.needsUpdate = true;
     // particles
-    for (let i = 0; i < N; i++) { const o = P[i]; if (o.l > 0) { o.l -= dt; const d = Math.exp(-o.drag * dt); o.v.multiplyScalar(d); o.v.y -= o.grav * dt; o.p.addScaledVector(o.v, dt); if (o.p.y < 0.01) { o.p.y = 0.01; o.v.y *= -0.35; } const k = clamp(o.l / o.L); pp.set([o.p.x, o.p.y, o.p.z], i * 3); pc.set([o.col.r * 5, o.col.g * 5, o.col.b * 5, k * k], i * 4); ps[i] = o.size * (0.5 + k); } else ps[i] = 0; } for (const n of ['position', 'c', 's']) pg.attributes[n].needsUpdate = true;
+    for (let i = 0; i < N; i++) { const o = P[i]; if (o.l > 0) { o.l -= dt; const d = Math.exp(-o.drag * dt); o.v.multiplyScalar(d); o.v.y -= o.grav * dt; o.p.addScaledVector(o.v, dt); if (o.p.y < 0.01) { o.p.y = 0.01; o.v.y *= -0.35; } const k = clamp(o.l / o.L); pp.set([o.p.x, o.p.y, o.p.z], i * 3); pv.set([o.v.x, o.v.y, o.v.z], i * 3); pc.set([o.col.r * 5, o.col.g * 5, o.col.b * 5, k * k], i * 4); ps[i] = o.size * (0.5 + k); } else ps[i] = 0; } for (const g of quad4) g();
     if (ring.visible) { ringT += dt0 * (stop > 0 ? 0.6 : 2.6); ringM.uniforms.t.value = Math.min(1, ringT); ring.quaternion.copy(cam.quaternion); if (ringT >= 1) ring.visible = false; }
     boom.intensity *= Math.exp(-dt0 * 9); ca *= Math.exp(-dt0 * 6); shake *= Math.exp(-dt0 * 6.5); flash *= Math.exp(-dt0 * 9); bar += (barT - bar) * Math.min(1, dt0 * 6);
     // camera
     const w = wanted(); if (cut === 'snap') { camP.copy(w.p); camL.copy(w.l); fovNow = w.f; cut = shot === 'film' ? 0.1 : 0.5; } else { const k = 1 - Math.exp(-dt0 * 3.2 / Math.max(0.12, cut)); camP.lerp(w.p, k); camL.lerp(w.l, k); fovNow += (w.f - fovNow) * k; }
     const n = performance.now() / 1000; cam.position.copy(camP).add(V(calm ? 0 : Math.sin(n * 0.9) * 0.02 + Math.sin(n * 2.3) * 0.006, calm ? 0 : Math.sin(n * 1.3) * 0.012, 0)).add(V((Math.sin(n * 61) + Math.sin(n * 37)) * shake * 0.5, (Math.sin(n * 53) + Math.cos(n * 41)) * shake * 0.5, 0)); cam.fov = fovNow; cam.lookAt(lookAt.copy(camL)); cam.rotateZ(Math.sin(n * 47) * shake * 0.25); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-    stage && stage.tick(now); const dk = fin.tick(dt, dt0); if (stage) { const m = stage.mood; key.intensity = m.key[1] * 1.5 * (1 + dk * 0.25); hemi.intensity = m.hemi[2] * 1.15 * (1 - dk * 0.7); rimL.intensity = m.rimL[1] * 1.9 * (1 + dk * 0.5); rimR.intensity = m.rimR[1] * 1.9 * (1 + dk * 0.5); scene.environmentIntensity = 0.85 * (1 - dk * 0.55); } post.U.dim.value = dk; post.U.gl.value += (gl - post.U.gl.value) * Math.min(1, dt0 * 10); post.U.xr.value = xrOn ? 1 : 0;
+    stage && stage.tick(now); const dk = fin.tick(dt, dt0); if (stage) { const m = stage.mood; key.intensity = m.key[1] * 1.9 * (1 + dk * 0.25); hemi.intensity = m.hemi[2] * 0.7 * (1 - dk * 0.7); rimL.intensity = m.rimL[1] * 2.1 * (1 + dk * 0.5); rimR.intensity = m.rimR[1] * 2.1 * (1 + dk * 0.5); scene.environmentIntensity = 0.55 * (1 - dk * 0.5); } post.U.dim.value = Math.max(dk, 0.42); post.U.gl.value += (gl - post.U.gl.value) * Math.min(1, dt0 * 10); post.U.xr.value = xrOn ? 1 : 0;
     post.U.time.value = (n * 7) % 10; post.U.ca.value = ca; post.U.flash.value = Math.min(0.6, flash); post.U.bar.value = bar; post.U.focus.value = camP.z; post.U.near.value = cam.near; post.U.far.value = cam.far;
   }
   let mirrorN = 0;

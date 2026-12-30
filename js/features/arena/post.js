@@ -18,11 +18,11 @@ export function makePost(r, quality) {
     void main(){vec2 q=u,c=q-.5;if(gl>.01){float rw=floor(q.y*26.),tk=floor(time*2.);float k=step(1.-gl*.3,h(vec2(rw,tk)));q.x+=k*(h(vec2(rw,tk+3.))-.5)*.12*gl;q=mix(q,(floor(q*vec2(90.,70.))+.5)/vec2(90.,70.),step(1.-gl*.22,h(floor(q*vec2(9.,7.))+tk)));}vec2 o=(q-hit)*ca;
       vec3 col;
       if(ca>.0005){col=vec3(0.);for(int i=0;i<6;i++){float k=float(i)/5.;col+=vec3(texture2D(t,q-o*(k+.35)).r,texture2D(t,q-o*k).g,texture2D(t,q-o*max(k-.35,0.)).b);}col/=6.;}else col=texture2D(t,q).rgb;
-      if(dofAmt>0.&&xr<.5){float d=dist(q);if(dim>0.)col*=1.-dim*.8*smoothstep(focus+.7,focus+2.6,d);float k=smoothstep(focus+1.3,focus+5.,d)*.62*dofAmt;vec4 bg=texture2D(dof,q);col=mix(col,bg.rgb/max(bg.a,.002),k);}
-      col+=texture2D(b1,q).rgb*.5+texture2D(b2,q).rgb*.55;
+      if(dofAmt>0.&&xr<.5){float d=dist(q);if(dim>0.)col*=1.-dim*.8*smoothstep(focus+.7,focus+2.6,d);float k=smoothstep(focus+1.3,focus+5.,d)*.85*dofAmt;vec4 bg=texture2D(dof,q);col=mix(col,bg.rgb/max(bg.a,.002),k);}
+      col+=texture2D(b1,q).rgb*.34+texture2D(b2,q).rgb*.26;
       col*=mix(exp*grade,vec3(1.),xr);col=aces(col*.82);
       float l=dot(col,vec3(.2126,.7152,.0722));col=mix(vec3(l),col,sat);
-      col=mix(col,col*col*(3.-2.*col),.28);
+      col=mix(col,col*col*(3.-2.*col),.42);
       if(xr>.5){float s=clamp(dot(col,vec3(.3,.5,.4)),0.,1.);col=mix(vec3(.006,.018,.038),vec3(.80,.93,1.),pow(s,.9))+vec3(0.,.012,.03)*(1.-length(c));col*=.97+.03*sin(q.y*900.);}
       vec2 v=c*vec2(asp>1.?1.:asp,asp>1.?1./asp*1.25:1.)*1.15;col*=1.-smoothstep(.32,.95,length(v))*.62;
       col=pow(col,vec3(1./2.2));col+=(h(q*vec2(917.,613.)+time)-.5)*.022;col=mix(col,vec3(1.),flash);

@@ -170,7 +170,7 @@ function dailyRow() {
 function liveClip(n) {
   const c = navigator.connection || {};
   if (c.saveData || /2g/.test(c.effectiveType || '') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return '';
-  return `<video class="cb-clip" src="img/fight3d/loop-${n + 1}.mp4?v=42" autoplay muted loop playsinline disablepictureinpicture preload="auto" tabindex="-1" aria-hidden="true" onplaying="this.classList.add('on')"></video>`;
+  return `<video class="cb-clip" src="img/fight3d/loop-${n + 1}.mp4?v=48" autoplay muted loop playsinline disablepictureinpicture preload="auto" tabindex="-1" aria-hidden="true" onplaying="this.classList.add('on')"></video>`;
 }
 function arenaSection() {
   let f = {}; try { f = JSON.parse(localStorage.getItem('med100_fight') || '{}'); } catch { /* private mode */ }

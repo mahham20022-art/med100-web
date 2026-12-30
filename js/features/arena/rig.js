@@ -92,7 +92,7 @@ export async function makeFighter(who, side, quality) {
   if (cast.robot) robotParts(cast.robot, { root, bone: (n) => bones[geo.bones.findIndex((b) => b[0] === 'Bip01_' + n)], at, mats });
   else {
     const T2 = (s, c) => tex(`${src}-${s}.webp`, c);
-    const [bc, bn, hc, hn, hs] = await Promise.all([T2('body', 1), T2('bodyn'), T2('head', 1), T2('headn'), T2('heads')]);
+    const [bc, bn, hc, hn, hs] = await Promise.all([T2('fit', 1), T2('bodyn'), T2('head', 1), T2('headn'), T2('heads')]);
     for (const p of geo.parts) {
       if (p.name === cast.skip) continue; // his hair is already modelled; the loose strands only add clutter
       let m;
@@ -202,12 +202,25 @@ export async function makeFighter(who, side, quality) {
     }
     root.updateMatrixWorld(true);
   }
+  // ---- a punch lands where it is aimed: the arm bends to put the glove on the target
+  function reachFor({ limb, to, w }) {
+    const s = (limb === 'L') !== mirror ? 'L' : 'R', b = clips.bones.indexOf(`${s}_UpperArm`); if (b < 0) return;
+    jp(b, H); jp(b + 1, K); jp(b + 2, F); const l1 = H.distanceTo(K), l2 = K.distanceTo(F), qi = q1b.copy(root.quaternion).invert();
+    D1.copy(to).sub(H); D1.addScaledVector(v0.copy(D1).normalize(), -0.17 * k); D1.add(H).sub(F).multiplyScalar(w).add(F).sub(H); // wrist goal, eased in
+    const d = Math.min(Math.max(D1.length(), Math.abs(l1 - l2) + 0.03), (l1 + l2) * 0.995); D1.normalize(); D0.copy(F).sub(H).normalize();
+    PO.copy(K).sub(H); PO.addScaledVector(D0, -PO.dot(D0)); if (PO.length() < 0.015) PO.set(0, -0.03, 0); PO.addScaledVector(D1, -PO.dot(D1)).normalize();
+    const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d); NK.copy(H).addScaledVector(D1, a).addScaledVector(PO, Math.sqrt(Math.max(0, l1 * l1 - a * a)));
+    const turn = (from, to2, list) => { v0.copy(from).applyQuaternion(qi).normalize(); v1.copy(to2).applyQuaternion(qi).normalize(); q0.setFromUnitVectors(v0, v1); for (const x of list) W[x].premultiply(q0); };
+    turn(D0.copy(K).sub(H), PO.copy(NK).sub(H), [b]); turn(D0.copy(F).sub(K), PO.copy(H).addScaledVector(D1, d).sub(NK), [b + 1, b + 2]);
+    for (const j of [b, b + 1, b + 2]) bones[idx[j]].quaternion.copy(q1.copy(W[par[j]]).invert()).multiply(W[j]);
+    root.updateMatrixWorld(true);
+  }
   const pb0 = bones[idx[0]], q1b = new T.Quaternion();
   const f = {
     y: 0, vy: 0, vx: 0, z: 0, zt: 0, air: false, lift: null, land: null,
     /** Where a joint sits in the bind pose, and a way to hang something on it there. */
     bindAt: at, attach(n, m) { const i = geo.bones.findIndex((b) => b[0] === 'Bip01_' + n); m.applyMatrix4(sk.boneInverses[i]); bones[i].add(m); },
-    sink: 0, feet, soles: { 12: 0, 20: 0 }, base, layers, who, cast, root, gloves, mats, leather, side, scale: k, time: Math.random() * 3, energy: 1, hit: 0, hitV: 0, hd: 0, hdV: 0, pain: 0, blink: 2, hitYaw: 0, lean: 0, ko: false,
+    aim: null, guard: 1, sink: 0, feet, soles: { 12: 0, 20: 0 }, base, layers, who, cast, root, gloves, mats, leather, side, scale: k, time: Math.random() * 3, energy: 1, hit: 0, hitV: 0, hd: 0, hdV: 0, pain: 0, blink: 2, hitYaw: 0, lean: 0, ko: false,
     clipLen: (n) => clips.clips[n].len,
     /** Play a clip once over the guard. from/to in clip seconds; hold keeps the last frame. */
     play(name, { speed = 1, from = 0, to = null, fade = 0.1, out = 0.22, hold = false, loop = false } = {}) {
@@ -235,7 +248,8 @@ export async function makeFighter(who, side, quality) {
       }
       // body knock: a damped spring on the spine
       f.hitV += (-f.hit * 130 - f.hitV * 13) * dt; f.hit += f.hitV * dt; f.hdV += ((f.hit - f.hd) * 210 - f.hdV * 9) * dt; f.hd += f.hdV * dt;
-      const bend = f.hit * 0.9 + f.lean;
+      let act = 0; for (const l of layers) act = Math.max(act, l.w); f.guard = 1 - act; // how much of the plain guard shows
+      const bend = f.hit * 0.9 + f.lean - 0.05 * f.guard;
       for (let b = 0; b < N; b++) W[b].copy(A.q[b]);
       if (Math.abs(bend) > 1e-3) {
         const yaw = f.hit * f.hitYaw * (mirror ? -1 : 1);
@@ -248,6 +262,7 @@ export async function makeFighter(who, side, quality) {
       // breathing
       q0.setFromEuler(eu.set(Math.sin(f.time * 1.9) * 0.018, 0, 0)); for (const b of [2, 3, 6, 14]) W[b].premultiply(q0);
       P.copy(A.p); P.multiplyScalar(hipY / 0.895);
+      if (ground === 1 && !f.ko) P.y -= f.guard * (0.055 - Math.abs(Math.sin(f.time * 3.6)) * 0.016); // knees bent, light on the feet
       // planted feet lie flat on the floor
       for (const i of [0, 1]) { const b = 12 + i * 8, w = ground === 1 ? A.c[i] : 0; f.soles[b] += (w - f.soles[b]) * (dt ? Math.min(1, dt * 16) : 1); if (f.soles[b] > 0.01) { v0.set(0, 1, 0).applyQuaternion(W[b]); q0.setFromUnitVectors(v0, UP); q1.identity().slerp(q0, f.soles[b] * 0.8); W[b].premultiply(q1); W[b + 1].premultiply(q1); } }
       for (let b = 0; b < N; b++) W[b].multiply(bindQ[b]);
@@ -263,6 +278,7 @@ export async function makeFighter(who, side, quality) {
         let low = 0; for (const [b, h] of [[12, 0.098], [13, 0.012], [20, 0.098], [21, 0.012], [0, 0.1], [3, 0.1], [5, 0.1], [8, 0.1], [16, 0.1]]) low = Math.min(low, v0.setFromMatrixPosition(bones[idx[b]].matrixWorld).y - root.position.y - h * k);
         pb.position.y -= low / k; feet[0].on = feet[1].on = false; root.updateMatrixWorld(true);
       } else plant(dt);
+      if (f.aim && f.aim.w > 0.001) reachFor(f.aim);
       // coat tails lag behind the hips
       v0.setFromMatrixPosition(pb.matrixWorld); if (dt > 0) {
         if (!lastP) { lastP = v0.clone(); }

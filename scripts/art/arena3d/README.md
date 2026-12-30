@@ -10,3 +10,5 @@ Paths in these scripts point at `/tmp/g3` (sources) and `/tmp/a3` (stills); chan
 6. `python3 assets.py fs`: portraits (`face-*.webp`) and posters (`still-*.webp`) shot from the live engine.
 
 Robots, gloves, arenas and effects are code: `js/features/arena/`.
+
+`outfits.py <originals> <out>` repaints the body textures (`*-body.webp` from step 1) into the fight outfits (`*-fit.webp`).
