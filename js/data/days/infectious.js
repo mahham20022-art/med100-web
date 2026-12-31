@@ -66,12 +66,13 @@ Complicated UTI includes infection in men, pregnancy, structural or functional u
     questions: [
       { stem: 'Asymptomatic bacteriuria should generally be treated in:', options: ['Pregnancy', 'Older adults in care homes', 'People with long-term catheters', 'All patients with a positive dipstick'], correct: 0, explanation: 'Pregnancy is a key exception because bacteriuria increases the risk of pyelonephritis and adverse outcomes.', difficulty: 'Foundational' },
       { stem: 'Fever, loin pain and rigors suggest:', options: ['Pyelonephritis', 'Simple cystitis', 'Urethritis', 'Asymptomatic bacteriuria'], correct: 0, explanation: 'Systemic features and flank pain indicate upper tract infection.', difficulty: 'Foundational' },
-      { stem: 'Why is urine dipstick testing unreliable in older adults?', options: ['Asymptomatic bacteriuria is very common', 'Dipsticks only work in children', 'Nitrites are absent in older urine', 'Leukocyte esterase cannot be detected'], correct: 0, explanation: 'High background bacteriuria means positive tests have low predictive value.', difficulty: 'Intermediate' },
+      { stem: 'Why is urine dipstick testing unreliable in older adults?', options: ['Asymptomatic bacteriuria is very common', 'Dipsticks are calibrated for children', 'Nitrites are absent in older urine', 'Leukocyte esterase cannot be detected'], correct: 0, explanation: 'High background bacteriuria means positive tests have low predictive value.', difficulty: 'Intermediate' },
       { stem: 'The most common organism causing UTI is:', options: ['Escherichia coli', 'Staphylococcus aureus', 'Streptococcus pneumoniae', 'Candida'], correct: 0, explanation: 'E. coli causes most community UTIs.', difficulty: 'Foundational' },
     ],
   },
   {
     topicId: 'id-tb-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Tuberculosis',
     objectives: [
       'Recognise pulmonary and extrapulmonary presentations of TB',
@@ -98,7 +99,7 @@ Diagnosis of active disease uses sputum or tissue microscopy, culture and nuclei
     ],
     sources: [web('WHO consolidated guidelines on tuberculosis', 'https://www.who.int/publications/i/item/9789240107243'), nice('ng33', 'Tuberculosis')],
     questions: [
-      { stem: 'Latent TB infection differs from active TB because it is:', options: ['Not infectious and without disease', 'Always symptomatic', 'Always visible on chest radiograph', 'Diagnosed by sputum smear'], correct: 0, explanation: 'Latent infection shows immune evidence of exposure without disease or transmission.', difficulty: 'Foundational' },
+      { stem: 'Latent TB infection differs from active TB because it is:', options: ['Not infectious and without disease', 'Symptomatic with a chronic cough', 'Visible as cavities on chest X-ray', 'Diagnosed by sputum smear'], correct: 0, explanation: 'Latent infection shows immune evidence of exposure without disease or transmission.', difficulty: 'Foundational' },
       { stem: 'Before starting anti-TNF therapy, patients should be screened for:', options: ['Latent tuberculosis', 'Hepatitis A', 'Influenza', 'Iron deficiency'], correct: 0, explanation: 'Anti-TNF drugs increase the risk of reactivating latent TB.', difficulty: 'Intermediate' },
       { stem: 'Which test detects M. tuberculosis and rifampicin resistance rapidly?', options: ['Nucleic acid amplification test (e.g. Xpert MTB/RIF)', 'Tuberculin skin test', 'Chest radiograph', 'ESR'], correct: 0, explanation: 'Molecular tests identify TB DNA and resistance-associated mutations within hours.', difficulty: 'Intermediate' },
       { stem: 'Which test should be offered to every patient diagnosed with TB?', options: ['HIV test', 'Thyroid function', 'Lipid profile', 'Echocardiogram'], correct: 0, explanation: 'HIV coinfection changes treatment and prognosis.', difficulty: 'Foundational' },
@@ -137,7 +138,7 @@ Prevention includes condoms, pre-exposure prophylaxis (PrEP), post-exposure prop
       { stem: 'A patient with a sustained undetectable HIV viral load on ART:', options: ['Does not transmit HIV sexually', 'Remains highly infectious sexually', 'No longer needs treatment', 'Has been cured'], correct: 0, explanation: 'Undetectable = untransmittable for sexual transmission; treatment must continue.', difficulty: 'Foundational' },
       { stem: 'Which condition should prompt HIV testing?', options: ['Tuberculosis', 'Simple tension headache', 'Ingrown toenail', 'Hypothyroidism in an older woman'], correct: 0, explanation: 'TB is a classic HIV indicator condition.', difficulty: 'Foundational' },
       { stem: 'A febrile rash with sore throat and lymphadenopathy three weeks after a high-risk exposure suggests:', options: ['Primary HIV infection', 'Allergy', 'Chronic HIV', 'Measles'], correct: 0, explanation: 'Acute HIV causes a mononucleosis-like illness with very high viral load.', difficulty: 'Intermediate' },
-      { stem: 'Why might an antibody-only test miss acute HIV?', options: ['Antibodies may not yet be detectable', 'HIV does not cause an antibody response', 'The virus is absent in blood', 'Antibody tests detect only hepatitis'], correct: 0, explanation: 'Fourth-generation tests detect p24 antigen and shorten the window period.', difficulty: 'Advanced' },
+      { stem: 'Why might an antibody-only test miss acute HIV?', options: ['Antibodies may not yet be detectable', 'HIV does not cause an antibody response', 'The virus is absent in blood', 'Antibody tests detect hepatitis instead'], correct: 0, explanation: 'Fourth-generation tests detect p24 antigen and shorten the window period.', difficulty: 'Advanced' },
     ],
   },
   {

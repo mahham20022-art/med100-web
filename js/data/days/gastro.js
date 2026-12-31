@@ -147,7 +147,7 @@ Severity is assessed with Child–Pugh and MELD scores. Removing the cause (stop
     questions: [
       { stem: 'A patient with cirrhosis and ascites becomes confused. Which test is essential?', options: ['Diagnostic paracentesis to look for SBP', 'Lumbar puncture', 'Upper GI barium study', 'Thyroid ultrasound'], correct: 0, explanation: 'SBP is common, often subtle, and treatable.', difficulty: 'Intermediate' },
       { stem: 'Which is a common precipitant of hepatic encephalopathy?', options: ['Constipation', 'High-fibre diet', 'Regular exercise', 'Vitamin D supplement'], correct: 0, explanation: 'Constipation, infection, GI bleeding and sedatives commonly precipitate encephalopathy.', difficulty: 'Foundational' },
-      { stem: 'Ascites in cirrhosis is mainly caused by:', options: ['Portal hypertension with sodium retention', 'Right heart failure', 'Peritoneal cancer only', 'Excess dietary water'], correct: 0, explanation: 'Portal hypertension and splanchnic vasodilation activate sodium-retaining systems.', difficulty: 'Foundational' },
+      { stem: 'Ascites in cirrhosis is mainly caused by:', options: ['Portal hypertension with sodium retention', 'Right heart failure', 'Peritoneal spread of cancer', 'Excess dietary water'], correct: 0, explanation: 'Portal hypertension and splanchnic vasodilation activate sodium-retaining systems.', difficulty: 'Foundational' },
       { stem: 'Which drug class should generally be avoided in cirrhosis?', options: ['NSAIDs', 'Lactulose', 'Vitamins', 'Spironolactone'], correct: 0, explanation: 'NSAIDs increase the risk of kidney injury and bleeding.', difficulty: 'Intermediate' },
     ],
   },

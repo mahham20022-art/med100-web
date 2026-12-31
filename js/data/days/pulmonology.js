@@ -5,6 +5,7 @@ const ERS = (t) => web(`ERS/BTS guideline: ${t}`, 'https://www.brit-thoracic.org
 export default [
   {
     topicId: 'pulm-pe-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Pulmonary Embolism — Probability, Testing and Risk',
     objectives: [
       'Apply pre-test probability before ordering D-dimer or imaging',
@@ -31,8 +32,8 @@ Risk then decides management. PE with shock or sustained hypotension is high ris
     questions: [
       { stem: 'In which patient is a negative D-dimer most useful for excluding PE?', options: ['Low clinical probability', 'High clinical probability', 'Haemodynamically unstable patient', 'Any patient regardless of probability'], correct: 0, explanation: 'D-dimer is a rule-out test only when pre-test probability is not high.', difficulty: 'Foundational' },
       { stem: 'High-risk pulmonary embolism is defined mainly by:', options: ['Shock or sustained hypotension', 'Bilateral clots on CT', 'A raised D-dimer', 'Pleuritic chest pain'], correct: 0, explanation: 'Haemodynamic instability defines high-risk PE and changes management toward reperfusion.', difficulty: 'Intermediate' },
-      { stem: 'Why is D-dimer often unhelpful in hospital inpatients?', options: ['It is frequently raised by surgery, infection, cancer and age', 'It cannot be measured in hospital', 'It is always negative in PE', 'It only measures arterial clots'], correct: 0, explanation: 'Many inpatient conditions raise D-dimer, reducing its specificity and its value as a rule-out test.', difficulty: 'Intermediate' },
-      { stem: 'A patient with high clinical probability of PE should next have:', options: ['Imaging such as CTPA', 'D-dimer only', 'Discharge with follow-up', 'Spirometry'], correct: 0, explanation: 'With high probability a negative D-dimer cannot safely exclude PE, so imaging is required.', difficulty: 'Foundational' },
+      { stem: 'Why is D-dimer often unhelpful in hospital inpatients?', options: ['It is frequently raised by surgery, infection, cancer and age', 'It cannot be measured in hospital', 'It is usually negative in PE', 'It measures arterial rather than venous clots'], correct: 0, explanation: 'Many inpatient conditions raise D-dimer, reducing its specificity and its value as a rule-out test.', difficulty: 'Intermediate' },
+      { stem: 'A patient with high clinical probability of PE should next have:', options: ['Imaging such as CTPA', 'D-dimer first', 'Discharge with follow-up', 'Spirometry'], correct: 0, explanation: 'With high probability a negative D-dimer cannot safely exclude PE, so imaging is required.', difficulty: 'Foundational' },
     ],
   },
   {
@@ -108,6 +109,7 @@ Diagnosis is best made by a multidisciplinary discussion of clinical, radiologic
   },
   {
     topicId: 'pulm-osa-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Obstructive Sleep Apnoea',
     objectives: [
       'Describe the mechanism of obstructive sleep apnoea',
@@ -132,7 +134,7 @@ Management includes weight reduction, avoiding alcohol and sedatives, positional
     ],
     sources: [nice('ng202', 'Obstructive sleep apnoea/hypopnoea syndrome and obesity hypoventilation syndrome in over 16s'), pm('Clinical Practice Guideline for Diagnostic Testing for Adult Obstructive Sleep Apnea: AASM 2017')],
     questions: [
-      { stem: 'The primary mechanism of obstructive sleep apnoea is:', options: ['Repeated upper airway collapse during sleep', 'Loss of central respiratory drive only', 'Bronchospasm at night', 'Pulmonary oedema'], correct: 0, explanation: 'OSA is obstructive: breathing effort continues but the upper airway collapses.', difficulty: 'Foundational' },
+      { stem: 'The primary mechanism of obstructive sleep apnoea is:', options: ['Repeated upper airway collapse during sleep', 'Loss of central respiratory drive', 'Bronchospasm at night', 'Pulmonary oedema'], correct: 0, explanation: 'OSA is obstructive: breathing effort continues but the upper airway collapses.', difficulty: 'Foundational' },
       { stem: 'Severity of OSA is graded with:', options: ['The apnoea–hypopnoea index', 'The Epworth Sleepiness Scale alone', 'Neck circumference alone', 'Peak expiratory flow'], correct: 0, explanation: 'AHI from a sleep study grades severity; the Epworth scale measures sleepiness.', difficulty: 'Intermediate' },
       { stem: 'Which treatment works by pneumatically splinting the upper airway?', options: ['CPAP', 'Inhaled corticosteroid', 'Supplemental oxygen alone', 'Antihistamine'], correct: 0, explanation: 'CPAP keeps the airway open with positive pressure throughout the respiratory cycle.', difficulty: 'Foundational' },
       { stem: 'Which condition is associated with untreated OSA?', options: ['Resistant hypertension', 'Hypothyroidism caused by CPAP', 'Iron overload', 'Hyperkalaemia'], correct: 0, explanation: 'Intermittent hypoxia and sympathetic activation link OSA with hypertension, especially resistant hypertension.', difficulty: 'Intermediate' },
@@ -140,6 +142,7 @@ Management includes weight reduction, avoiding alcohol and sedatives, positional
   },
   {
     topicId: 'pulm-ph-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Pulmonary Hypertension',
     objectives: [
       'Define pulmonary hypertension by right heart catheterisation',
@@ -169,12 +172,13 @@ Symptoms are non-specific: exertional breathlessness, fatigue, chest pain and ex
     questions: [
       { stem: 'Which test confirms pulmonary hypertension?', options: ['Right heart catheterisation', 'Chest radiograph', 'Spirometry', 'D-dimer'], correct: 0, explanation: 'Echocardiography estimates probability; catheterisation measures pressures directly.', difficulty: 'Foundational' },
       { stem: 'The most common cause of pulmonary hypertension is:', options: ['Left heart disease', 'Idiopathic PAH', 'CTEPH', 'Schistosomiasis'], correct: 0, explanation: 'Group 2 PH from left heart disease is the largest group.', difficulty: 'Intermediate' },
-      { stem: 'Why is it important to identify CTEPH?', options: ['It may be treatable with surgery or intervention', 'It needs no treatment', 'It is always fatal', 'It only affects children'], correct: 0, explanation: 'Pulmonary endarterectomy and other interventions can improve or cure CTEPH.', difficulty: 'Intermediate' },
-      { stem: 'Which finding suggests right ventricular strain?', options: ['Raised JVP with peripheral oedema', 'Bilateral wheeze', 'Bradycardia alone', 'Basal dullness only'], correct: 0, explanation: 'Right heart failure produces systemic venous congestion.', difficulty: 'Foundational' },
+      { stem: 'Why is it important to identify CTEPH?', options: ['It may be treatable with surgery or intervention', 'It needs no treatment', 'It progresses to death within weeks', 'It mainly affects children'], correct: 0, explanation: 'Pulmonary endarterectomy and other interventions can improve or cure CTEPH.', difficulty: 'Intermediate' },
+      { stem: 'Which finding suggests right ventricular strain?', options: ['Raised JVP with peripheral oedema', 'Bilateral wheeze', 'Bradycardia alone', 'Bilateral basal dullness'], correct: 0, explanation: 'Right heart failure produces systemic venous congestion.', difficulty: 'Foundational' },
     ],
   },
   {
     topicId: 'pulm-ptx-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Pneumothorax — Primary, Secondary and Tension',
     objectives: [
       'Distinguish primary from secondary spontaneous pneumothorax',
@@ -202,8 +206,8 @@ Current guidance gives more weight to symptoms and patient factors than to radio
     ],
     sources: [web('BTS Guideline for Pleural Disease (2023): pneumothorax', 'https://www.brit-thoracic.org.uk/quality-improvement/guidelines/pleural-disease/'), pm('Advanced Trauma Life Support 10th edition tension pneumothorax')],
     questions: [
-      { stem: 'A tension pneumothorax should be treated:', options: ['Immediately by decompression, based on clinical diagnosis', 'Only after CT confirmation', 'With observation and oxygen alone', 'After a 24-hour X-ray'], correct: 0, explanation: 'Tension pneumothorax is life-threatening; waiting for imaging delays decompression.', difficulty: 'Foundational' },
-      { stem: 'Secondary spontaneous pneumothorax occurs in patients with:', options: ['Underlying lung disease such as COPD', 'Normal lungs only', 'Chest trauma only', 'Recent central line only'], correct: 0, explanation: 'Secondary pneumothorax complicates existing lung disease and is less well tolerated.', difficulty: 'Foundational' },
+      { stem: 'A tension pneumothorax should be treated:', options: ['Immediately by decompression, based on clinical diagnosis', 'After CT confirmation', 'With observation and oxygen alone', 'After a 24-hour X-ray'], correct: 0, explanation: 'Tension pneumothorax is life-threatening; waiting for imaging delays decompression.', difficulty: 'Foundational' },
+      { stem: 'Secondary spontaneous pneumothorax occurs in patients with:', options: ['Underlying lung disease such as COPD', 'Previously normal lungs', 'Penetrating chest trauma', 'A recent central line insertion'], correct: 0, explanation: 'Secondary pneumothorax complicates existing lung disease and is less well tolerated.', difficulty: 'Foundational' },
       { stem: 'Why does tension pneumothorax cause shock?', options: ['Raised intrathoracic pressure reduces venous return', 'It causes massive haemorrhage', 'It causes vasodilation from sepsis', 'It blocks the coronary arteries'], correct: 0, explanation: 'Rising pleural pressure compresses the mediastinum and impairs venous return, an obstructive shock.', difficulty: 'Intermediate' },
       { stem: 'Which risk factor is most associated with primary spontaneous pneumothorax?', options: ['Smoking in a tall young adult', 'Obesity in an older adult', 'Pregnancy', 'Hypothyroidism'], correct: 0, explanation: 'Primary pneumothorax classically affects tall young people, and smoking substantially increases risk.', difficulty: 'Intermediate' },
     ],

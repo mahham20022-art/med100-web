@@ -244,7 +244,7 @@ export const ICU_QUESTIONS = [
    "Lactic acidosis from sepsis, at any pH"
   ],
   "correct": 1,
-  "explanation": "<b>Why selective indications:</b> bicarbonate's role in non-specific acidaemia is limited. Clear indications: TCA overdose (alkalinisation antagonises Na-channel blockade), severe salicylate OD (traps ionised salicylate out of CNS/urine), hyperkalaemia with acidosis as adjunct, severe acidaemia in AKI/uraemic acidosis (BICAR-ICU 2018).<br><br><b>Why not others:</b> DKA responds to insulin + fluid; bicarbonate only if pH &lt; 7.0 (2024 hyperglycaemic crises consensus); in lactic acidosis from sepsis bicarb neither improves haemodynamics nor mortality (SSC 2021 'may consider' at pH &lt; 7.2 + AKI).<br><br><b>Pearl:</b> bicarbonate deficit = 0.5 × weight × (24 − HCO₃). Give <em>half</em> slowly, recheck ABG and K⁺ (bicarb shifts K intracellularly).<br><br><b>Pitfall:</b> bicarb → CO₂ + water. In an under-ventilated patient PaCO₂ rises (worsening intracellular acidosis), Ca drops (tetany), Na rises (hypernatraemia).",
+  "explanation": "<b>Why selective indications:</b> bicarbonate's role in non-specific acidaemia is limited. Clear indications: TCA overdose (alkalinisation antagonises Na-channel blockade), severe salicylate OD (traps ionised salicylate out of CNS/urine), hyperkalaemia with acidosis as adjunct, severe acidaemia in AKI/uraemic acidosis (BICAR-ICU 2018).<br><br><b>Why not others:</b> DKA responds to insulin + fluid; bicarbonate only if pH &lt; 7.0 (2024 hyperglycaemic crises consensus); in lactic acidosis from sepsis bicarb neither improves haemodynamics nor mortality (SSC 2026 suggests against bicarbonate to improve haemodynamics or reduce vasopressors, but suggests it in septic shock with pH ≤ 7.2 and AKI, AKIN stage 2–3).<br><br><b>Pearl:</b> bicarbonate deficit = 0.5 × weight × (24 − HCO₃). Give <em>half</em> slowly, recheck ABG and K⁺ (bicarb shifts K intracellularly).<br><br><b>Pitfall:</b> bicarb → CO₂ + water. In an under-ventilated patient PaCO₂ rises (worsening intracellular acidosis), Ca drops (tetany), Na rises (hypernatraemia).",
   "ref": "Jaber S et al. BICAR-ICU. Lancet 2018;392:31-40"
  },
  {
@@ -252,7 +252,7 @@ export const ICU_QUESTIONS = [
   "topic": "Sepsis",
   "topicSlug": "sepsis",
   "difficulty": "easy",
-  "stem": "Per the Surviving Sepsis Campaign 2021, how quickly should broad-spectrum antibiotics be given in septic shock?",
+  "stem": "Per the Surviving Sepsis Campaign 2026, how quickly should broad-spectrum antibiotics be given in septic shock?",
   "options": [
    "Within 3 hours",
    "Within 6 hours",
@@ -260,8 +260,8 @@ export const ICU_QUESTIONS = [
    "Within 1 hour of recognition"
   ],
   "correct": 3,
-  "explanation": "<b>Why 1 hour:</b> STRONG recommendation SSC 2021 for septic shock + probable sepsis. Every hour of delay &gt; 1 h = 7.6 % relative mortality increase (Kumar 2006). Draw cultures only if it does NOT delay antibiotics.<br><br><b>Why not others:</b> 3 hours is the window for 'possible' sepsis without shock (investigate first); 6 hours is too late in shock; cultures-first is historical and costs lives.<br><br><b>Pearl:</b> SSC 'hour-1 bundle' (2018 update) = lactate + cultures + broad-spectrum antibiotics + 30 mL/kg crystalloid + vasopressor if MAP &lt; 65 after fluid.<br><br><b>Pitfall:</b> \"narrow\" antibiotics without source cover (e.g. only gram-positive cover in urosepsis) — start BROAD, de-escalate after cultures. Source control (drain, debride, remove catheter) is as important as antibiotics.",
-  "ref": "Evans L et al. Surviving Sepsis Campaign Guidelines 2021. Crit Care Med 2021;49:e1063-e1143"
+  "explanation": "<b>Why 1 hour:</b> SSC 2026 recommends antimicrobials immediately, ideally within 1 hour of recognition, for septic shock and for probable or definite sepsis. Every hour of delay &gt; 1 h = 7.6 % relative mortality increase (Kumar 2006). Blood cultures as soon as possible, ideally before antimicrobials (strong recommendation), but never at the cost of delay.<br><br><b>Why not others:</b> 3 hours is the window for 'possible' sepsis without shock (investigate first); 6 hours is too late in shock; cultures-first is historical and costs lives.<br><br><b>Pearl:</b> SSC 'hour-1 bundle' (2018 update) = lactate + cultures + broad-spectrum antibiotics + 30 mL/kg crystalloid + vasopressor if MAP &lt; 65 after fluid.<br><br><b>Pitfall:</b> \"narrow\" antibiotics without source cover (e.g. only gram-positive cover in urosepsis) — start BROAD, de-escalate after cultures. Source control (drain, debride, remove catheter) is as important as antibiotics.",
+  "ref": "Prescott H et al. Surviving Sepsis Campaign: international guidelines for management of sepsis and septic shock 2026. Crit Care Med 2026. doi:10.1097/CCM.0000000000007075"
  },
  {
   "id": "sep-02",
@@ -276,8 +276,8 @@ export const ICU_QUESTIONS = [
    "Give a 500 mL albumin bolus first"
   ],
   "correct": 1,
-  "explanation": "<b>Why early noradrenaline + continuing fluid:</b> SSC 2021 — 30 mL/kg balanced crystalloid in first 3 h for hypoperfusion. But don't delay vasopressor if MAP &lt; 65 after initial fluid; start noradrenaline through a large peripheral IV while placing central line. Combined approach restores MAP faster and prevents fluid overload (CENSER 2019).<br><br><b>Why not others:</b> vasopressin is add-on AFTER noradrenaline (at ~ 0.25-0.5 μg/kg/min); hydrocortisone comes in at refractory shock (noradrenaline &gt; 0.25); albumin bolus not first-line (ALBIOS showed no benefit).<br><br><b>Pearl:</b> dynamic fluid responsiveness (PLR, PPV) better than CVP after initial resus.<br><br><b>Pitfall:</b> chasing a MAP target with liters of saline → interstitial oedema, ARDS, ileus, delayed weaning.",
-  "ref": "Evans L et al. SSC 2021 · Permpikul C. CENSER. AJRCCM 2019;199:1097-105"
+  "explanation": "<b>Why early noradrenaline + continuing fluid:</b> SSC 2026 — at least 30 mL/kg crystalloid in the first 3 h for hypoperfusion, balanced crystalloid preferred over 0.9% saline; noradrenaline first-line with an initial MAP target of 65 mmHg. Don't delay the vasopressor: SSC 2026 suggests starting it peripherally rather than waiting for central access. Combined approach restores MAP faster and prevents fluid overload (CENSER 2019).<br><br><b>Why not others:</b> vasopressin is added AFTER noradrenaline, when its dose is escalating (SSC 2026 gives no threshold; trials used ~ 0.25-0.5 μg/kg/min); hydrocortisone comes in at refractory shock (noradrenaline &gt; 0.25); albumin bolus not first-line (ALBIOS showed no benefit).<br><br><b>Pearl:</b> dynamic fluid responsiveness (PLR, PPV) better than CVP after initial resus.<br><br><b>Pitfall:</b> chasing a MAP target with liters of saline → interstitial oedema, ARDS, ileus, delayed weaning.",
+  "ref": "Prescott H et al. SSC 2026. Crit Care Med 2026 · Permpikul C. CENSER. AJRCCM 2019;199:1097-105"
  },
  {
   "id": "sep-03",
@@ -292,7 +292,7 @@ export const ICU_QUESTIONS = [
    "Temperature > 38.3 °C"
   ],
   "correct": 2,
-  "explanation": "<b>Why:</b> qSOFA (Sepsis-3) uses three bedside signs: respiratory rate ≥ 22/min, altered mentation (GCS &lt; 15) and systolic BP ≤ 100 mmHg. Two or more flags a higher risk of poor outcome.<br><br><b>Why not the others:</b> lactate, heart rate and temperature are not part of qSOFA (heart rate and temperature belong to the older SIRS criteria).<br><br><b>Pearl:</b> SSC 2021 recommends against using qSOFA alone as a screening tool, compared with SIRS, NEWS or MEWS; use it to risk-stratify, not to rule sepsis out.",
+  "explanation": "<b>Why:</b> qSOFA (Sepsis-3) uses three bedside signs: respiratory rate ≥ 22/min, altered mentation (GCS &lt; 15) and systolic BP ≤ 100 mmHg. Two or more flags a higher risk of poor outcome.<br><br><b>Why not the others:</b> lactate, heart rate and temperature are not part of qSOFA (heart rate and temperature belong to the older SIRS criteria).<br><br><b>Pearl:</b> SSC 2026 recommends NEWS, NEWS2, MEWS or SIRS over qSOFA as a single screening tool; use qSOFA to risk-stratify, not to rule sepsis out.",
   "ref": "Singer M et al. Sepsis-3. JAMA 2016;315:801-10"
  },
  {
@@ -324,7 +324,7 @@ export const ICU_QUESTIONS = [
    "Urine output above 0.5 mL/kg/h"
   ],
   "correct": 0,
-  "explanation": "<b>Why:</b> capillary refill time (target ≤ 3 s, checked every 30 min) did not increase 28-day mortality compared with lactate-guided resuscitation and was associated with less organ dysfunction at 72 h; it is simple, quick and free.<br><br><b>Why not the others:</b> CVP targets were abandoned after ProCESS, ARISE and ProMISe; ScvO₂-guided early goal-directed therapy showed no benefit in those trials; urine output is a lagging, confounded endpoint.<br><br><b>Pearl:</b> SSC 2021 suggests using capillary refill time as an adjunct to other measures of perfusion; normalising lactate remains a reasonable target where it is available.",
+  "explanation": "<b>Why:</b> capillary refill time (target ≤ 3 s, checked every 30 min) did not increase 28-day mortality compared with lactate-guided resuscitation and was associated with less organ dysfunction at 72 h; it is simple, quick and free.<br><br><b>Why not the others:</b> CVP targets were abandoned after ProCESS, ARISE and ProMISe; ScvO₂-guided early goal-directed therapy showed no benefit in those trials; urine output is a lagging, confounded endpoint.<br><br><b>Pearl:</b> SSC 2026 suggests using capillary refill time as an adjunct to other measures of perfusion; normalising lactate remains a reasonable target where it is available.",
   "ref": "Hernández G et al. ANDROMEDA-SHOCK. JAMA 2019;321:654-64 · PubMed 30772908"
  },
  {
@@ -332,16 +332,16 @@ export const ICU_QUESTIONS = [
   "topic": "Sepsis",
   "topicSlug": "sepsis",
   "difficulty": "hard",
-  "stem": "Per the Surviving Sepsis Campaign 2021, when should source control be achieved in sepsis?",
+  "stem": "Per the Surviving Sepsis Campaign 2026, when should source control be achieved in a patient with sepsis who needs it?",
   "options": [
    "Within 24 hours of admission",
-   "As soon as practical after diagnosis",
+   "Ideally within 6 hours of diagnosis",
    "After 48 hours of antibiotics",
    "Once fully resuscitated"
   ],
   "correct": 1,
-  "explanation": "<b>Why as soon as practical:</b> SSC 2021 recommends rapid identification of a source and intervention 'as soon as medically and logistically practical' (best practice statement). It does not set a fixed hour; observational data link longer delays (beyond about 6–12 h) to higher mortality. For perforation, obstruction, infected necrosis, cholangitis — drainage / surgery is as crucial as antibiotics.<br><br><b>Why not others:</b> fixed deadlines such as 24 or 48 hours are too late for most sources; 'after full resus' is a false choice — resuscitate AND intervene concurrently.<br><br><b>Pearl:</b> source types — abscess (drain), necrotic tissue (debride), infected catheter (remove), obstruction (decompress), empyema (chest tube), septic arthritis (washout).<br><br><b>Pitfall:</b> \"the patient is too unstable for theatre\" — often the UNDRAINED source IS why they're unstable. Discuss early with surgery, anaesthesia.",
-  "ref": "Evans L et al. SSC 2021"
+  "explanation": "<b>Why within 6 hours:</b> SSC 2026 suggests early over late source control, ideally within 6 h of diagnosing sepsis or septic shock that needs it (conditional, very low certainty). SSC 2021 set no fixed hour; observational data link longer delays to higher mortality. For perforation, obstruction, infected necrosis, cholangitis — drainage / surgery is as crucial as antibiotics.<br><br><b>Why not others:</b> fixed deadlines such as 24 or 48 hours are too late for most sources; 'after full resus' is a false choice — resuscitate AND intervene concurrently.<br><br><b>Pearl:</b> source types — abscess (drain), necrotic tissue (debride), infected catheter (remove), obstruction (decompress), empyema (chest tube), septic arthritis (washout).<br><br><b>Pitfall:</b> \"the patient is too unstable for theatre\" — often the UNDRAINED source IS why they're unstable. Discuss early with surgery, anaesthesia.",
+  "ref": "Prescott H et al. Surviving Sepsis Campaign: international guidelines for management of sepsis and septic shock 2026. Crit Care Med 2026. doi:10.1097/CCM.0000000000007075"
  },
  {
   "id": "sep-07",
@@ -2126,5 +2126,35 @@ export const ICU_EDITS = [
   "id": "sep-02",
   "why": "Options de-cued.",
   "when": "2026-12"
+ },
+ {
+  "id": "sep-01",
+  "why": "Re-cited to SSC 2026 (immediately, ideally within 1 h; blood cultures ideally before antimicrobials). Key unchanged.",
+  "when": "2026-12-31"
+ },
+ {
+  "id": "sep-02",
+  "why": "Re-cited to SSC 2026: balanced crystalloid preferred, peripheral vasopressor start, vasopressin on escalating noradrenaline with no fixed threshold. Key unchanged.",
+  "when": "2026-12-31"
+ },
+ {
+  "id": "sep-03",
+  "why": "Pearl updated: SSC 2026 recommends NEWS, NEWS2, MEWS or SIRS over qSOFA as a single screening tool.",
+  "when": "2026-12-31"
+ },
+ {
+  "id": "sep-05",
+  "why": "Pearl re-cited to SSC 2026 (capillary refill time as an adjunct).",
+  "when": "2026-12-31"
+ },
+ {
+  "id": "sep-06",
+  "why": "SSC 2026 now suggests source control ideally within 6 h of diagnosis (2021 gave no hour). Keyed option changed from 'as soon as practical' to 'ideally within 6 hours of diagnosis'; same position.",
+  "when": "2026-12-31"
+ },
+ {
+  "id": "abg-07",
+  "why": "Sepsis line re-cited to SSC 2026: suggests against bicarbonate to improve haemodynamics, suggests it in septic shock with pH ≤ 7.2 and AKIN 2–3 AKI. Key unchanged.",
+  "when": "2026-12-31"
  }
 ];

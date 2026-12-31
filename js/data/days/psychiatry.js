@@ -4,6 +4,7 @@ const S = 'Psychiatry';
 export default [
   {
     topicId: 'psych-anxiety-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Anxiety Disorders',
     objectives: [
       'Distinguish generalised anxiety disorder, panic disorder and phobias',
@@ -32,13 +33,14 @@ Treatment follows stepped care: education and self-help, then psychological ther
     sources: [nice('cg113', 'Generalised anxiety disorder and panic disorder in adults: management'), web('WHO ICD-11: Anxiety or fear-related disorders', 'https://icd.who.int/browse/2024-01/mms/en')],
     questions: [
       { stem: 'Excessive, uncontrollable worry about many topics for at least six months suggests:', options: ['Generalised anxiety disorder', 'Panic disorder', 'Specific phobia', 'Schizophrenia'], correct: 0, explanation: 'GAD involves persistent widespread worry with somatic symptoms.', difficulty: 'Foundational' },
-      { stem: 'Which medical condition can mimic an anxiety disorder?', options: ['Thyrotoxicosis', 'Hypothyroidism only', 'Osteoarthritis', 'Iron overload'], correct: 0, explanation: 'Thyroid hormone excess causes palpitations, tremor, sweating and anxiety.', difficulty: 'Foundational' },
-      { stem: 'Why are benzodiazepines generally avoided for long-term anxiety treatment?', options: ['Risk of dependence and tolerance', 'They are ineffective in all cases', 'They cause hyperthyroidism', 'They are banned worldwide'], correct: 0, explanation: 'Long-term use carries dependence, cognitive effects and withdrawal risks.', difficulty: 'Intermediate' },
-      { stem: 'Recurrent unexpected surges of intense fear with palpitations and fear of dying suggest:', options: ['Panic disorder', 'GAD only', 'OCD', 'Bipolar disorder'], correct: 0, explanation: 'Unexpected panic attacks plus worry about further attacks define panic disorder.', difficulty: 'Foundational' },
+      { stem: 'Which medical condition can mimic an anxiety disorder?', options: ['Thyrotoxicosis', 'Gilbert syndrome', 'Osteoarthritis', 'Iron overload'], correct: 0, explanation: 'Thyroid hormone excess causes palpitations, tremor, sweating and anxiety.', difficulty: 'Foundational' },
+      { stem: 'Why are benzodiazepines generally avoided for long-term anxiety treatment?', options: ['Risk of dependence and tolerance', 'They do not reduce anxiety', 'They cause hyperthyroidism', 'They are banned worldwide'], correct: 0, explanation: 'Long-term use carries dependence, cognitive effects and withdrawal risks.', difficulty: 'Intermediate' },
+      { stem: 'Recurrent unexpected surges of intense fear with palpitations and fear of dying suggest:', options: ['Panic disorder', 'Generalised anxiety disorder', 'OCD', 'Bipolar disorder'], correct: 0, explanation: 'Unexpected panic attacks plus worry about further attacks define panic disorder.', difficulty: 'Foundational' },
     ],
   },
   {
     topicId: 'psych-scz-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Schizophrenia and Psychosis',
     objectives: [
       'Describe positive, negative and cognitive symptoms',
@@ -67,8 +69,8 @@ Early intervention services improve outcomes. Antipsychotic medication is combin
     sources: [nice('cg178', 'Psychosis and schizophrenia in adults: prevention and management'), pm('Dalmau J et al. An update on anti-NMDA receptor encephalitis for neurologists and psychiatrists. Lancet Neurol 2019')],
     questions: [
       { stem: 'Which is a negative symptom of schizophrenia?', options: ['Reduced motivation', 'Auditory hallucinations', 'Persecutory delusions', 'Thought disorder'], correct: 0, explanation: 'Negative symptoms are loss of normal functions.', difficulty: 'Foundational' },
-      { stem: 'A first psychotic episode with seizures and abnormal movements should prompt evaluation for:', options: ['Autoimmune encephalitis', 'Primary schizophrenia only', 'Simple anxiety', 'Personality disorder'], correct: 0, explanation: 'Anti-NMDA receptor encephalitis can present with psychosis, seizures and dyskinesias.', difficulty: 'Advanced' },
-      { stem: 'Why is metabolic monitoring important in people taking antipsychotics?', options: ['Antipsychotics can cause weight gain, diabetes and dyslipidaemia', 'They always cause hypoglycaemia', 'They cure diabetes', 'It is not important'], correct: 0, explanation: 'Metabolic side effects contribute to excess cardiovascular mortality.', difficulty: 'Intermediate' },
+      { stem: 'A first psychotic episode with seizures and abnormal movements should prompt evaluation for:', options: ['Autoimmune encephalitis', 'Primary schizophrenia', 'Simple anxiety', 'Personality disorder'], correct: 0, explanation: 'Anti-NMDA receptor encephalitis can present with psychosis, seizures and dyskinesias.', difficulty: 'Advanced' },
+      { stem: 'Why is metabolic monitoring important in people taking antipsychotics?', options: ['Antipsychotics can cause weight gain, diabetes and dyslipidaemia', 'They cause hypoglycaemia', 'They cure diabetes', 'It is not important'], correct: 0, explanation: 'Metabolic side effects contribute to excess cardiovascular mortality.', difficulty: 'Intermediate' },
       { stem: 'Prominent visual hallucinations with fluctuating confusion suggest:', options: ['Delirium or an organic cause', 'Typical schizophrenia', 'GAD', 'Social anxiety'], correct: 0, explanation: 'Visual hallucinations and fluctuating attention point to organic causes.', difficulty: 'Intermediate' },
     ],
   },
@@ -115,6 +117,7 @@ Management treats the causes and uses non-drug measures: orientation, glasses an
   },
   {
     topicId: 'psych-etoh-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Alcohol Withdrawal and Wernicke Encephalopathy',
     objectives: [
       'Describe the timeline of alcohol withdrawal',
@@ -144,7 +147,7 @@ Look for coexisting problems: hypoglycaemia, electrolyte disturbance (low magnes
     ],
     sources: [nice('cg100', 'Alcohol-use disorders: diagnosis and management of physical complications'), nice('cg115', 'Alcohol-use disorders: diagnosis, assessment and management of harmful drinking and alcohol dependence'), pm('Sechi G, Serra A. Wernicke\'s encephalopathy: new clinical settings and recent advances. Lancet Neurol 2007')],
     questions: [
-      { stem: 'Delirium tremens typically begins:', options: ['About 48–72 hours after the last drink', 'Within the first hour', 'After two weeks', 'Only during intoxication'], correct: 0, explanation: 'DTs usually occur later than tremor and seizures.', difficulty: 'Intermediate' },
+      { stem: 'Delirium tremens typically begins:', options: ['About 48–72 hours after the last drink', 'Within the first hour', 'After two weeks', 'During intoxication'], correct: 0, explanation: 'DTs usually occur later than tremor and seizures.', difficulty: 'Intermediate' },
       { stem: 'The classic triad of Wernicke encephalopathy is:', options: ['Confusion, ophthalmoplegia/nystagmus and ataxia', 'Fever, rash and neck stiffness', 'Tremor, bradykinesia and rigidity', 'Headache, vomiting and papilloedema'], correct: 0, explanation: 'The triad is often incomplete; treat when suspected.', difficulty: 'Foundational' },
       { stem: 'Wernicke encephalopathy is caused by deficiency of:', options: ['Thiamine (vitamin B1)', 'Vitamin B12', 'Vitamin C', 'Folate'], correct: 0, explanation: 'Thiamine is a cofactor for glucose metabolism in neurons.', difficulty: 'Foundational' },
       { stem: 'First-line treatment of alcohol withdrawal is usually:', options: ['Benzodiazepines guided by a protocol', 'Antipsychotics alone', 'Beta-blockers alone', 'More alcohol'], correct: 0, explanation: 'Benzodiazepines treat withdrawal and reduce seizure and DT risk.', difficulty: 'Intermediate' },
@@ -152,6 +155,7 @@ Look for coexisting problems: hypoglycaemia, electrolyte disturbance (low magnes
   },
   {
     topicId: 'psych-suicide-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Self-Harm and Suicide Risk — Assessment and Safety',
     objectives: [
       'Ask about suicidal thoughts directly and safely',
@@ -181,14 +185,15 @@ A collaborative safety plan identifies warning signs, coping strategies, people 
     ],
     sources: [nice('ng225', 'Self-harm: assessment, management and preventing recurrence'), web('WHO: Suicide fact sheet', 'https://www.who.int/news-room/fact-sheets/detail/suicide')],
     questions: [
-      { stem: 'Asking a patient directly whether they are thinking of suicide:', options: ['Does not increase risk and is recommended', 'Plants the idea and increases risk', 'Should be avoided', 'Is only for psychiatrists'], correct: 0, explanation: 'Direct, compassionate enquiry is safe and enables help.', difficulty: 'Foundational' },
+      { stem: 'Asking a patient directly whether they are thinking of suicide:', options: ['Does not increase risk and is recommended', 'Plants the idea and increases risk', 'Should be avoided', 'Should be left to psychiatrists'], correct: 0, explanation: 'Direct, compassionate enquiry is safe and enables help.', difficulty: 'Foundational' },
       { stem: 'According to current NICE guidance, suicide risk scales should:', options: ['Not be used to predict suicide or to decide treatment', 'Be the main basis for discharge', 'Replace clinical assessment', 'Be used to exclude patients from care'], correct: 0, explanation: 'Risk tools predict poorly; a needs-based psychosocial assessment is advised.', difficulty: 'Intermediate' },
       { stem: 'Which intervention is supported to reduce suicide at a population level?', options: ['Reducing access to lethal means', 'Avoiding discussion of suicide', 'Routine use of risk scores', 'Discharge without follow-up'], correct: 0, explanation: 'Means restriction is one of the best-evidenced suicide prevention strategies.', difficulty: 'Intermediate' },
-      { stem: 'A safety plan should include:', options: ['Warning signs, coping strategies, support contacts and means reduction', 'Only a phone number for the emergency department', 'A promise not to self-harm', 'Nothing written down'], correct: 0, explanation: 'Collaborative safety plans contain practical, personalised steps.', difficulty: 'Foundational' },
+      { stem: 'A safety plan should include:', options: ['Warning signs, coping strategies, support contacts and means reduction', 'A single phone number for the emergency department', 'A promise not to self-harm', 'Nothing written down'], correct: 0, explanation: 'Collaborative safety plans contain practical, personalised steps.', difficulty: 'Foundational' },
     ],
   },
   {
     topicId: 'psych-nms-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Neuroleptic Malignant Syndrome vs Serotonin Syndrome',
     objectives: [
       'Recognise the features of NMS and serotonin syndrome',
@@ -221,9 +226,9 @@ Management of both: stop the causative drug(s), supportive care, cooling, fluids
     ],
     sources: [pm('Boyer EW, Shannon M. The serotonin syndrome. N Engl J Med 2005'), pm('Dunkley EJ et al. The Hunter Serotonin Toxicity Criteria. QJM 2003'), pm('Neuroleptic malignant syndrome: a review from a clinically oriented perspective. Curr Neuropharmacol 2015')],
     questions: [
-      { stem: 'Inducible clonus and hyperreflexia after starting tramadol in a patient on an SSRI suggest:', options: ['Serotonin syndrome', 'Neuroleptic malignant syndrome', 'Malignant hyperthermia', 'Heat stroke only'], correct: 0, explanation: 'Clonus is the key feature of serotonin toxicity.', difficulty: 'Foundational' },
+      { stem: 'Inducible clonus and hyperreflexia after starting tramadol in a patient on an SSRI suggest:', options: ['Serotonin syndrome', 'Neuroleptic malignant syndrome', 'Malignant hyperthermia', 'Heat stroke'], correct: 0, explanation: 'Clonus is the key feature of serotonin toxicity.', difficulty: 'Foundational' },
       { stem: 'Lead-pipe rigidity, fever and raised CK after starting haloperidol suggest:', options: ['Neuroleptic malignant syndrome', 'Serotonin syndrome', 'Anticholinergic toxicity', 'Hypothyroidism'], correct: 0, explanation: 'NMS follows dopamine antagonist exposure with rigidity and hyperthermia.', difficulty: 'Foundational' },
-      { stem: 'Which statement about onset is correct?', options: ['Serotonin syndrome usually develops within hours; NMS over days', 'NMS develops within minutes', 'Both always take weeks', 'Serotonin syndrome develops over months'], correct: 0, explanation: 'Time course helps distinguish the two.', difficulty: 'Intermediate' },
+      { stem: 'Which statement about onset is correct?', options: ['Serotonin syndrome usually develops within hours; NMS over days', 'NMS develops within minutes', 'Both take weeks to develop', 'Serotonin syndrome develops over months'], correct: 0, explanation: 'Time course helps distinguish the two.', difficulty: 'Intermediate' },
       { stem: 'Which antibiotic has serotonergic activity?', options: ['Linezolid', 'Amoxicillin', 'Doxycycline', 'Ceftriaxone'], correct: 0, explanation: 'Linezolid is a weak MAO inhibitor.', difficulty: 'Advanced' },
     ],
   },

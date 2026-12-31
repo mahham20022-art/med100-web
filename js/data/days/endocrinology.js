@@ -41,6 +41,7 @@ Treatment priorities:
   },
   {
     topicId: 'endo-adrenal-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Adrenal Insufficiency and Adrenal Crisis',
     objectives: [
       'Distinguish primary from secondary adrenal insufficiency',
@@ -69,7 +70,7 @@ Patients on replacement need "sick day rules" (increase dose during illness) and
     sources: [pm('Diagnosis and Treatment of Primary Adrenal Insufficiency: An Endocrine Society Clinical Practice Guideline 2016'), web('Society for Endocrinology: Adrenal crisis emergency guidance', 'https://www.endocrinology.org/clinical-practice/clinical-guidance/adrenal-crisis/')],
     questions: [
       { stem: 'Which feature suggests primary rather than secondary adrenal insufficiency?', options: ['Skin hyperpigmentation', 'Normal potassium', 'Low ACTH', 'Preserved aldosterone'], correct: 0, explanation: 'High ACTH in primary disease stimulates melanocytes, causing pigmentation.', difficulty: 'Foundational' },
-      { stem: 'In suspected adrenal crisis, hydrocortisone should be given:', options: ['Immediately, without waiting for cortisol results', 'Only after a Synacthen test', 'Only if potassium is normal', 'After 24 hours of observation'], correct: 0, explanation: 'Adrenal crisis is lethal if untreated; diagnostic tests can follow treatment.', difficulty: 'Foundational' },
+      { stem: 'In suspected adrenal crisis, hydrocortisone should be given:', options: ['Immediately, without waiting for cortisol results', 'After a Synacthen test', 'Once potassium is known', 'After 24 hours of observation'], correct: 0, explanation: 'Adrenal crisis is lethal if untreated; diagnostic tests can follow treatment.', difficulty: 'Foundational' },
       { stem: 'The most common cause of adrenal insufficiency overall is:', options: ['Suppression from exogenous glucocorticoids', 'Adrenal metastases', 'Congenital adrenal hyperplasia', 'Adrenal haemorrhage'], correct: 0, explanation: 'Long-term steroid therapy suppresses the HPA axis; abrupt withdrawal unmasks insufficiency.', difficulty: 'Intermediate' },
       { stem: 'Why is hyperkalaemia less typical in secondary adrenal insufficiency?', options: ['Aldosterone is regulated mainly by renin–angiotensin and is preserved', 'Cortisol excretes potassium', 'The pituitary produces aldosterone', 'ACTH is high'], correct: 0, explanation: 'Mineralocorticoid production continues when only ACTH is deficient.', difficulty: 'Advanced' },
     ],

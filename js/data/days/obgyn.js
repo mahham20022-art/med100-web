@@ -4,6 +4,7 @@ const S = 'Obstetrics/Gynecology';
 export default [
   {
     topicId: 'obgyn-ectopic-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Ectopic Pregnancy and Early Pregnancy Bleeding',
     objectives: [
       'Consider ectopic pregnancy in every woman of reproductive age with abdominal pain or bleeding',
@@ -36,13 +37,14 @@ Other causes of early pregnancy bleeding include miscarriage (threatened, inevit
     sources: [nice('ng126', 'Ectopic pregnancy and miscarriage: diagnosis and initial management'), web('RCOG Green-top Guideline No. 21: Diagnosis and Management of Ectopic Pregnancy', 'https://www.rcog.org.uk/guidance/browse-all-guidance/green-top-guidelines/')],
     questions: [
       { stem: 'A woman of reproductive age presents with abdominal pain and dizziness. The first essential test is:', options: ['Pregnancy test', 'Abdominal X-ray', 'Lipid profile', 'Thyroid function'], correct: 0, explanation: 'Ectopic pregnancy must be considered in all women of reproductive age.', difficulty: 'Foundational' },
-      { stem: 'Shoulder-tip pain in suspected ectopic pregnancy suggests:', options: ['Intraperitoneal blood irritating the diaphragm', 'Musculoskeletal strain only', 'Gastric reflux', 'Pneumonia'], correct: 0, explanation: 'Blood in the peritoneum refers pain to the shoulder via the phrenic nerve.', difficulty: 'Intermediate' },
+      { stem: 'Shoulder-tip pain in suspected ectopic pregnancy suggests:', options: ['Intraperitoneal blood irritating the diaphragm', 'Musculoskeletal strain', 'Gastric reflux', 'Pneumonia'], correct: 0, explanation: 'Blood in the peritoneum refers pain to the shoulder via the phrenic nerve.', difficulty: 'Intermediate' },
       { stem: 'The most common site of ectopic pregnancy is:', options: ['Fallopian tube', 'Ovary', 'Cervix', 'Abdominal cavity'], correct: 0, explanation: 'Most ectopic pregnancies are tubal.', difficulty: 'Foundational' },
       { stem: 'A positive pregnancy test with no intrauterine or extrauterine pregnancy seen on ultrasound is termed:', options: ['Pregnancy of unknown location', 'Complete miscarriage confirmed', 'Molar pregnancy', 'Normal pregnancy'], correct: 0, explanation: 'Serial hCG and follow-up are needed until location is established.', difficulty: 'Advanced' },
     ],
   },
   {
     topicId: 'obgyn-gdm-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Gestational Diabetes',
     objectives: [
       'Define gestational diabetes and identify risk factors',
@@ -71,14 +73,15 @@ After delivery, GDM usually resolves, but women need testing for persisting diab
     ],
     sources: [nice('ng3', 'Diabetes in pregnancy: management from preconception to the postnatal period'), web('WHO: Diagnostic criteria and classification of hyperglycaemia first detected in pregnancy', 'https://www.who.int/publications/i/item/WHO-NMH-MND-13.2')],
     questions: [
-      { stem: 'Which neonatal complication is associated with gestational diabetes?', options: ['Hypoglycaemia', 'Hyperglycaemia', 'Hypercalcaemia', 'Polycythaemia only'], correct: 0, explanation: 'Fetal hyperinsulinaemia persists briefly after birth, causing hypoglycaemia.', difficulty: 'Foundational' },
-      { stem: 'Women with previous GDM have increased lifetime risk of:', options: ['Type 2 diabetes', 'Type 1 diabetes only', 'Hypothyroidism only', 'Gout'], correct: 0, explanation: 'GDM reveals underlying insulin resistance.', difficulty: 'Foundational' },
+      { stem: 'Which neonatal complication is associated with gestational diabetes?', options: ['Hypoglycaemia', 'Hyperglycaemia', 'Hypercalcaemia', 'Hypernatraemia'], correct: 0, explanation: 'Fetal hyperinsulinaemia persists briefly after birth, causing hypoglycaemia.', difficulty: 'Foundational' },
+      { stem: 'Women with previous GDM have increased lifetime risk of:', options: ['Type 2 diabetes', 'Type 1 diabetes', 'Hypothyroidism', 'Gout'], correct: 0, explanation: 'GDM reveals underlying insulin resistance.', difficulty: 'Foundational' },
       { stem: 'The test used to diagnose gestational diabetes is:', options: ['Oral glucose tolerance test', 'Random urine glucose', 'Serum insulin', 'Thyroid function'], correct: 0, explanation: 'An OGTT is standard; criteria vary by guideline.', difficulty: 'Intermediate' },
       { stem: 'Why does insulin resistance increase in later pregnancy?', options: ['Placental hormones antagonise insulin', 'The pancreas stops working', 'Glucose absorption stops', 'Maternal weight decreases'], correct: 0, explanation: 'Placental lactogen and other hormones increase insulin resistance.', difficulty: 'Intermediate' },
     ],
   },
   {
     topicId: 'obgyn-pph-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Postpartum Haemorrhage',
     objectives: [
       'Define postpartum haemorrhage',
@@ -109,14 +112,15 @@ Prevention includes active management of the third stage of labour and treating 
     ],
     sources: [web('WHO recommendations for the prevention and treatment of postpartum haemorrhage', 'https://www.who.int/publications/i/item/9789240085398'), web('RCOG Green-top Guideline No. 52: Prevention and Management of Postpartum Haemorrhage', 'https://www.rcog.org.uk/guidance/browse-all-guidance/green-top-guidelines/'), pm('WOMAN Trial Collaborators. Effect of early tranexamic acid administration on mortality in postpartum haemorrhage. Lancet 2017')],
     questions: [
-      { stem: 'The most common cause of postpartum haemorrhage is:', options: ['Uterine atony', 'Coagulopathy', 'Uterine inversion', 'Retained membranes only'], correct: 0, explanation: '"Tone" is the leading cause among the 4 Ts.', difficulty: 'Foundational' },
+      { stem: 'The most common cause of postpartum haemorrhage is:', options: ['Uterine atony', 'Coagulopathy', 'Uterine inversion', 'Retained membranes'], correct: 0, explanation: '"Tone" is the leading cause among the 4 Ts.', difficulty: 'Foundational' },
       { stem: 'The "4 Ts" of PPH are:', options: ['Tone, Trauma, Tissue, Thrombin', 'Temperature, Tachycardia, Tachypnoea, Tension', 'Tumour, Toxin, Trauma, Thrombosis', 'Time, Test, Treat, Transfer'], correct: 0, explanation: 'This framework organises the search for the cause.', difficulty: 'Foundational' },
-      { stem: 'Why can PPH be underestimated in young women?', options: ['They compensate well and hypotension appears late', 'They never bleed heavily', 'Blood loss is always measured accurately', 'Tachycardia is impossible'], correct: 0, explanation: 'Physiological compensation masks significant blood loss.', difficulty: 'Intermediate' },
-      { stem: 'Tranexamic acid in PPH is most effective when given:', options: ['Early, within hours of birth', 'Only after 24 hours', 'Only after hysterectomy', 'Never'], correct: 0, explanation: 'WOMAN trial showed benefit, greatest with early administration.', difficulty: 'Intermediate' },
+      { stem: 'Why can PPH be underestimated in young women?', options: ['They compensate well and hypotension appears late', 'They bleed less at delivery', 'Visual estimates overstate blood loss', 'Tachycardia is impossible'], correct: 0, explanation: 'Physiological compensation masks significant blood loss.', difficulty: 'Intermediate' },
+      { stem: 'Tranexamic acid in PPH is most effective when given:', options: ['Early, within hours of birth', 'After 24 hours', 'After hysterectomy', 'Once a coagulopathy is confirmed'], correct: 0, explanation: 'WOMAN trial showed benefit, greatest with early administration.', difficulty: 'Intermediate' },
     ],
   },
   {
     topicId: 'obgyn-aub-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Abnormal Uterine Bleeding — PALM-COEIN',
     objectives: [
       'Use the PALM-COEIN classification',
@@ -144,13 +148,14 @@ Postmenopausal bleeding is endometrial cancer until proven otherwise and needs u
     sources: [pm('Munro MG et al. The two FIGO systems for normal and abnormal uterine bleeding symptoms and classification of causes. Int J Gynaecol Obstet 2018'), nice('ng88', 'Heavy menstrual bleeding: assessment and management'), nice('ng12', 'Suspected cancer: recognition and referral')],
     questions: [
       { stem: 'In PALM-COEIN, the "L" stands for:', options: ['Leiomyoma', 'Lymphoma', 'Lupus', 'Lichen sclerosus'], correct: 0, explanation: 'Leiomyomas (fibroids) are a structural cause.', difficulty: 'Foundational' },
-      { stem: 'Bleeding in a postmenopausal woman should be investigated for:', options: ['Endometrial cancer', 'Normal ovulation', 'Dysmenorrhoea only', 'Urinary infection only'], correct: 0, explanation: 'Postmenopausal bleeding needs urgent endometrial assessment.', difficulty: 'Foundational' },
-      { stem: 'Heavy menstrual bleeding since menarche suggests:', options: ['A bleeding disorder such as von Willebrand disease', 'Menopause', 'Ectopic pregnancy', 'Fibroids in every case'], correct: 0, explanation: 'Lifelong heavy bleeding prompts screening for coagulopathy.', difficulty: 'Intermediate' },
+      { stem: 'Bleeding in a postmenopausal woman should be investigated for:', options: ['Endometrial cancer', 'Normal ovulation', 'Dysmenorrhoea', 'Urinary infection'], correct: 0, explanation: 'Postmenopausal bleeding needs urgent endometrial assessment.', difficulty: 'Foundational' },
+      { stem: 'Heavy menstrual bleeding since menarche suggests:', options: ['A bleeding disorder such as von Willebrand disease', 'Menopause', 'Ectopic pregnancy', 'Fibroids'], correct: 0, explanation: 'Lifelong heavy bleeding prompts screening for coagulopathy.', difficulty: 'Intermediate' },
       { stem: 'The first step in assessing abnormal uterine bleeding in a reproductive-age woman is:', options: ['Exclude pregnancy', 'Hysterectomy', 'MRI pelvis', 'Start hormone therapy'], correct: 0, explanation: 'Pregnancy-related bleeding must be excluded first.', difficulty: 'Foundational' },
     ],
   },
   {
     topicId: 'obgyn-pcos-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Polycystic Ovary Syndrome',
     objectives: [
       'Apply the diagnostic criteria for PCOS',
@@ -179,7 +184,7 @@ Management is tailored to the woman's goals: lifestyle measures, cycle regulatio
     ],
     sources: [pm('Recommendations from the 2023 International Evidence-based Guideline for the Assessment and Management of Polycystic Ovary Syndrome'), pm('Rotterdam ESHRE/ASRM-Sponsored PCOS Consensus Workshop Group. Revised 2003 consensus on diagnostic criteria')],
     questions: [
-      { stem: 'PCOS diagnosis in adults requires:', options: ['Two of: ovulatory dysfunction, hyperandrogenism, polycystic morphology (with exclusions)', 'All three features in every case', 'Ultrasound only', 'Raised prolactin'], correct: 0, explanation: 'Rotterdam criteria require two of three after excluding mimics.', difficulty: 'Foundational' },
+      { stem: 'PCOS diagnosis in adults requires:', options: ['Two of: ovulatory dysfunction, hyperandrogenism, polycystic morphology (with exclusions)', 'All three features', 'Polycystic morphology on ultrasound', 'Raised prolactin'], correct: 0, explanation: 'Rotterdam criteria require two of three after excluding mimics.', difficulty: 'Foundational' },
       { stem: 'Why does PCOS increase endometrial cancer risk?', options: ['Chronic anovulation causes unopposed oestrogen exposure', 'High progesterone levels', 'Low insulin levels', 'Frequent ovulation'], correct: 0, explanation: 'Without ovulation there is no progesterone to oppose oestrogen.', difficulty: 'Intermediate' },
       { stem: 'Rapid-onset virilisation with deepening voice suggests:', options: ['An androgen-secreting tumour', 'Typical PCOS', 'Hypothyroidism', 'Pregnancy'], correct: 0, explanation: 'PCOS causes gradual changes; rapid virilisation needs urgent evaluation.', difficulty: 'Advanced' },
       { stem: 'Which metabolic condition is associated with PCOS?', options: ['Insulin resistance', 'Hyperthyroidism', 'Hypercalcaemia', 'Hypokalaemia'], correct: 0, explanation: 'Insulin resistance is a central feature in many women with PCOS.', difficulty: 'Foundational' },
@@ -187,6 +192,7 @@ Management is tailored to the woman's goals: lifestyle measures, cycle regulatio
   },
   {
     topicId: 'obgyn-cervix-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Cervical Screening and HPV',
     objectives: [
       'Explain the role of high-risk HPV in cervical cancer',
@@ -215,8 +221,8 @@ Screening is for people without symptoms. Postcoital bleeding, intermenstrual bl
     sources: [web('WHO guideline for screening and treatment of cervical pre-cancer lesions (2nd edition, 2021)', 'https://www.who.int/publications/i/item/9789240030824'), web('WHO Global strategy to accelerate the elimination of cervical cancer', 'https://www.who.int/initiatives/cervical-cancer-elimination-initiative')],
     questions: [
       { stem: 'Almost all cervical cancers are caused by:', options: ['Persistent high-risk HPV infection', 'Herpes simplex virus', 'Chlamydia', 'Candida'], correct: 0, explanation: 'High-risk HPV, especially types 16 and 18, causes nearly all cervical cancers.', difficulty: 'Foundational' },
-      { stem: 'Postcoital bleeding in a woman with a normal screening test six months ago should be:', options: ['Investigated with clinical assessment of the cervix', 'Ignored because screening was normal', 'Treated only with antibiotics', 'Rechecked in five years'], correct: 0, explanation: 'Screening is for asymptomatic people; symptoms need direct assessment.', difficulty: 'Intermediate' },
-      { stem: 'Why is primary HPV testing used in many screening programmes?', options: ['It is more sensitive for high-grade lesions than cytology', 'It diagnoses cancer directly', 'It replaces vaccination', 'It is only used after cancer'], correct: 0, explanation: 'HPV testing detects more CIN2+ and allows longer safe intervals.', difficulty: 'Intermediate' },
+      { stem: 'Postcoital bleeding in a woman with a normal screening test six months ago should be:', options: ['Investigated with clinical assessment of the cervix', 'Ignored because screening was normal', 'Treated empirically with antibiotics', 'Rechecked in five years'], correct: 0, explanation: 'Screening is for asymptomatic people; symptoms need direct assessment.', difficulty: 'Intermediate' },
+      { stem: 'Why is primary HPV testing used in many screening programmes?', options: ['It is more sensitive for high-grade lesions than cytology', 'It diagnoses cancer directly', 'It replaces vaccination', 'It is used to follow up treated cancer'], correct: 0, explanation: 'HPV testing detects more CIN2+ and allows longer safe intervals.', difficulty: 'Intermediate' },
       { stem: 'Which group needs more frequent cervical screening?', options: ['Women living with HIV', 'Women who have been vaccinated', 'Women over 70 with normal history', 'Women with asthma'], correct: 0, explanation: 'Immunosuppression increases persistence and progression of HPV.', difficulty: 'Advanced' },
     ],
   },

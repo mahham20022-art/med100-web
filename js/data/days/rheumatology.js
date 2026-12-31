@@ -4,6 +4,7 @@ const S = 'Rheumatology';
 export default [
   {
     topicId: 'rheum-sle-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Systemic Lupus Erythematosus',
     objectives: [
       'Recognise the multisystem features of SLE',
@@ -37,12 +38,13 @@ Classification criteria (EULAR/ACR 2019) require a positive ANA as an entry crit
     questions: [
       { stem: 'A negative ANA in a patient with possible SLE:', options: ['Makes SLE unlikely', 'Confirms SLE', 'Has no value', 'Proves drug-induced lupus'], correct: 0, explanation: 'ANA is very sensitive for SLE; a negative result argues strongly against it.', difficulty: 'Foundational' },
       { stem: 'Which antibody is relatively specific for SLE?', options: ['Anti-dsDNA', 'ANA', 'Rheumatoid factor', 'Anti-CCP'], correct: 0, explanation: 'Anti-dsDNA and anti-Sm are more specific than ANA.', difficulty: 'Intermediate' },
-      { stem: 'Why should urine be tested at every SLE review?', options: ['Lupus nephritis can be asymptomatic', 'Urine tests detect rashes', 'It measures ANA', 'To check for pregnancy only'], correct: 0, explanation: 'Proteinuria and haematuria may be the first signs of nephritis.', difficulty: 'Foundational' },
+      { stem: 'Why should urine be tested at every SLE review?', options: ['Lupus nephritis can be asymptomatic', 'Urine tests detect rashes', 'It measures ANA', 'To screen for pregnancy'], correct: 0, explanation: 'Proteinuria and haematuria may be the first signs of nephritis.', difficulty: 'Foundational' },
       { stem: 'Antiphospholipid antibodies in SLE increase the risk of:', options: ['Thrombosis and pregnancy loss', 'Hypercalcaemia', 'Gout', 'Hyperthyroidism'], correct: 0, explanation: 'Antiphospholipid syndrome causes arterial and venous thrombosis and obstetric complications.', difficulty: 'Intermediate' },
     ],
   },
   {
     topicId: 'rheum-gout-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Gout and Calcium Pyrophosphate Disease',
     objectives: [
       'Recognise the typical acute gout attack',
@@ -72,13 +74,14 @@ Always consider septic arthritis in a hot swollen joint; crystals and infection 
     sources: [nice('ng219', 'Gout: diagnosis and management'), pm('2016 updated EULAR evidence-based recommendations for the management of gout')],
     questions: [
       { stem: 'Negatively birefringent needle-shaped crystals indicate:', options: ['Gout', 'Pseudogout', 'Septic arthritis', 'Rheumatoid arthritis'], correct: 0, explanation: 'Monosodium urate crystals are needle-shaped and negatively birefringent.', difficulty: 'Foundational' },
-      { stem: 'During an acute gout attack, serum urate:', options: ['May be normal', 'Is always very high', 'Is always zero', 'Confirms the diagnosis'], correct: 0, explanation: 'Urate can fall during inflammation; measure again after the flare.', difficulty: 'Intermediate' },
-      { stem: 'Chondrocalcinosis on knee X-ray in an older patient with a hot knee suggests:', options: ['Calcium pyrophosphate disease', 'Gout only', 'Osteoarthritis only', 'Psoriatic arthritis'], correct: 0, explanation: 'Cartilage calcification is typical of CPPD.', difficulty: 'Intermediate' },
+      { stem: 'During an acute gout attack, serum urate:', options: ['May be normal', 'Is usually below the reference range', 'Falls to zero', 'Confirms the diagnosis'], correct: 0, explanation: 'Urate can fall during inflammation; measure again after the flare.', difficulty: 'Intermediate' },
+      { stem: 'Chondrocalcinosis on knee X-ray in an older patient with a hot knee suggests:', options: ['Calcium pyrophosphate disease', 'Gout', 'Osteoarthritis', 'Psoriatic arthritis'], correct: 0, explanation: 'Cartilage calcification is typical of CPPD.', difficulty: 'Intermediate' },
       { stem: 'Finding crystals in a hot joint aspirate means:', options: ['Infection is not excluded; culture is still needed', 'Infection is excluded', 'No further tests are needed', 'Antibiotics must be stopped'], correct: 0, explanation: 'Crystal arthritis and septic arthritis can coexist.', difficulty: 'Advanced' },
     ],
   },
   {
     topicId: 'rheum-spa-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Spondyloarthritis — Inflammatory Back Pain',
     objectives: [
       'Distinguish inflammatory from mechanical back pain',
@@ -111,13 +114,14 @@ Treatment includes regular exercise and physiotherapy, NSAIDs, and biologic ther
     sources: [nice('ng65', 'Spondyloarthritis in over 16s: diagnosis and management'), pm('ASAS-EULAR recommendations for the management of axial spondyloarthritis: 2022 update')],
     questions: [
       { stem: 'Which feature suggests inflammatory rather than mechanical back pain?', options: ['Improvement with exercise', 'Worse with activity and better with rest', 'Sudden onset after lifting', 'Age over 70 at onset'], correct: 0, explanation: 'Inflammatory back pain improves with movement and worsens with rest.', difficulty: 'Foundational' },
-      { stem: 'Which eye condition is associated with spondyloarthritis?', options: ['Acute anterior uveitis', 'Cataract only', 'Myopia', 'Glaucoma only'], correct: 0, explanation: 'Anterior uveitis is a common extra-articular feature.', difficulty: 'Foundational' },
+      { stem: 'Which eye condition is associated with spondyloarthritis?', options: ['Acute anterior uveitis', 'Cataract', 'Myopia', 'Primary open-angle glaucoma'], correct: 0, explanation: 'Anterior uveitis is a common extra-articular feature.', difficulty: 'Foundational' },
       { stem: 'HLA-B27 in suspected axial spondyloarthritis:', options: ['Supports but does not confirm the diagnosis', 'Confirms the diagnosis', 'Excludes the diagnosis', 'Is unrelated'], correct: 0, explanation: 'HLA-B27 is present in many healthy people and absent in some patients.', difficulty: 'Intermediate' },
       { stem: 'Which imaging can detect early sacroiliitis before X-ray changes?', options: ['MRI', 'Plain radiograph', 'Ultrasound abdomen', 'DEXA scan'], correct: 0, explanation: 'MRI shows bone marrow oedema of early inflammation.', difficulty: 'Intermediate' },
     ],
   },
   {
     topicId: 'rheum-gca-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Giant Cell Arteritis and Polymyalgia Rheumatica',
     objectives: [
       'Recognise the features of GCA and PMR',
@@ -147,10 +151,10 @@ Polymyalgia rheumatica (PMR) causes bilateral shoulder and hip girdle pain and s
     ],
     sources: [pm('British Society for Rheumatology guideline on diagnosis and treatment of giant cell arteritis 2020'), pm('EULAR recommendations for the use of imaging in large vessel vasculitis in clinical practice: 2023 update'), pm('2015 Recommendations for the management of polymyalgia rheumatica: EULAR/ACR collaborative initiative')],
     questions: [
-      { stem: 'In suspected giant cell arteritis, glucocorticoids should be started:', options: ['Immediately, before confirmatory tests', 'Only after biopsy result', 'Only if vision is already lost', 'After three months'], correct: 0, explanation: 'Visual loss is often irreversible, so treatment should not be delayed.', difficulty: 'Foundational' },
+      { stem: 'In suspected giant cell arteritis, glucocorticoids should be started:', options: ['Immediately, before confirmatory tests', 'After the biopsy result', 'Once vision is affected', 'After three months'], correct: 0, explanation: 'Visual loss is often irreversible, so treatment should not be delayed.', difficulty: 'Foundational' },
       { stem: 'Which symptom is highly suggestive of GCA?', options: ['Jaw claudication', 'Bilateral hand tremor', 'Morning hand stiffness in a 30-year-old', 'Lower back pain after lifting'], correct: 0, explanation: 'Jaw claudication reflects ischaemia of masticatory muscles.', difficulty: 'Foundational' },
       { stem: 'Polymyalgia rheumatica typically affects:', options: ['Shoulder and hip girdles in older adults', 'Small hand joints in young adults', 'Single large joint acutely', 'The lumbar spine in young men'], correct: 0, explanation: 'PMR causes bilateral proximal girdle pain and stiffness.', difficulty: 'Foundational' },
-      { stem: 'A patient with presumed PMR does not improve on low-dose steroids. This should prompt:', options: ['Reconsideration of the diagnosis', 'Doubling the dose indefinitely', 'Stopping all follow-up', 'Reassurance only'], correct: 0, explanation: 'PMR usually responds rapidly; poor response suggests an alternative diagnosis.', difficulty: 'Intermediate' },
+      { stem: 'A patient with presumed PMR does not improve on low-dose steroids. This should prompt:', options: ['Reconsideration of the diagnosis', 'Doubling the dose indefinitely', 'Stopping all follow-up', 'Reassurance and the same dose'], correct: 0, explanation: 'PMR usually responds rapidly; poor response suggests an alternative diagnosis.', difficulty: 'Intermediate' },
     ],
   },
   {

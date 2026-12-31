@@ -5,6 +5,7 @@ const ERC = web('European Resuscitation Council Guidelines 2025', 'https://www.c
 export default [
   {
     topicId: 'em-arrest-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Cardiac Arrest and Post-Resuscitation Care',
     objectives: [
       'Describe the chain of survival and high-quality CPR',
@@ -40,11 +41,12 @@ Drug doses and timings follow current resuscitation guidelines.`,
       { stem: 'Which rhythms are shockable?', options: ['Ventricular fibrillation and pulseless VT', 'Asystole and PEA', 'Sinus bradycardia', 'Atrial flutter with a pulse'], correct: 0, explanation: 'VF and pulseless VT respond to defibrillation.', difficulty: 'Foundational' },
       { stem: 'Which is one of the "4 Ts" of reversible causes?', options: ['Tension pneumothorax', 'Tachypnoea', 'Tremor', 'Thyroiditis'], correct: 0, explanation: 'The 4 Ts are thrombosis, tension pneumothorax, tamponade and toxins.', difficulty: 'Foundational' },
       { stem: 'After ROSC, which oxygenation strategy is recommended?', options: ['Avoid both hypoxia and hyperoxia', 'Maintain maximum FiO₂ indefinitely', 'Withhold oxygen', 'Target saturations below 85%'], correct: 0, explanation: 'Titrated oxygen avoids secondary injury from both extremes.', difficulty: 'Intermediate' },
-      { stem: 'Why should neuroprognostication after cardiac arrest be delayed and multimodal?', options: ['Early single tests can wrongly predict poor outcome', 'Brain function never changes', 'It is not required', 'Families request it'], correct: 0, explanation: 'Sedation and temperature confound early assessment; several modalities improve accuracy.', difficulty: 'Advanced' },
+      { stem: 'Why should neuroprognostication after cardiac arrest be delayed and multimodal?', options: ['Early single tests can wrongly predict poor outcome', 'Early tests are more accurate than later ones', 'It is not required', 'Families request it'], correct: 0, explanation: 'Sedation and temperature confound early assessment; several modalities improve accuracy.', difficulty: 'Advanced' },
     ],
   },
   {
     topicId: 'em-anaph-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Anaphylaxis',
     objectives: [
       'Recognise anaphylaxis by its airway, breathing and circulation features',
@@ -74,13 +76,14 @@ After treatment, observe for recurrence (biphasic reactions), measure mast cell 
     sources: [web('Resuscitation Council UK: Emergency treatment of anaphylaxis (2021)', 'https://www.resus.org.uk/library/additional-guidance/guidance-anaphylaxis'), pm('EAACI guidelines: Anaphylaxis (2021 update). Allergy 2022'), web('World Allergy Organization Anaphylaxis Guidance 2020', 'https://www.worldallergy.org/')],
     questions: [
       { stem: 'The first-line treatment for anaphylaxis is:', options: ['Intramuscular adrenaline', 'Oral antihistamine', 'Intravenous hydrocortisone', 'Nebulised saline'], correct: 0, explanation: 'Adrenaline reverses airway oedema, bronchospasm and hypotension.', difficulty: 'Foundational' },
-      { stem: 'The preferred site for intramuscular adrenaline is:', options: ['Anterolateral thigh', 'Gluteal muscle', 'Deltoid in all cases', 'Subcutaneous abdomen'], correct: 0, explanation: 'The thigh gives rapid absorption.', difficulty: 'Foundational' },
+      { stem: 'The preferred site for intramuscular adrenaline is:', options: ['Anterolateral thigh', 'Gluteal muscle', 'Deltoid', 'Subcutaneous abdomen'], correct: 0, explanation: 'The thigh gives rapid absorption.', difficulty: 'Foundational' },
       { stem: 'Antihistamines in anaphylaxis:', options: ['Treat skin symptoms but not airway or circulatory compromise', 'Replace adrenaline', 'Treat hypotension effectively', 'Should be given before adrenaline'], correct: 0, explanation: 'They are adjuncts only.', difficulty: 'Intermediate' },
       { stem: 'Which medication can make anaphylaxis more resistant to treatment?', options: ['Beta-blockers', 'Paracetamol', 'Vitamin C', 'Proton pump inhibitors'], correct: 0, explanation: 'Beta-blockade blunts adrenaline response.', difficulty: 'Advanced' },
     ],
   },
   {
     topicId: 'em-trauma-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Major Trauma — The Primary Survey',
     objectives: [
       'Describe the structured primary survey',
@@ -117,13 +120,14 @@ Imaging (eFAST, whole-body CT when stable enough) supports but does not replace 
     sources: [nice('ng39', 'Major trauma: assessment and initial management'), web('American College of Surgeons: ATLS (Advanced Trauma Life Support)', 'https://www.facs.org/quality-programs/trauma/education/advanced-trauma-life-support/'), pm('CRASH-2 trial collaborators. Effects of tranexamic acid on death in trauma patients with significant haemorrhage. Lancet 2010')],
     questions: [
       { stem: 'In the <C>ABCDE approach, <C> stands for:', options: ['Catastrophic haemorrhage', 'Cervical X-ray', 'Consciousness', 'CT scan'], correct: 0, explanation: 'Control of massive external bleeding comes first.', difficulty: 'Foundational' },
-      { stem: 'Tranexamic acid in trauma is most beneficial when given:', options: ['Within 3 hours of injury', 'After 24 hours', 'Only after surgery', 'Only in head injury'], correct: 0, explanation: 'CRASH-2 showed benefit when given early; late administration may harm.', difficulty: 'Intermediate' },
+      { stem: 'Tranexamic acid in trauma is most beneficial when given:', options: ['Within 3 hours of injury', 'After 24 hours', 'After surgical control of bleeding', 'After 12 hours'], correct: 0, explanation: 'CRASH-2 showed benefit when given early; late administration may harm.', difficulty: 'Intermediate' },
       { stem: 'The "lethal triad" in trauma includes:', options: ['Hypothermia, acidosis and coagulopathy', 'Hypertension, bradycardia and hypoxia', 'Fever, rash and arthralgia', 'Hyperglycaemia, hyponatraemia, hypokalaemia'], correct: 0, explanation: 'Each worsens the others and increases mortality.', difficulty: 'Foundational' },
-      { stem: 'Why may an older trauma patient have significant bleeding without tachycardia?', options: ['Beta-blockers or reduced physiological reserve', 'Older people do not bleed', 'Tachycardia always occurs', 'Hypothermia speeds the heart'], correct: 0, explanation: 'Medications and ageing blunt compensatory responses.', difficulty: 'Advanced' },
+      { stem: 'Why may an older trauma patient have significant bleeding without tachycardia?', options: ['Beta-blockers or reduced physiological reserve', 'Older people do not bleed', 'Tachycardia is a reliable early sign', 'Hypothermia speeds the heart'], correct: 0, explanation: 'Medications and ageing blunt compensatory responses.', difficulty: 'Advanced' },
     ],
   },
   {
     topicId: 'em-ards-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Acute Respiratory Failure and ARDS',
     objectives: [
       'Distinguish type 1 and type 2 respiratory failure',
@@ -152,14 +156,15 @@ Non-invasive ventilation is particularly effective for hypercapnic respiratory f
     ],
     sources: [pm('ARDS Definition Task Force. Acute respiratory distress syndrome: the Berlin Definition. JAMA 2012'), pm('A New Global Definition of Acute Respiratory Distress Syndrome. Am J Respir Crit Care Med 2024'), pm('ESICM guidelines on acute respiratory distress syndrome: definition, phenotyping and respiratory support strategies 2023')],
     questions: [
-      { stem: 'Type 2 respiratory failure is defined by:', options: ['Raised PaCO₂', 'Low PaO₂ with low PaCO₂ only', 'Normal blood gases', 'Raised haemoglobin'], correct: 0, explanation: 'Hypercapnia reflects inadequate alveolar ventilation.', difficulty: 'Foundational' },
-      { stem: 'Low tidal volume ventilation in ARDS is calculated using:', options: ['Predicted body weight', 'Actual body weight', 'Body surface area', 'Age only'], correct: 0, explanation: 'Lung size relates to height and sex, not actual weight.', difficulty: 'Intermediate' },
+      { stem: 'Type 2 respiratory failure is defined by:', options: ['Raised PaCO₂', 'Low PaO₂ with low PaCO₂', 'Normal blood gases', 'Raised haemoglobin'], correct: 0, explanation: 'Hypercapnia reflects inadequate alveolar ventilation.', difficulty: 'Foundational' },
+      { stem: 'Low tidal volume ventilation in ARDS is calculated using:', options: ['Predicted body weight', 'Actual body weight', 'Body surface area', 'Age and sex'], correct: 0, explanation: 'Lung size relates to height and sex, not actual weight.', difficulty: 'Intermediate' },
       { stem: 'Which intervention improves survival in moderate to severe ARDS?', options: ['Prone positioning', 'High tidal volumes', 'Routine high-dose steroids for all', 'Liberal fluids'], correct: 0, explanation: 'Prone ventilation improves oxygenation and survival in selected patients.', difficulty: 'Advanced' },
       { stem: 'Non-invasive ventilation is especially effective in:', options: ['Hypercapnic COPD exacerbations', 'Tension pneumothorax', 'Upper airway obstruction from anaphylaxis', 'Cardiac arrest'], correct: 0, explanation: 'NIV reduces intubation and mortality in hypercapnic COPD exacerbations.', difficulty: 'Intermediate' },
     ],
   },
   {
     topicId: 'em-paracetamol-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Paracetamol (Acetaminophen) Overdose',
     objectives: [
       'Explain the mechanism of paracetamol hepatotoxicity',
@@ -188,8 +193,8 @@ Check liver function, INR, kidney function, glucose, and acid–base. Assess for
     sources: [web('UK TOXBASE / MHRA guidance on intravenous acetylcysteine for paracetamol overdose', 'https://www.gov.uk/drug-safety-update/paracetamol-overdose-simplification-of-the-use-of-intravenous-acetylcysteine'), pm('Management of Acetaminophen (Paracetamol) Toxicity: 2023 US/Canadian Consensus. JAMA Netw Open 2023')],
     questions: [
       { stem: 'The toxic metabolite of paracetamol is:', options: ['NAPQI', 'Glutathione', 'Acetylcysteine', 'Glucuronide'], correct: 0, explanation: 'NAPQI causes hepatocyte injury when glutathione is depleted.', difficulty: 'Foundational' },
-      { stem: 'For an acute single paracetamol ingestion with known time, the level should be taken:', options: ['At four hours or later after ingestion', 'Immediately on arrival at 30 minutes', 'Only after 48 hours', 'Never'], correct: 0, explanation: 'Earlier levels cannot be interpreted on the nomogram.', difficulty: 'Intermediate' },
-      { stem: 'A patient presents 12 hours after a large paracetamol ingestion. Management:', options: ['Start acetylcysteine without waiting for the level', 'Wait for the level before any treatment', 'Discharge if they look well', 'Give activated charcoal only'], correct: 0, explanation: 'Late presentation with significant ingestion requires immediate treatment.', difficulty: 'Intermediate' },
+      { stem: 'For an acute single paracetamol ingestion with known time, the level should be taken:', options: ['At four hours or later after ingestion', 'Immediately on arrival at 30 minutes', 'At 48 hours', 'At one hour after ingestion'], correct: 0, explanation: 'Earlier levels cannot be interpreted on the nomogram.', difficulty: 'Intermediate' },
+      { stem: 'A patient presents 12 hours after a large paracetamol ingestion. Management:', options: ['Start acetylcysteine without waiting for the level', 'Wait for the level before any treatment', 'Discharge if they look well', 'Give activated charcoal and observe'], correct: 0, explanation: 'Late presentation with significant ingestion requires immediate treatment.', difficulty: 'Intermediate' },
       { stem: 'Acetylcysteine works mainly by:', options: ['Replenishing glutathione', 'Increasing paracetamol absorption', 'Blocking opioid receptors', 'Chelating iron'], correct: 0, explanation: 'It provides cysteine for glutathione synthesis.', difficulty: 'Foundational' },
     ],
   },
@@ -230,6 +235,7 @@ Supportive care (airway, breathing, circulation, glucose, temperature) is the fo
   },
   {
     topicId: 'em-heat-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Heat Illness and Heat Stroke',
     objectives: [
       'Distinguish heat exhaustion from heat stroke',
@@ -261,13 +267,14 @@ Risk factors: age extremes, cardiovascular disease, obesity, dehydration, alcoho
     sources: [pm('Bouchama A et al. Classic and exertional heatstroke. Nat Rev Dis Primers 2022'), web('WHO: Heat and health fact sheet', 'https://www.who.int/news-room/fact-sheets/detail/climate-change-heat-and-health'), pm('Wilderness Medical Society Clinical Practice Guidelines for the Prevention and Treatment of Heat Illness: 2019 Update')],
     questions: [
       { stem: 'Which feature distinguishes heat stroke from heat exhaustion?', options: ['Central nervous system dysfunction', 'Heavy sweating', 'Headache', 'Fatigue'], correct: 0, explanation: 'Neurological dysfunction with hyperthermia defines heat stroke.', difficulty: 'Foundational' },
-      { stem: 'The most effective cooling method for exertional heat stroke is:', options: ['Cold-water immersion', 'Oral paracetamol', 'Warm blankets', 'Fan only in a hot room'], correct: 0, explanation: 'Cold-water immersion gives the fastest cooling rates.', difficulty: 'Intermediate' },
+      { stem: 'The most effective cooling method for exertional heat stroke is:', options: ['Cold-water immersion', 'Oral paracetamol', 'Warm blankets', 'A fan in a hot room'], correct: 0, explanation: 'Cold-water immersion gives the fastest cooling rates.', difficulty: 'Intermediate' },
       { stem: 'Why are antipyretics ineffective in heat stroke?', options: ['The hypothalamic set point is not raised', 'They are absorbed too slowly', 'They raise temperature', 'They cause dehydration'], correct: 0, explanation: 'Heat stroke is failure of heat dissipation, not fever.', difficulty: 'Intermediate' },
-      { stem: 'Which drug class increases risk of heat illness?', options: ['Anticholinergics', 'Inhaled bronchodilators in all cases', 'Vitamin supplements', 'Topical steroids'], correct: 0, explanation: 'Anticholinergics impair sweating.', difficulty: 'Foundational' },
+      { stem: 'Which drug class increases risk of heat illness?', options: ['Anticholinergics', 'Inhaled bronchodilators', 'Vitamin supplements', 'Topical steroids'], correct: 0, explanation: 'Anticholinergics impair sweating.', difficulty: 'Foundational' },
     ],
   },
   {
     topicId: 'em-tbi-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Traumatic Brain Injury',
     objectives: [
       'Assess head injury severity with the GCS',
@@ -299,14 +306,15 @@ Epidural haematoma classically follows a temporal fracture with middle meningeal
     ],
     sources: [nice('ng232', 'Head injury: assessment and early management'), web('Brain Trauma Foundation: Guidelines for the Management of Severe TBI, 4th edition', 'https://braintrauma.org/coma/guidelines'), pm('Maas AIR et al. Traumatic brain injury: progress and challenges in prevention, clinical care, and research. Lancet Neurol 2022')],
     questions: [
-      { stem: 'A GCS of 8 or less after head injury indicates:', options: ['Severe traumatic brain injury', 'Mild concussion', 'No brain injury', 'Moderate injury only'], correct: 0, explanation: 'GCS ≤8 defines severe TBI and usually requires airway protection.', difficulty: 'Foundational' },
+      { stem: 'A GCS of 8 or less after head injury indicates:', options: ['Severe traumatic brain injury', 'Mild concussion', 'No brain injury', 'Moderate traumatic brain injury'], correct: 0, explanation: 'GCS ≤8 defines severe TBI and usually requires airway protection.', difficulty: 'Foundational' },
       { stem: 'Which factors most worsen secondary brain injury?', options: ['Hypoxia and hypotension', 'Mild hypertension', 'Normal glucose', 'Normocapnia'], correct: 0, explanation: 'Even brief episodes of hypoxia or hypotension worsen outcome.', difficulty: 'Foundational' },
-      { stem: 'A patient on warfarin with a minor head injury and normal GCS should:', options: ['Have a CT head per guideline', 'Be discharged without assessment', 'Have a skull X-ray only', 'Wait 48 hours before any imaging'], correct: 0, explanation: 'Anticoagulation raises the risk of intracranial haemorrhage.', difficulty: 'Intermediate' },
+      { stem: 'A patient on warfarin with a minor head injury and normal GCS should:', options: ['Have a CT head per guideline', 'Be discharged without assessment', 'Have a skull X-ray', 'Wait 48 hours before any imaging'], correct: 0, explanation: 'Anticoagulation raises the risk of intracranial haemorrhage.', difficulty: 'Intermediate' },
       { stem: 'Hypertension, bradycardia and irregular breathing after TBI suggest:', options: ['Raised intracranial pressure (Cushing response)', 'Hypovolaemic shock', 'Anaphylaxis', 'Sepsis'], correct: 0, explanation: 'The Cushing response is a late sign of herniation.', difficulty: 'Advanced' },
     ],
   },
   {
     topicId: 'em-coma-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'The Unconscious Patient — A Structured Approach',
     objectives: [
       'Apply a structured approach to reduced consciousness',
@@ -345,9 +353,9 @@ Collateral history from family, ambulance crew and medication lists is often dec
     sources: [pm('Edlow JA et al. Diagnosis of reversible causes of coma. Lancet 2014'), pm('Posner JB, Saper CB, Schiff ND, Claassen J. Plum and Posner\'s Diagnosis and Treatment of Stupor and Coma, 5th ed.'), pm('Teasdale G et al. The Glasgow Coma Scale at 40 years: standing the test of time. Lancet Neurol 2014')],
     questions: [
       { stem: 'Which test should be done immediately in any unconscious patient?', options: ['Capillary glucose', 'MRI brain', 'Lumbar puncture', 'Thyroid function'], correct: 0, explanation: 'Hypoglycaemia is common, dangerous and instantly reversible.', difficulty: 'Foundational' },
-      { stem: 'Unequal pupils and hemiparesis in a comatose patient suggest:', options: ['A structural intracranial lesion', 'Metabolic encephalopathy', 'Hypoglycaemia only', 'Normal sleep'], correct: 0, explanation: 'Lateralising signs point to structural pathology.', difficulty: 'Intermediate' },
+      { stem: 'Unequal pupils and hemiparesis in a comatose patient suggest:', options: ['A structural intracranial lesion', 'Metabolic encephalopathy', 'Opioid toxicity', 'Normal sleep'], correct: 0, explanation: 'Lateralising signs point to structural pathology.', difficulty: 'Intermediate' },
       { stem: 'Symmetrical reactive pupils in a comatose patient often suggest:', options: ['Metabolic or toxic cause', 'Uncal herniation', 'Third nerve palsy', 'Brainstem stroke'], correct: 0, explanation: 'Pupillary reflexes are relatively resistant to metabolic insults.', difficulty: 'Advanced' },
-      { stem: 'A malnourished patient with alcohol use disorder and confusion should receive:', options: ['Parenteral thiamine', 'Oral vitamin C', 'Iron infusion', 'Vitamin K only'], correct: 0, explanation: 'Wernicke encephalopathy is treated on suspicion.', difficulty: 'Foundational' },
+      { stem: 'A malnourished patient with alcohol use disorder and confusion should receive:', options: ['Parenteral thiamine', 'Oral vitamin C', 'Iron infusion', 'Vitamin K'], correct: 0, explanation: 'Wernicke encephalopathy is treated on suspicion.', difficulty: 'Foundational' },
     ],
   },
 ];
