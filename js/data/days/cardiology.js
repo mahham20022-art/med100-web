@@ -5,6 +5,7 @@ const ESC = (t) => web(`ESC Clinical Practice Guidelines: ${t}`, 'https://www.es
 export default [
   {
     topicId: 'cardio-acs-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Acute Coronary Syndromes — STEMI vs NSTE-ACS',
     objectives: [
       'Define acute coronary syndrome as a spectrum caused by acute myocardial ischaemia',
@@ -30,13 +31,14 @@ Myocardial infarction requires a rise and/or fall of cardiac troponin with at le
     sources: [ESC('2023 Guidelines for the management of acute coronary syndromes'), pm('Fourth Universal Definition of Myocardial Infarction (2018)')],
     questions: [
       { stem: 'Which finding defines the STEMI pathway rather than NSTE-ACS?', options: ['Persistent ST elevation (or equivalent) on the ECG', 'A troponin above the 99th percentile', 'Chest pain lasting more than 20 minutes', 'T-wave inversion in lateral leads'], correct: 0, explanation: 'The ECG, not the troponin, separates the two pathways: persistent ST elevation suggests acute occlusion needing immediate reperfusion.', difficulty: 'Foundational' },
-      { stem: 'A raised troponin with a rise and fall, chest pain and new ST depression is most consistent with:', options: ['Myocardial infarction', 'Stable angina', 'Pericarditis in every case', 'Normal variation'], correct: 0, explanation: 'Dynamic troponin above the 99th percentile plus evidence of ischaemia meets the universal definition of myocardial infarction.', difficulty: 'Foundational' },
+      { stem: 'A raised troponin with a rise and fall, chest pain and new ST depression is most consistent with:', options: ['Myocardial infarction', 'Stable angina', 'Acute pericarditis', 'Normal variation'], correct: 0, explanation: 'Dynamic troponin above the 99th percentile plus evidence of ischaemia meets the universal definition of myocardial infarction.', difficulty: 'Foundational' },
       { stem: 'Which statement about troponin is correct?', options: ['It can rise in non-ischaemic conditions such as myocarditis or pulmonary embolism', 'Any raised value proves plaque rupture', 'It is unaffected by kidney function', 'It peaks within five minutes of symptom onset'], correct: 0, explanation: 'Troponin marks myocardial injury of any cause; the clinical context decides whether that injury is an infarction.', difficulty: 'Intermediate' },
-      { stem: 'ST depression in V1–V3 with tall R waves in a patient with chest pain should raise concern for:', options: ['Posterior myocardial infarction', 'Left bundle branch block only', 'Hyperkalaemia', 'Normal early repolarisation'], correct: 0, explanation: 'Posterior infarction is reflected as ST depression in the anterior leads; posterior leads V7–V9 can show the ST elevation directly.', difficulty: 'Advanced' },
+      { stem: 'ST depression in V1–V3 with tall R waves in a patient with chest pain should raise concern for:', options: ['Posterior myocardial infarction', 'Left bundle branch block', 'Hyperkalaemia', 'Normal early repolarisation'], correct: 0, explanation: 'Posterior infarction is reflected as ST depression in the anterior leads; posterior leads V7–V9 can show the ST elevation directly.', difficulty: 'Advanced' },
     ],
   },
   {
     topicId: 'cardio-htn-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Hypertension — Confirming the Diagnosis and Looking for Causes',
     objectives: [
       'Explain why a single clinic reading is not enough to diagnose hypertension',
@@ -63,13 +65,14 @@ Clues to secondary hypertension include onset at a young age, resistant hyperten
     sources: [nice('ng136', 'Hypertension in adults: diagnosis and management'), ESC('2024 Guidelines for the management of elevated blood pressure and hypertension')],
     questions: [
       { stem: 'A patient has a clinic blood pressure of 152/94 mmHg on one occasion. What is the most appropriate next step to confirm hypertension?', options: ['Ambulatory or home blood pressure monitoring', 'Start three drugs immediately', 'Renal biopsy', 'No further assessment'], correct: 0, explanation: 'Out-of-office measurement confirms the diagnosis and identifies white-coat hypertension.', difficulty: 'Foundational' },
-      { stem: 'Hypertension with unexplained hypokalaemia most strongly suggests:', options: ['Primary aldosteronism', 'Hypothyroidism', 'White-coat hypertension', 'Essential hypertension only'], correct: 0, explanation: 'Aldosterone excess causes sodium retention and potassium loss; hypokalaemia is a classic (though not universal) clue.', difficulty: 'Intermediate' },
-      { stem: 'Masked hypertension means:', options: ['Normal clinic readings but raised out-of-clinic readings', 'Raised clinic readings but normal home readings', 'Hypertension only during exercise', 'Hypertension caused by medication'], correct: 0, explanation: 'Masked hypertension is missed by clinic readings and carries risk similar to sustained hypertension.', difficulty: 'Intermediate' },
+      { stem: 'Hypertension with unexplained hypokalaemia most strongly suggests:', options: ['Primary aldosteronism', 'Hypothyroidism', 'White-coat hypertension', 'Essential hypertension'], correct: 0, explanation: 'Aldosterone excess causes sodium retention and potassium loss; hypokalaemia is a classic (though not universal) clue.', difficulty: 'Intermediate' },
+      { stem: 'Masked hypertension means:', options: ['Normal clinic readings but raised out-of-clinic readings', 'Raised clinic readings but normal home readings', 'An exaggerated blood pressure response to exercise', 'Hypertension caused by medication'], correct: 0, explanation: 'Masked hypertension is missed by clinic readings and carries risk similar to sustained hypertension.', difficulty: 'Intermediate' },
       { stem: 'Which feature makes severely raised blood pressure a hypertensive emergency?', options: ['Evidence of acute target-organ damage', 'A systolic value above 160 mmHg alone', 'Absence of symptoms', 'A family history of hypertension'], correct: 0, explanation: 'The emergency is defined by acute organ injury, not by the number alone.', difficulty: 'Foundational' },
     ],
   },
   {
     topicId: 'cardio-af-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Atrial Fibrillation — Rate, Rhythm and Stroke Prevention',
     objectives: [
       'Recognise atrial fibrillation on the ECG and at the bedside',
@@ -96,14 +99,14 @@ Always look for triggers and associated conditions: hypertension, valve disease,
     sources: [nice('ng196', 'Atrial fibrillation: diagnosis and management'), ESC('2024 Guidelines for the management of atrial fibrillation')],
     questions: [
       { stem: 'Which ECG pattern is characteristic of atrial fibrillation?', options: ['Irregularly irregular QRS complexes without consistent P waves', 'Regular narrow complexes at 150/min with sawtooth waves', 'Progressive PR prolongation before a dropped beat', 'Regular wide complexes'], correct: 0, explanation: 'The hallmark of AF is an irregularly irregular rhythm with no organised atrial activity.', difficulty: 'Foundational' },
-      { stem: 'Why does atrial fibrillation increase stroke risk?', options: ['Ineffective atrial contraction allows thrombus to form, especially in the left atrial appendage', 'It causes cerebral vasospasm', 'It raises intracranial pressure', 'It always lowers blood pressure'], correct: 0, explanation: 'Stasis in the non-contracting atrium, mainly the appendage, promotes thrombus that can embolise to the brain.', difficulty: 'Foundational' },
+      { stem: 'Why does atrial fibrillation increase stroke risk?', options: ['Ineffective atrial contraction allows thrombus to form, especially in the left atrial appendage', 'It causes cerebral vasospasm', 'It raises intracranial pressure', 'It lowers systemic blood pressure'], correct: 0, explanation: 'Stasis in the non-contracting atrium, mainly the appendage, promotes thrombus that can embolise to the brain.', difficulty: 'Foundational' },
       { stem: 'A patient with AF has hypotension, confusion and chest pain. The immediate priority is:', options: ['Urgent synchronised electrical cardioversion', 'Calculating a stroke-risk score', 'Outpatient Holter monitoring', 'Starting aspirin alone'], correct: 0, explanation: 'Haemodynamic instability attributable to AF requires immediate restoration of an effective rhythm.', difficulty: 'Intermediate' },
-      { stem: 'Which statement about bleeding-risk scores in AF is correct?', options: ['They mainly flag modifiable risks to correct', 'A high score always means anticoagulation is contraindicated', 'They replace stroke-risk assessment', 'They are only used after a stroke'], correct: 0, explanation: 'Guidelines use bleeding-risk assessment to find and address modifiable factors rather than as an automatic reason to withhold anticoagulation.', difficulty: 'Advanced' },
+      { stem: 'Which statement about bleeding-risk scores in AF is correct?', options: ['They mainly flag modifiable risks to correct', 'A high score means anticoagulation is contraindicated', 'They replace stroke-risk assessment', 'They are mainly used to choose the anticoagulant dose'], correct: 0, explanation: 'Guidelines use bleeding-risk assessment to find and address modifiable factors rather than as an automatic reason to withhold anticoagulation.', difficulty: 'Advanced' },
     ],
   },
   {
     topicId: 'cardio-valves-1', system: S,
-    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-28' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Valvular Heart Disease — Aortic Stenosis and Mitral Regurgitation',
     objectives: [
       'Describe the classic murmurs of aortic stenosis and mitral regurgitation',
@@ -131,14 +134,14 @@ Transthoracic echocardiography confirms the lesion, grades severity and assesses
     sources: [web('Praz F et al. 2025 ESC/EACTS Guidelines for the management of valvular heart disease. Eur Heart J 2025', 'https://doi.org/10.1093/eurheartj/ehaf194'), pm('2020 ACC/AHA Guideline for the Management of Patients With Valvular Heart Disease')],
     questions: [
       { stem: 'An ejection systolic murmur at the right upper sternal edge radiating to the carotids is classic for:', options: ['Aortic stenosis', 'Mitral regurgitation', 'Mitral stenosis', 'Aortic regurgitation'], correct: 0, explanation: 'AS produces a crescendo–decrescendo ejection murmur best heard at the aortic area and transmitted to the carotids.', difficulty: 'Foundational' },
-      { stem: 'Which symptom in a patient with severe aortic stenosis signals a need for intervention?', options: ['Exertional syncope', 'Occasional palpitations at rest only', 'Seasonal rhinitis', 'Mild ankle swelling in hot weather alone'], correct: 0, explanation: 'Angina, syncope and breathlessness mark symptomatic severe AS, which carries a poor prognosis without valve replacement.', difficulty: 'Intermediate' },
-      { stem: 'Secondary (functional) mitral regurgitation is caused by:', options: ['Left ventricular or annular dilatation with a structurally normal valve', 'Rheumatic thickening of the leaflets only', 'Infective destruction of the leaflets only', 'Congenital cleft valve only'], correct: 0, explanation: 'In secondary MR the leaflets are normal but cannot coapt because the ventricle or annulus has dilated.', difficulty: 'Intermediate' },
+      { stem: 'Which symptom in a patient with severe aortic stenosis signals a need for intervention?', options: ['Exertional syncope', 'Occasional palpitations at rest', 'Seasonal rhinitis', 'Mild ankle swelling in hot weather alone'], correct: 0, explanation: 'Angina, syncope and breathlessness mark symptomatic severe AS, which carries a poor prognosis without valve replacement.', difficulty: 'Intermediate' },
+      { stem: 'Secondary (functional) mitral regurgitation is caused by:', options: ['Left ventricular or annular dilatation with a structurally normal valve', 'Rheumatic thickening of the leaflets', 'Infective destruction of the leaflets', 'A congenital cleft mitral valve'], correct: 0, explanation: 'In secondary MR the leaflets are normal but cannot coapt because the ventricle or annulus has dilated.', difficulty: 'Intermediate' },
       { stem: 'Which investigation is central to grading valve disease?', options: ['Transthoracic echocardiography', 'Chest radiograph alone', 'Exercise ECG in symptomatic severe AS', 'D-dimer'], correct: 0, explanation: 'Echocardiography measures valve anatomy, gradients, regurgitant severity and ventricular function.', difficulty: 'Foundational' },
     ],
   },
   {
     topicId: 'cardio-pericard-1', system: S,
-    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-28' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Pericardial Disease — Pericarditis and Tamponade',
     objectives: [
       'Recognise the clinical and ECG features of acute pericarditis',
@@ -164,11 +167,12 @@ Bedside signs include raised jugular venous pressure, hypotension, muffled heart
       { stem: 'Chest pain eased by sitting forward with widespread concave ST elevation and PR depression suggests:', options: ['Acute pericarditis', 'Inferior STEMI', 'Aortic dissection', 'Pulmonary embolism'], correct: 0, explanation: 'Positional pain with diffuse ST elevation and PR depression is the classic pattern of pericarditis.', difficulty: 'Foundational' },
       { stem: 'What mainly determines whether a pericardial effusion causes tamponade?', options: ['The speed of fluid accumulation', 'The colour of the fluid', 'The patient’s height', 'The presence of a friction rub'], correct: 0, explanation: 'Rapid accumulation overwhelms pericardial compliance even when the volume is small.', difficulty: 'Intermediate' },
       { stem: 'Pulsus paradoxus is:', options: ['An exaggerated inspiratory fall in systolic blood pressure', 'A pulse that is stronger on inspiration', 'An irregularly irregular pulse', 'A collapsing pulse'], correct: 0, explanation: 'In tamponade, inspiratory filling of the right heart shifts the septum and reduces left ventricular output more than normal.', difficulty: 'Intermediate' },
-      { stem: 'Definitive treatment of cardiac tamponade is:', options: ['Pericardial drainage', 'Diuretics', 'Beta-blockade', 'Observation only'], correct: 0, explanation: 'Removing fluid relieves the compression; diuretics reduce preload and can worsen the haemodynamics.', difficulty: 'Foundational' },
+      { stem: 'Definitive treatment of cardiac tamponade is:', options: ['Pericardial drainage', 'Diuretics', 'Beta-blockade', 'Observation with repeat echo'], correct: 0, explanation: 'Removing fluid relieves the compression; diuretics reduce preload and can worsen the haemodynamics.', difficulty: 'Foundational' },
     ],
   },
   {
     topicId: 'cardio-lipids-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Dyslipidaemia and Cardiovascular Risk',
     objectives: [
       'Explain why LDL cholesterol is a causal factor in atherosclerosis',
@@ -196,13 +200,14 @@ Familial hypercholesterolaemia (FH) is an inherited cause of very high LDL from 
     sources: [ESC('2019 ESC/EAS Guidelines for the management of dyslipidaemias (2025 focused update)'), nice('ng238', 'Cardiovascular disease: risk assessment and reduction, including lipid modification')],
     questions: [
       { stem: 'Which lipoprotein is the principal causal target in atherosclerotic disease prevention?', options: ['LDL (apoB-containing lipoproteins)', 'HDL', 'Chylomicrons in fasting plasma', 'Albumin'], correct: 0, explanation: 'Causal evidence links LDL and other apoB-containing particles to atherosclerosis; lowering LDL reduces events.', difficulty: 'Foundational' },
-      { stem: 'Tendon xanthomas and very high LDL in a young adult with a family history of early myocardial infarction suggest:', options: ['Familial hypercholesterolaemia', 'Hypothyroidism only', 'Normal variation', 'Nephrotic syndrome'], correct: 0, explanation: 'These are classic features of familial hypercholesterolaemia; relatives should be tested.', difficulty: 'Intermediate' },
+      { stem: 'Tendon xanthomas and very high LDL in a young adult with a family history of early myocardial infarction suggest:', options: ['Familial hypercholesterolaemia', 'Hypothyroidism', 'Normal variation', 'Nephrotic syndrome'], correct: 0, explanation: 'These are classic features of familial hypercholesterolaemia; relatives should be tested.', difficulty: 'Intermediate' },
       { stem: 'In primary prevention, the decision to start lipid-lowering therapy is guided mainly by:', options: ['Estimated total cardiovascular risk', 'HDL level alone', 'Triglycerides alone', 'Body weight alone'], correct: 0, explanation: 'Risk calculators combine several factors; treatment intensity follows absolute risk.', difficulty: 'Intermediate' },
       { stem: 'Which is a secondary cause of raised cholesterol to exclude?', options: ['Hypothyroidism', 'Iron deficiency', 'Vitamin C deficiency', 'Hyperthyroidism'], correct: 0, explanation: 'Hypothyroidism reduces LDL clearance; treating it can lower cholesterol.', difficulty: 'Foundational' },
     ],
   },
   {
     topicId: 'cardio-cm-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Cardiomyopathies — Dilated and Hypertrophic',
     objectives: [
       'Define cardiomyopathy as heart muscle disease not explained by coronary, valve or pressure loading alone',
@@ -229,8 +234,8 @@ Many HCM patients have few symptoms; others have breathlessness, chest pain, pal
     questions: [
       { stem: 'Which structural feature defines hypertrophic cardiomyopathy?', options: ['Unexplained left ventricular wall thickening', 'A dilated thin-walled ventricle', 'Isolated right atrial enlargement', 'Pericardial thickening'], correct: 0, explanation: 'HCM is wall thickening not explained by loading conditions such as hypertension or aortic stenosis.', difficulty: 'Foundational' },
       { stem: 'Left ventricular outflow obstruction in HCM typically worsens with:', options: ['Dehydration or standing up', 'Squatting', 'Increased preload', 'Lying flat with legs raised'], correct: 0, explanation: 'Reduced preload makes the ventricle smaller and increases dynamic obstruction.', difficulty: 'Advanced' },
-      { stem: 'Which is a recognised cause of dilated cardiomyopathy?', options: ['Excess alcohol', 'Hypertrophic sarcomere variant in every case', 'Aortic coarctation only', 'Iron deficiency without anaemia'], correct: 0, explanation: 'Alcohol is a classic toxic cause of DCM; others include genetic variants, myocarditis and chemotherapy.', difficulty: 'Foundational' },
-      { stem: 'A 17-year-old collapses during football and has a family history of sudden death. The priority is:', options: ['Cardiology assessment for structural or electrical heart disease', 'Reassurance that it was a simple faint', 'Neurology referral only', 'Iron supplements'], correct: 0, explanation: 'Exertional syncope with a family history of sudden death needs evaluation for HCM and other inherited conditions.', difficulty: 'Intermediate' },
+      { stem: 'Which is a recognised cause of dilated cardiomyopathy?', options: ['Excess alcohol', 'A hypertrophic sarcomere variant with a small LV cavity', 'Aortic coarctation', 'Iron deficiency without anaemia'], correct: 0, explanation: 'Alcohol is a classic toxic cause of DCM; others include genetic variants, myocarditis and chemotherapy.', difficulty: 'Foundational' },
+      { stem: 'A 17-year-old collapses during football and has a family history of sudden death. The priority is:', options: ['Cardiology assessment for structural or electrical heart disease', 'Reassurance that it was a simple faint', 'Neurology referral for epilepsy', 'Iron supplements'], correct: 0, explanation: 'Exertional syncope with a family history of sudden death needs evaluation for HCM and other inherited conditions.', difficulty: 'Intermediate' },
     ],
   },
   {

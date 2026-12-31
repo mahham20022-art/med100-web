@@ -8,7 +8,7 @@ const NG203 = S('NICE NG203: Chronic kidney disease: assessment and management',
 const NA14 = S('Spasovski G et al. Clinical practice guideline on diagnosis and treatment of hyponatraemia. Eur J Endocrinol 2014', 'https://doi.org/10.1530/EJE-13-1020');
 const NA13 = S('Verbalis JG et al. Diagnosis, evaluation, and treatment of hyponatremia: expert panel recommendations. Am J Med 2013', 'https://doi.org/10.1016/j.amjmed.2013.07.006');
 const UKKA = S('UK Kidney Association: Treatment of acute hyperkalaemia in adults (2023)', 'https://ukkidney.org/health-professionals/guidelines/treatment-acute-hyperkalaemia-adults');
-const ERCS = S('Lott C et al. European Resuscitation Council Guidelines 2021: cardiac arrest in special circumstances. Resuscitation 2021', 'https://doi.org/10.1016/j.resuscitation.2021.02.011');
+const ERCS = S('Lott C et al. European Resuscitation Council Guidelines 2025: special circumstances in resuscitation. Resuscitation 2025;215 Suppl 1:110753', 'https://doi.org/10.1016/j.resuscitation.2025.110753');
 const AG07 = S('Kraut JA, Madias NE. Serum anion gap: its uses and limitations in clinical medicine. Clin J Am Soc Nephrol 2007', 'https://doi.org/10.2215/CJN.02020606');
 const AB14 = S('Berend K et al. Physiological approach to assessment of acid–base disturbances. N Engl J Med 2014', 'https://doi.org/10.1056/NEJMra1003327');
 const GN21 = S('KDIGO 2021 Clinical Practice Guideline for the management of glomerular diseases. Kidney Int 2021', 'https://doi.org/10.1016/j.kint.2021.05.021');
@@ -105,9 +105,9 @@ export const RENAL_BANK = {
     q('q6', 'Intermediate', 'Which treatment actually removes potassium from the body?',
       ['Dialysis, or a potassium binder over hours', 'IV calcium gluconate 10%', 'Nebulised salbutamol 10–20 mg', 'IV insulin 10 units with glucose'], 0,
       'Calcium protects; insulin and salbutamol shift; only renal excretion, binders or dialysis remove potassium.', UKKA),
-    q('q7', 'Advanced', 'In cardiac arrest from suspected hyperkalaemia, ERC 2021 recommends:',
-      ['IV calcium and insulin–glucose, then dialysis if refractory', 'Withholding CPR until potassium is known', 'IV potassium chloride by slow bolus', 'Avoiding adrenaline in this arrest'], 0,
-      'Give 10 mL 10% calcium chloride, 10 units insulin with 25 g glucose, consider bicarbonate and dialysis during or after resuscitation.', ERCS),
+    q('q7', 'Advanced', 'In cardiac arrest from suspected hyperkalaemia, ERC 2025 recommends:',
+      ['IV calcium chloride and sodium bicarbonate', 'Withholding CPR until potassium is known', 'IV potassium chloride by slow bolus', 'Avoiding adrenaline in this arrest'], 0,
+      'Give 10 mL 10% calcium chloride and 50 mmol sodium bicarbonate IV (separate lines or flush between); shift potassium with 10 units insulin and 25 g glucose; consider dialysis for refractory hyperkalaemia and ECPR if initial resuscitation fails.', ERCS),
   ],
   'nephro-acidbase-1': [
     q('q1', 'Foundational', 'How is the serum anion gap calculated?',

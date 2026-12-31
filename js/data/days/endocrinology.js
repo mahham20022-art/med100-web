@@ -4,6 +4,7 @@ const S = 'Endocrinology';
 export default [
   {
     topicId: 'endo-dka-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Diabetic Emergencies — DKA and HHS',
     objectives: [
       'Contrast diabetic ketoacidosis with the hyperosmolar hyperglycaemic state',
@@ -35,11 +36,12 @@ Treatment priorities:
       { stem: 'Which triad defines diabetic ketoacidosis?', options: ['Hyperglycaemia (or known diabetes), ketonaemia and metabolic acidosis', 'Hypoglycaemia, ketonaemia and alkalosis', 'Hyperglycaemia, hyponatraemia and hypertension', 'Glycosuria, fever and tachycardia'], correct: 0, explanation: 'DKA requires evidence of diabetes or high glucose, raised ketones and acidosis.', difficulty: 'Foundational' },
       { stem: 'Why must potassium be monitored closely when treating DKA?', options: ['Insulin shifts potassium into cells, and total body potassium is depleted', 'Insulin raises potassium dangerously', 'Fluids contain no water', 'Potassium is irrelevant in DKA'], correct: 0, explanation: 'Treatment unmasks the depletion; hypokalaemia is a leading cause of harm during DKA treatment.', difficulty: 'Intermediate' },
       { stem: 'Compared with DKA, HHS is characterised by:', options: ['Very high osmolality and dehydration with little ketosis', 'Severe ketoacidosis with normal glucose', 'Rapid onset over minutes', 'Mainly young people with type 1 diabetes'], correct: 0, explanation: 'HHS evolves over days with extreme hyperglycaemia and hyperosmolality without major ketosis.', difficulty: 'Foundational' },
-      { stem: 'A patient taking an SGLT2 inhibitor is acidotic with ketones but glucose is only mildly raised. This suggests:', options: ['Euglycaemic DKA', 'HHS', 'Lactic acidosis only', 'Normal response to the drug'], correct: 0, explanation: 'SGLT2 inhibitors can cause DKA with near-normal glucose; ketones must be checked.', difficulty: 'Advanced' },
+      { stem: 'A patient taking an SGLT2 inhibitor is acidotic with ketones but glucose is only mildly raised. This suggests:', options: ['Euglycaemic DKA', 'HHS', 'Lactic acidosis from the drug', 'Normal response to the drug'], correct: 0, explanation: 'SGLT2 inhibitors can cause DKA with near-normal glucose; ketones must be checked.', difficulty: 'Advanced' },
     ],
   },
   {
     topicId: 'endo-adrenal-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Adrenal Insufficiency and Adrenal Crisis',
     objectives: [
       'Distinguish primary from secondary adrenal insufficiency',
@@ -68,7 +70,7 @@ Patients on replacement need "sick day rules" (increase dose during illness) and
     sources: [pm('Diagnosis and Treatment of Primary Adrenal Insufficiency: An Endocrine Society Clinical Practice Guideline 2016'), web('Society for Endocrinology: Adrenal crisis emergency guidance', 'https://www.endocrinology.org/clinical-practice/clinical-guidance/adrenal-crisis/')],
     questions: [
       { stem: 'Which feature suggests primary rather than secondary adrenal insufficiency?', options: ['Skin hyperpigmentation', 'Normal potassium', 'Low ACTH', 'Preserved aldosterone'], correct: 0, explanation: 'High ACTH in primary disease stimulates melanocytes, causing pigmentation.', difficulty: 'Foundational' },
-      { stem: 'In suspected adrenal crisis, hydrocortisone should be given:', options: ['Immediately, without waiting for cortisol results', 'Only after a Synacthen test', 'Only if potassium is normal', 'After 24 hours of observation'], correct: 0, explanation: 'Adrenal crisis is lethal if untreated; diagnostic tests can follow treatment.', difficulty: 'Foundational' },
+      { stem: 'In suspected adrenal crisis, hydrocortisone should be given:', options: ['Immediately, without waiting for cortisol results', 'After a Synacthen test', 'Once potassium is known', 'After 24 hours of observation'], correct: 0, explanation: 'Adrenal crisis is lethal if untreated; diagnostic tests can follow treatment.', difficulty: 'Foundational' },
       { stem: 'The most common cause of adrenal insufficiency overall is:', options: ['Suppression from exogenous glucocorticoids', 'Adrenal metastases', 'Congenital adrenal hyperplasia', 'Adrenal haemorrhage'], correct: 0, explanation: 'Long-term steroid therapy suppresses the HPA axis; abrupt withdrawal unmasks insufficiency.', difficulty: 'Intermediate' },
       { stem: 'Why is hyperkalaemia less typical in secondary adrenal insufficiency?', options: ['Aldosterone is regulated mainly by renin–angiotensin and is preserved', 'Cortisol excretes potassium', 'The pituitary produces aldosterone', 'ACTH is high'], correct: 0, explanation: 'Mineralocorticoid production continues when only ACTH is deficient.', difficulty: 'Advanced' },
     ],
@@ -143,6 +145,7 @@ Initial management of severe symptomatic hypercalcaemia includes intravenous flu
   },
   {
     topicId: 'endo-hypo-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Hypoglycaemia',
     objectives: [
       'Recognise autonomic and neuroglycopenic symptoms',
@@ -172,8 +175,8 @@ In diabetes, insulin and sulfonylureas are the main causes; kidney impairment, m
     sources: [web('JBDS: The hospital management of hypoglycaemia in adults with diabetes mellitus', 'https://abcd.care/joint-british-diabetes-societies-jbds-inpatient-care-group'), pm('ADA Standards of Care in Diabetes 2026 Glycemic Goals and Hypoglycemia')],
     questions: [
       { stem: 'Which symptom is neuroglycopenic rather than autonomic?', options: ['Confusion', 'Sweating', 'Tremor', 'Palpitations'], correct: 0, explanation: 'Neuroglycopenic symptoms reflect brain glucose deprivation.', difficulty: 'Foundational' },
-      { stem: 'An unconscious patient with hypoglycaemia should receive:', options: ['Intravenous glucose or glucagon', 'Oral glucose tablets', 'Insulin', 'Observation only'], correct: 0, explanation: 'Oral treatment is unsafe when the airway is not protected.', difficulty: 'Foundational' },
-      { stem: 'Why does sulfonylurea-induced hypoglycaemia need prolonged monitoring?', options: ['It can recur for many hours', 'It resolves within minutes', 'It never recurs', 'Glucose rises spontaneously'], correct: 0, explanation: 'Long-acting insulin secretion continues; recurrence is common, especially with kidney impairment.', difficulty: 'Intermediate' },
+      { stem: 'An unconscious patient with hypoglycaemia should receive:', options: ['Intravenous glucose or glucagon', 'Oral glucose tablets', 'Insulin', 'Observation and a repeat test in an hour'], correct: 0, explanation: 'Oral treatment is unsafe when the airway is not protected.', difficulty: 'Foundational' },
+      { stem: 'Why does sulfonylurea-induced hypoglycaemia need prolonged monitoring?', options: ['It can recur for many hours', 'It resolves within minutes', 'It responds to glucagon alone', 'Glucose rises spontaneously'], correct: 0, explanation: 'Long-acting insulin secretion continues; recurrence is common, especially with kidney impairment.', difficulty: 'Intermediate' },
       { stem: 'Glucagon is less effective in hypoglycaemia caused by:', options: ['Alcohol or starvation', 'Insulin overdose in a fed patient', 'Exercise in a well-nourished patient', 'Missed meal in type 1 diabetes'], correct: 0, explanation: 'Glucagon releases glycogen; depleted stores limit its effect.', difficulty: 'Advanced' },
     ],
   },

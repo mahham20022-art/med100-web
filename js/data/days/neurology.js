@@ -42,6 +42,7 @@ Disease-modifying therapies reduce relapses and new MRI lesions; choice depends 
   },
   {
     topicId: 'neuro-pd-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Parkinson Disease and Parkinsonism',
     objectives: [
       'Define parkinsonism as bradykinesia plus rest tremor or rigidity',
@@ -74,11 +75,12 @@ PD is a clinical diagnosis; imaging mainly excludes other causes.`,
       { stem: 'Which feature is essential to define parkinsonism?', options: ['Bradykinesia', 'Rest tremor alone', 'Cogwheel rigidity alone', 'Postural instability alone'], correct: 0, explanation: 'Parkinsonism requires bradykinesia with rest tremor or rigidity.', difficulty: 'Foundational' },
       { stem: 'Early falls with vertical gaze palsy suggest:', options: ['Progressive supranuclear palsy', 'Parkinson disease', 'Essential tremor', 'Drug-induced parkinsonism'], correct: 0, explanation: 'PSP features early postural instability and supranuclear vertical gaze palsy.', difficulty: 'Intermediate' },
       { stem: 'Which drug should be avoided in Parkinson disease?', options: ['Haloperidol', 'Paracetamol', 'Levodopa', 'Domperidone in most cases'], correct: 0, explanation: 'Dopamine antagonists worsen parkinsonism and can cause severe reactions.', difficulty: 'Foundational' },
-      { stem: 'REM sleep behaviour disorder is relevant to Parkinson disease because it:', options: ['Can precede motor symptoms by years', 'Proves drug-induced parkinsonism', 'Excludes Parkinson disease', 'Occurs only after levodopa'], correct: 0, explanation: 'RBD is a prodromal marker of alpha-synuclein disorders.', difficulty: 'Advanced' },
+      { stem: 'REM sleep behaviour disorder is relevant to Parkinson disease because it:', options: ['Can precede motor symptoms by years', 'Proves drug-induced parkinsonism', 'Excludes Parkinson disease', 'Is caused by levodopa'], correct: 0, explanation: 'RBD is a prodromal marker of alpha-synuclein disorders.', difficulty: 'Advanced' },
     ],
   },
   {
     topicId: 'neuro-headache-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Headache — Primary Patterns and Red Flags',
     objectives: [
       'Recognise migraine, tension-type and cluster headache',
@@ -117,11 +119,12 @@ Frequent use of acute analgesics can cause medication-overuse headache.`,
       { stem: 'Strictly unilateral orbital pain for 45 minutes with tearing, nasal congestion and restlessness suggests:', options: ['Cluster headache', 'Tension-type headache', 'Migraine without aura', 'Medication-overuse headache'], correct: 0, explanation: 'Short severe unilateral attacks with cranial autonomic features and agitation are typical of cluster headache.', difficulty: 'Foundational' },
       { stem: 'A headache reaching maximal intensity within one minute requires urgent assessment for:', options: ['Subarachnoid haemorrhage', 'Tension-type headache', 'Sinusitis', 'Eye strain'], correct: 0, explanation: 'Thunderclap headache is a red flag; SAH is the key diagnosis to exclude.', difficulty: 'Foundational' },
       { stem: 'New headache in a 72-year-old with jaw claudication should prompt urgent evaluation for:', options: ['Giant cell arteritis', 'Cluster headache', 'Migraine with aura', 'Tension-type headache'], correct: 0, explanation: 'GCA threatens vision and needs prompt assessment and treatment.', difficulty: 'Intermediate' },
-      { stem: 'Daily headache in a patient taking analgesics on most days suggests:', options: ['Medication-overuse headache', 'Brain tumour in every case', 'Cluster headache', 'Trigeminal neuralgia'], correct: 0, explanation: 'Frequent acute medication use can perpetuate chronic headache.', difficulty: 'Intermediate' },
+      { stem: 'Daily headache in a patient taking analgesics on most days suggests:', options: ['Medication-overuse headache', 'Brain tumour', 'Cluster headache', 'Trigeminal neuralgia'], correct: 0, explanation: 'Frequent acute medication use can perpetuate chronic headache.', difficulty: 'Intermediate' },
     ],
   },
   {
     topicId: 'neuro-gbs-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Guillain–Barré Syndrome',
     objectives: [
       'Recognise the typical presentation of GBS',
@@ -154,10 +157,10 @@ Immunotherapy (intravenous immunoglobulin or plasma exchange) is used in patient
     ],
     sources: [pm('Leonhard SE et al. Diagnosis and management of Guillain-Barré syndrome in ten steps. Nat Rev Neurol 2019'), pm('European Academy of Neurology/Peripheral Nerve Society guideline on diagnosis and treatment of Guillain-Barré syndrome 2023')],
     questions: [
-      { stem: 'Which combination is typical of GBS?', options: ['Progressive symmetrical weakness with reduced or absent reflexes', 'Spastic weakness with brisk reflexes', 'Weakness with a sensory level and urinary retention', 'Fatigable ptosis only'], correct: 0, explanation: 'GBS is a peripheral neuropathy: flaccid weakness with hyporeflexia.', difficulty: 'Foundational' },
+      { stem: 'Which combination is typical of GBS?', options: ['Progressive symmetrical weakness with reduced or absent reflexes', 'Spastic weakness with brisk reflexes', 'Weakness with a sensory level and urinary retention', 'Fatigable ptosis and diplopia'], correct: 0, explanation: 'GBS is a peripheral neuropathy: flaccid weakness with hyporeflexia.', difficulty: 'Foundational' },
       { stem: 'Albuminocytological dissociation in CSF means:', options: ['Raised protein with normal cell count', 'Raised cell count with normal protein', 'Low glucose with high protein', 'Blood-stained fluid'], correct: 0, explanation: 'This classic pattern supports GBS but can be absent in the first week.', difficulty: 'Intermediate' },
-      { stem: 'Why is oxygen saturation an unreliable early marker of respiratory failure in GBS?', options: ['Hypoxaemia occurs late in neuromuscular weakness', 'GBS causes hyperoxia', 'Pulse oximetry does not work in neuropathy', 'GBS never affects breathing'], correct: 0, explanation: 'Vital capacity and clinical signs fall before saturation drops.', difficulty: 'Advanced' },
-      { stem: 'Which infection classically precedes GBS?', options: ['Campylobacter jejuni gastroenteritis', 'Streptococcal pharyngitis in every case', 'Urinary tract infection', 'Malaria'], correct: 0, explanation: 'Molecular mimicry after Campylobacter infection is a well-described trigger.', difficulty: 'Foundational' },
+      { stem: 'Why is oxygen saturation an unreliable early marker of respiratory failure in GBS?', options: ['Hypoxaemia occurs late in neuromuscular weakness', 'GBS causes hyperoxia', 'Pulse oximetry does not work in neuropathy', 'GBS spares the respiratory muscles'], correct: 0, explanation: 'Vital capacity and clinical signs fall before saturation drops.', difficulty: 'Advanced' },
+      { stem: 'Which infection classically precedes GBS?', options: ['Campylobacter jejuni gastroenteritis', 'Streptococcal pharyngitis', 'Urinary tract infection', 'Malaria'], correct: 0, explanation: 'Molecular mimicry after Campylobacter infection is a well-described trigger.', difficulty: 'Foundational' },
     ],
   },
   {
@@ -234,6 +237,7 @@ Assessment combines history from the patient and an informant, cognitive testing
   },
   {
     topicId: 'neuro-se-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Status Epilepticus — Time-Critical Treatment',
     objectives: [
       'Define convulsive status epilepticus using the operational time points',
@@ -266,8 +270,8 @@ Specific drug choices and doses follow local protocols based on current guidelin
     sources: [pm('Trinka E et al. A definition and classification of status epilepticus — Report of the ILAE Task Force. Epilepsia 2015'), pm('Glauser T et al. Evidence-Based Guideline: Treatment of Convulsive Status Epilepticus in Children and Adults. Epilepsy Curr 2016'), nice('ng217', 'Epilepsies in children, young people and adults')],
     questions: [
       { stem: 'According to the ILAE, treatment of convulsive status epilepticus should start after:', options: ['5 minutes', '30 minutes', '60 minutes', '24 hours'], correct: 0, explanation: 't1 for convulsive status is 5 minutes; t2 (risk of long-term consequences) is 30 minutes.', difficulty: 'Foundational' },
-      { stem: 'Seizures continuing after an adequate first benzodiazepine dose require:', options: ['A second-line intravenous anti-seizure medication', 'Waiting another 30 minutes', 'Oral medication only', 'Discharge'], correct: 0, explanation: 'Established status needs a second-line IV agent without delay.', difficulty: 'Intermediate' },
-      { stem: 'A patient fails to regain consciousness 40 minutes after a convulsion stops. What should be considered?', options: ['Non-convulsive status epilepticus, needing EEG', 'Normal post-ictal sleep in every case', 'Malingering', 'Migraine'], correct: 0, explanation: 'Prolonged failure to recover suggests ongoing electrographic seizures.', difficulty: 'Advanced' },
+      { stem: 'Seizures continuing after an adequate first benzodiazepine dose require:', options: ['A second-line intravenous anti-seizure medication', 'Waiting another 30 minutes', 'Oral anti-seizure medication', 'Discharge'], correct: 0, explanation: 'Established status needs a second-line IV agent without delay.', difficulty: 'Intermediate' },
+      { stem: 'A patient fails to regain consciousness 40 minutes after a convulsion stops. What should be considered?', options: ['Non-convulsive status epilepticus, needing EEG', 'Normal post-ictal sleep', 'Malingering', 'Migraine'], correct: 0, explanation: 'Prolonged failure to recover suggests ongoing electrographic seizures.', difficulty: 'Advanced' },
       { stem: 'Which bedside test must be checked early in every seizing patient?', options: ['Capillary glucose', 'Serum amylase', 'Urine pregnancy test before treatment', 'Lipid profile'], correct: 0, explanation: 'Hypoglycaemia is a rapidly reversible cause of seizures.', difficulty: 'Foundational' },
     ],
   },

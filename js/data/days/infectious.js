@@ -4,6 +4,7 @@ const S = 'Infectious Disease';
 export default [
   {
     topicId: 'id-cap-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Community-Acquired Pneumonia',
     objectives: [
       'Recognise the clinical and radiological features of pneumonia',
@@ -30,12 +31,13 @@ Antibiotic choice follows local guidance based on severity and resistance patter
     questions: [
       { stem: 'The most common bacterial cause of community-acquired pneumonia is:', options: ['Streptococcus pneumoniae', 'Pseudomonas aeruginosa', 'Escherichia coli', 'Clostridioides difficile'], correct: 0, explanation: 'Pneumococcus remains the leading bacterial cause of CAP.', difficulty: 'Foundational' },
       { stem: 'CURB-65 includes:', options: ['Confusion, urea, respiratory rate, blood pressure, age ≥65', 'CRP, urine output, respiratory rate, bilirubin', 'Cough, urea, radiograph, blood cultures', 'Creatinine, uric acid, rash, BMI'], correct: 0, explanation: 'CURB-65 helps estimate mortality risk and guide place of care.', difficulty: 'Foundational' },
-      { stem: 'A patient with pneumonia is not improving after several days of appropriate antibiotics. Which should be considered?', options: ['Empyema or lung abscess', 'Treatment is always working', 'Stopping all investigations', 'Simple viral cold'], correct: 0, explanation: 'Non-response warrants a search for complications, resistant or unusual organisms, or an alternative diagnosis.', difficulty: 'Intermediate' },
+      { stem: 'A patient with pneumonia is not improving after several days of appropriate antibiotics. Which should be considered?', options: ['Empyema or lung abscess', 'Switching to a stronger oral drug', 'Stopping all investigations', 'Simple viral cold'], correct: 0, explanation: 'Non-response warrants a search for complications, resistant or unusual organisms, or an alternative diagnosis.', difficulty: 'Intermediate' },
       { stem: 'Pneumonia with hyponatraemia, diarrhoea and recent hotel stay suggests:', options: ['Legionella', 'Pneumocystis', 'Aspiration', 'Tuberculosis'], correct: 0, explanation: 'Legionella is associated with water systems, and often hyponatraemia and GI symptoms.', difficulty: 'Advanced' },
     ],
   },
   {
     topicId: 'id-uti-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Urinary Tract Infection and Pyelonephritis',
     objectives: [
       'Distinguish cystitis, pyelonephritis and asymptomatic bacteriuria',
@@ -63,13 +65,14 @@ Complicated UTI includes infection in men, pregnancy, structural or functional u
     sources: [nice('ng109', 'Urinary tract infection (lower): antimicrobial prescribing'), nice('ng111', 'Pyelonephritis (acute): antimicrobial prescribing'), pm('Clinical Practice Guideline for the Management of Asymptomatic Bacteriuria: 2019 Update by the IDSA')],
     questions: [
       { stem: 'Asymptomatic bacteriuria should generally be treated in:', options: ['Pregnancy', 'Older adults in care homes', 'People with long-term catheters', 'All patients with a positive dipstick'], correct: 0, explanation: 'Pregnancy is a key exception because bacteriuria increases the risk of pyelonephritis and adverse outcomes.', difficulty: 'Foundational' },
-      { stem: 'Fever, loin pain and rigors suggest:', options: ['Pyelonephritis', 'Simple cystitis', 'Urethritis only', 'Asymptomatic bacteriuria'], correct: 0, explanation: 'Systemic features and flank pain indicate upper tract infection.', difficulty: 'Foundational' },
-      { stem: 'Why is urine dipstick testing unreliable in older adults?', options: ['Asymptomatic bacteriuria is very common', 'Dipsticks only work in children', 'Older people never get UTIs', 'Leukocytes are never present'], correct: 0, explanation: 'High background bacteriuria means positive tests have low predictive value.', difficulty: 'Intermediate' },
+      { stem: 'Fever, loin pain and rigors suggest:', options: ['Pyelonephritis', 'Simple cystitis', 'Urethritis', 'Asymptomatic bacteriuria'], correct: 0, explanation: 'Systemic features and flank pain indicate upper tract infection.', difficulty: 'Foundational' },
+      { stem: 'Why is urine dipstick testing unreliable in older adults?', options: ['Asymptomatic bacteriuria is very common', 'Dipsticks are calibrated for children', 'Nitrites are absent in older urine', 'Leukocyte esterase cannot be detected'], correct: 0, explanation: 'High background bacteriuria means positive tests have low predictive value.', difficulty: 'Intermediate' },
       { stem: 'The most common organism causing UTI is:', options: ['Escherichia coli', 'Staphylococcus aureus', 'Streptococcus pneumoniae', 'Candida'], correct: 0, explanation: 'E. coli causes most community UTIs.', difficulty: 'Foundational' },
     ],
   },
   {
     topicId: 'id-tb-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Tuberculosis',
     objectives: [
       'Recognise pulmonary and extrapulmonary presentations of TB',
@@ -96,7 +99,7 @@ Diagnosis of active disease uses sputum or tissue microscopy, culture and nuclei
     ],
     sources: [web('WHO consolidated guidelines on tuberculosis', 'https://www.who.int/publications/i/item/9789240107243'), nice('ng33', 'Tuberculosis')],
     questions: [
-      { stem: 'Latent TB infection differs from active TB because it is:', options: ['Not infectious and without disease', 'Always symptomatic', 'Always visible on chest radiograph', 'Diagnosed by sputum smear'], correct: 0, explanation: 'Latent infection shows immune evidence of exposure without disease or transmission.', difficulty: 'Foundational' },
+      { stem: 'Latent TB infection differs from active TB because it is:', options: ['Not infectious and without disease', 'Symptomatic with a chronic cough', 'Visible as cavities on chest X-ray', 'Diagnosed by sputum smear'], correct: 0, explanation: 'Latent infection shows immune evidence of exposure without disease or transmission.', difficulty: 'Foundational' },
       { stem: 'Before starting anti-TNF therapy, patients should be screened for:', options: ['Latent tuberculosis', 'Hepatitis A', 'Influenza', 'Iron deficiency'], correct: 0, explanation: 'Anti-TNF drugs increase the risk of reactivating latent TB.', difficulty: 'Intermediate' },
       { stem: 'Which test detects M. tuberculosis and rifampicin resistance rapidly?', options: ['Nucleic acid amplification test (e.g. Xpert MTB/RIF)', 'Tuberculin skin test', 'Chest radiograph', 'ESR'], correct: 0, explanation: 'Molecular tests identify TB DNA and resistance-associated mutations within hours.', difficulty: 'Intermediate' },
       { stem: 'Which test should be offered to every patient diagnosed with TB?', options: ['HIV test', 'Thyroid function', 'Lipid profile', 'Echocardiogram'], correct: 0, explanation: 'HIV coinfection changes treatment and prognosis.', difficulty: 'Foundational' },
@@ -104,6 +107,7 @@ Diagnosis of active disease uses sputum or tissue microscopy, culture and nuclei
   },
   {
     topicId: 'id-hiv-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'HIV — Testing, Natural History and Prevention',
     objectives: [
       'Describe the natural history of untreated HIV infection',
@@ -133,12 +137,13 @@ Prevention includes condoms, pre-exposure prophylaxis (PrEP), post-exposure prop
     questions: [
       { stem: 'A patient with a sustained undetectable HIV viral load on ART:', options: ['Does not transmit HIV sexually', 'Remains highly infectious sexually', 'No longer needs treatment', 'Has been cured'], correct: 0, explanation: 'Undetectable = untransmittable for sexual transmission; treatment must continue.', difficulty: 'Foundational' },
       { stem: 'Which condition should prompt HIV testing?', options: ['Tuberculosis', 'Simple tension headache', 'Ingrown toenail', 'Hypothyroidism in an older woman'], correct: 0, explanation: 'TB is a classic HIV indicator condition.', difficulty: 'Foundational' },
-      { stem: 'A febrile rash with sore throat and lymphadenopathy three weeks after a high-risk exposure suggests:', options: ['Primary HIV infection', 'Allergy', 'Chronic HIV', 'Measles in every case'], correct: 0, explanation: 'Acute HIV causes a mononucleosis-like illness with very high viral load.', difficulty: 'Intermediate' },
-      { stem: 'Why might an antibody-only test miss acute HIV?', options: ['Antibodies may not yet be detectable', 'HIV never causes antibodies', 'The virus is absent in blood', 'Antibody tests detect only hepatitis'], correct: 0, explanation: 'Fourth-generation tests detect p24 antigen and shorten the window period.', difficulty: 'Advanced' },
+      { stem: 'A febrile rash with sore throat and lymphadenopathy three weeks after a high-risk exposure suggests:', options: ['Primary HIV infection', 'Allergy', 'Chronic HIV', 'Measles'], correct: 0, explanation: 'Acute HIV causes a mononucleosis-like illness with very high viral load.', difficulty: 'Intermediate' },
+      { stem: 'Why might an antibody-only test miss acute HIV?', options: ['Antibodies may not yet be detectable', 'HIV does not cause an antibody response', 'The virus is absent in blood', 'Antibody tests detect hepatitis instead'], correct: 0, explanation: 'Fourth-generation tests detect p24 antigen and shorten the window period.', difficulty: 'Advanced' },
     ],
   },
   {
     topicId: 'id-ie-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Infective Endocarditis',
     objectives: [
       'Recognise the presentations of infective endocarditis',
@@ -168,13 +173,14 @@ Management involves prolonged intravenous antibiotics and an endocarditis team. 
     sources: [web('2023 ESC Guidelines for the management of endocarditis', 'https://www.escardio.org/Guidelines/Clinical-Practice-Guidelines'), pm('The 2023 Duke-International Society for Cardiovascular Infectious Diseases Criteria for Infective Endocarditis')],
     questions: [
       { stem: 'Before starting antibiotics in suspected endocarditis, it is essential to:', options: ['Take multiple sets of blood cultures', 'Perform a CT head', 'Check thyroid function', 'Start anticoagulation'], correct: 0, explanation: 'Identifying the organism is central to diagnosis and treatment.', difficulty: 'Foundational' },
-      { stem: 'Which organism commonly causes acute, aggressive endocarditis?', options: ['Staphylococcus aureus', 'Viridans streptococci in all cases', 'Lactobacillus', 'Candida only'], correct: 0, explanation: 'S. aureus causes rapidly destructive endocarditis with high mortality.', difficulty: 'Intermediate' },
-      { stem: 'Endocarditis in people who inject drugs most often affects the:', options: ['Tricuspid valve', 'Mitral valve only', 'Aortic valve only', 'Pulmonary valve only'], correct: 0, explanation: 'Right-sided endocarditis is typical and can cause septic pulmonary emboli.', difficulty: 'Intermediate' },
+      { stem: 'Which organism commonly causes acute, aggressive endocarditis?', options: ['Staphylococcus aureus', 'Viridans streptococci', 'Lactobacillus', 'Coxiella burnetii'], correct: 0, explanation: 'S. aureus causes rapidly destructive endocarditis with high mortality.', difficulty: 'Intermediate' },
+      { stem: 'Endocarditis in people who inject drugs most often affects the:', options: ['Tricuspid valve', 'Mitral valve', 'Aortic valve', 'Pulmonary valve'], correct: 0, explanation: 'Right-sided endocarditis is typical and can cause septic pulmonary emboli.', difficulty: 'Intermediate' },
       { stem: 'A transthoracic echo is normal but suspicion of prosthetic-valve endocarditis remains. Next step:', options: ['Transoesophageal echocardiography', 'Stop investigating', 'Exercise ECG', 'Spirometry'], correct: 0, explanation: 'TOE is more sensitive, particularly for prosthetic valves and abscesses.', difficulty: 'Advanced' },
     ],
   },
   {
     topicId: 'id-malaria-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Malaria — Fever in a Returning Traveller',
     objectives: [
       'Recognise malaria as an emergency in anyone with fever after travel to an endemic area',
@@ -202,9 +208,9 @@ Prevention includes bite avoidance, bed nets and chemoprophylaxis matched to the
     sources: [web('WHO Guidelines for malaria', 'https://www.who.int/publications/i/item/guidelines-for-malaria'), pm('UK malaria treatment guidelines 2016 J Infect')],
     questions: [
       { stem: 'A traveller returning from sub-Saharan Africa has fever. The first priority is to:', options: ['Exclude malaria with blood films or rapid tests', 'Prescribe antibiotics and discharge', 'Wait for the fever to recur', 'Perform a CT abdomen'], correct: 0, explanation: 'Malaria must be excluded urgently in any febrile traveller from an endemic area.', difficulty: 'Foundational' },
-      { stem: 'Which species causes most severe malaria and deaths?', options: ['Plasmodium falciparum', 'Plasmodium malariae', 'Plasmodium ovale', 'Plasmodium vivax in all cases'], correct: 0, explanation: 'P. falciparum causes severe and cerebral malaria.', difficulty: 'Foundational' },
+      { stem: 'Which species causes most severe malaria and deaths?', options: ['Plasmodium falciparum', 'Plasmodium malariae', 'Plasmodium ovale', 'Plasmodium vivax'], correct: 0, explanation: 'P. falciparum causes severe and cerebral malaria.', difficulty: 'Foundational' },
       { stem: 'Which feature indicates severe malaria?', options: ['Impaired consciousness', 'Mild headache', 'Low-grade fever alone', 'Myalgia alone'], correct: 0, explanation: 'Neurological impairment is a criterion for severe malaria.', difficulty: 'Intermediate' },
-      { stem: 'Which Plasmodium species can relapse from dormant liver forms?', options: ['P. vivax and P. ovale', 'P. falciparum only', 'P. knowlesi only', 'None'], correct: 0, explanation: 'Hypnozoites of vivax and ovale need additional treatment to prevent relapse.', difficulty: 'Advanced' },
+      { stem: 'Which Plasmodium species can relapse from dormant liver forms?', options: ['P. vivax and P. ovale', 'P. falciparum and P. malariae', 'P. knowlesi and P. falciparum', 'P. malariae and P. knowlesi'], correct: 0, explanation: 'Hypnozoites of vivax and ovale need additional treatment to prevent relapse.', difficulty: 'Advanced' },
     ],
   },
 ];

@@ -1,7 +1,7 @@
 // Infectious disease question bank, audited Dec 2026 (rules as in bank/neurology.js).
 const S = (label, url) => ({ label, url });
 const SEP3 = S('Singer M et al. The Third International Consensus Definitions for Sepsis and Septic Shock (Sepsis-3). JAMA 2016', 'https://doi.org/10.1001/jama.2016.0287');
-const SSC21 = S('Evans L et al. Surviving Sepsis Campaign: international guidelines 2021. Crit Care Med 2021', 'https://doi.org/10.1097/CCM.0000000000005337');
+const SSC26 = S('Prescott H et al. Surviving Sepsis Campaign: international guidelines for management of sepsis and septic shock 2026. Crit Care Med 2026', 'https://doi.org/10.1097/CCM.0000000000007075');
 const NG240 = S('NICE NG240: Meningitis (bacterial) and meningococcal disease: recognition, diagnosis and management', 'https://www.nice.org.uk/guidance/ng240');
 const ESCM16 = S('van de Beek D et al. ESCMID guideline: diagnosis and treatment of acute bacterial meningitis. Clin Microbiol Infect 2016', 'https://doi.org/10.1016/j.cmi.2016.01.007');
 const NG250 = S('NICE NG250: Pneumonia: diagnosis and management', 'https://www.nice.org.uk/guidance/ng250');
@@ -27,22 +27,22 @@ export const ID_BANK = {
       'Organ dysfunction is identified as an acute rise in SOFA score of 2 points or more.', SEP3),
     q('q2', 'Foundational', 'An 84-year-old with a urinary infection becomes newly confused; temperature is 36.4 °C. This should be treated as:',
       ['Possible sepsis, since older patients often have no fever', 'Delirium unrelated to the infection', 'A sign that the infection is settling', 'Dementia until proven otherwise'], 0,
-      'Older and immunosuppressed patients may be afebrile or hypothermic; new confusion is an organ-dysfunction sign.', SSC21),
+      'Older and immunosuppressed patients may be afebrile or hypothermic; new confusion is an organ-dysfunction sign.', SSC26),
     q('q3', 'Intermediate', 'Which variable is part of the SOFA score?',
       ['Platelet count', 'Body mass index', 'Serum amylase', 'Heart rate'], 0,
       'SOFA covers respiratory (PaO₂/FiO₂), coagulation (platelets), liver (bilirubin), cardiovascular (MAP/vasopressors), CNS (GCS) and renal (creatinine/urine output).', SEP3),
     q('q4', 'Advanced', 'Why must a raised lactate be interpreted in context in suspected sepsis?',
       ['It rises from many causes, not just infection', 'It directly measures the bacterial load', 'A normal value rules out sepsis', 'It reflects arterial oxygen saturation'], 0,
-      'Hypoperfusion, adrenergic stimulation, seizures, liver failure and drugs (e.g. salbutamol, metformin) raise lactate.', SSC21),
+      'Hypoperfusion, adrenergic stimulation, seizures, liver failure and drugs (e.g. salbutamol, metformin) raise lactate.', SSC26),
     q('q5', 'Intermediate', 'Which defines septic shock under Sepsis-3?',
       ['Vasopressors for MAP ≥65 and lactate >2 despite fluids', 'A single systolic BP below 90 mmHg on arrival', 'Lactate above 4 mmol/L on any one sample', 'Heart rate above 130 with fever and rigors'], 0,
       'Septic shock carries hospital mortality above 40%.', SEP3),
     q('q6', 'Intermediate', 'For probable septic shock, the Surviving Sepsis Campaign recommends giving antibiotics:',
       ['Within one hour of recognition', 'Within six hours, after imaging', 'Once blood cultures are positive', 'After the lactate result returns'], 0,
-      'Take cultures first if it causes no substantial delay; for possible sepsis without shock, a rapid assessment within 3 hours is allowed.', SSC21),
+      'SSC 2026: immediately, ideally within 1 hour, for septic shock and for probable or definite sepsis; for possible sepsis without shock, a time-limited assessment with antimicrobials within 3 hours if concern persists.', SSC26),
     q('q7', 'Intermediate', 'Which vasopressor is first-line in septic shock?',
       ['Noradrenaline', 'Dopamine', 'Adrenaline', 'Phenylephrine'], 0,
-      'SSC 2021 recommends norepinephrine first-line, targeting an initial MAP of 65 mmHg; vasopressin is added if MAP stays low.', SSC21),
+      'SSC 2026 recommends norepinephrine first-line and an initial MAP target of 65 mmHg (60–65 mmHg suggested at age 65 or over); vasopressin is added when norepinephrine doses are escalating.', SSC26),
   ],
   'id-meningitis-1': [
     q('q1', 'Foundational', 'Which CSF pattern is classic for bacterial meningitis?',

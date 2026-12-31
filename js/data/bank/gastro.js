@@ -1,5 +1,6 @@
 // Gastroenterology question bank, audited Dec 2026 (rules as in bank/neurology.js).
 const S = (label, url) => ({ label, url });
+const BSG25 = S('Moran GW et al. British Society of Gastroenterology guidelines on inflammatory bowel disease in adults: 2025. Gut 2025', 'https://doi.org/10.1136/gutjnl-2024-334395');
 const BSG19 = S('Lamb CA et al. BSG consensus guidelines on the management of IBD in adults. Gut 2019', 'https://doi.org/10.1136/gutjnl-2019-318484');
 const DG11 = S('NICE DG11: Faecal calprotectin diagnostic tests for inflammatory diseases of the bowel', 'https://www.nice.org.uk/guidance/dg11');
 const CG141 = S('NICE CG141: Acute upper gastrointestinal bleeding in over 16s: management', 'https://www.nice.org.uk/guidance/cg141');
@@ -27,25 +28,25 @@ export const GI_BANK = {
   'gi-ibd-1': [
     q('q1', 'Foundational', 'Which feature is characteristic of Crohn’s disease rather than ulcerative colitis?',
       ['Transmural inflammation with skip lesions', 'Continuous inflammation from the rectum', 'Inflammation limited to the mucosa', 'Disease confined to the colon'], 0,
-      'Crohn’s can affect any part of the gut from mouth to anus, patchily and through the full wall.', BSG19),
+      'Crohn’s can affect any part of the gut from mouth to anus, patchily and through the full wall.', BSG25),
     q('q2', 'Foundational', 'Perianal fistulas and abscesses are most associated with:',
       ['Crohn’s disease', 'Ulcerative colitis', 'Irritable bowel syndrome', 'Diverticular disease'], 0,
-      'Transmural inflammation predisposes to fistulas, abscesses and strictures.', BSG19),
+      'Transmural inflammation predisposes to fistulas, abscesses and strictures.', BSG25),
     q('q3', 'Intermediate', 'Which extraintestinal condition is especially associated with ulcerative colitis?',
       ['Primary sclerosing cholangitis', 'Primary biliary cholangitis', 'Dermatitis herpetiformis', 'Haemochromatosis'], 0,
-      'PSC occurs mainly with UC and raises the risk of cholangiocarcinoma and colorectal cancer; check liver tests.', BSG19),
+      'PSC occurs mainly with UC and raises the risk of cholangiocarcinoma and colorectal cancer; check liver tests.', BSG25),
     q('q4', 'Foundational', 'A 25-year-old has 6 weeks of loose stools. Which test helps separate IBD from IBS in primary care?',
       ['Faecal calprotectin', 'Serum amylase', 'Anti-nuclear antibody', 'Stool ova and parasites'], 0,
       'A normal calprotectin makes IBD unlikely; a raised level needs referral for colonoscopy.', DG11),
     q('q5', 'Intermediate', 'A patient with UC has 9 bloody stools a day, heart rate 105 and temperature 38.1 °C. The first-line treatment is:',
       ['IV hydrocortisone 100 mg four times daily', 'Oral mesalazine, review in 2 weeks', 'Loperamide to slow the diarrhoea', 'Oral ciprofloxacin for 7 days'], 0,
-      'This is acute severe UC (Truelove and Witts); admit, give IV steroids and LMWH, and assess response on day 3.', BSG19),
+      'This is acute severe UC (Truelove and Witts); admit, give IV steroids and LMWH, and assess response on day 3.', BSG25),
     q('q6', 'Advanced', 'On day 3 of IV steroids for acute severe UC, stool frequency is 9 a day. The next step is:',
       ['Rescue therapy (infliximab or ciclosporin) or colectomy', 'Continue IV steroids for 2 more weeks', 'Switch to oral prednisolone and discharge', 'Add an antidiarrhoeal'], 0,
       'More than 8 stools, or 3–8 with CRP >45, on day 3 predicts colectomy; involve surgeons early.', BSG19),
     q('q7', 'Foundational', 'First-line treatment for mild to moderate ulcerative colitis is:',
       ['Mesalazine (a 5-ASA)', 'IV infliximab', 'Oral azathioprine', 'IV ciclosporin'], 0,
-      'Topical and/or oral 5-ASA induces and maintains remission in mild to moderate UC.', BSG19),
+      'Topical and/or oral 5-ASA induces and maintains remission in mild to moderate UC.', BSG25),
   ],
   'gi-ugib-1': [
     q('q1', 'Foundational', 'Black, tarry, offensive stool is called:',
@@ -158,7 +159,7 @@ export const GI_BANK = {
     q('q6', 'Intermediate', 'A baby is born to a mother with chronic hepatitis B. What should the baby receive?',
       ['Hepatitis B vaccine within 24 hours of birth', 'The first vaccine dose at 6 months', 'Oral lamivudine for 1 year', 'Formula feeding with no vaccine'], 0,
       'A timely birth dose prevents most transmission; WHO also advises tenofovir for mothers with high viral load.', WHOHBV),
-    q('q7', 'Advanced', 'Isolated anti-HBc with positive anti-HBs and negative HBsAg means:',
+    q('q7', 'Advanced', 'Anti-HBc and anti-HBs are positive with negative HBsAg. This means:',
       ['Resolved past hepatitis B infection', 'Vaccine-induced immunity', 'Acute hepatitis B', 'Chronic active hepatitis B'], 0,
       'Natural infection cleared; reactivation can still occur with strong immunosuppression.', WHOHBV),
   ],

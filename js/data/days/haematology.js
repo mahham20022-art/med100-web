@@ -40,6 +40,7 @@ Anticoagulant classes include direct oral anticoagulants, vitamin K antagonists 
   },
   {
     topicId: 'heme-plt-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Thrombocytopenia — ITP, TTP and HIT',
     objectives: [
       'Approach a low platelet count systematically',
@@ -68,13 +69,14 @@ Other causes include sepsis and DIC, pregnancy-related causes (HELLP), drugs, an
     sources: [pm('ISTH guideline for the diagnosis of thrombotic thrombocytopenic purpura 2020'), pm('American Society of Hematology 2018 guidelines for management of venous thromboembolism: heparin-induced thrombocytopenia'), pm('American Society of Hematology 2019 guidelines for immune thrombocytopenia')],
     questions: [
       { stem: 'Thrombocytopenia with schistocytes, raised LDH and confusion suggests:', options: ['Thrombotic thrombocytopenic purpura', 'Immune thrombocytopenia', 'Iron deficiency', 'Pseudothrombocytopenia'], correct: 0, explanation: 'TTP produces microangiopathic haemolysis, thrombocytopenia and organ ischaemia.', difficulty: 'Intermediate' },
-      { stem: 'Heparin-induced thrombocytopenia typically occurs:', options: ['5–10 days after starting heparin', 'Within one hour of the first dose', 'Only after one year', 'Only with warfarin'], correct: 0, explanation: 'Antibody formation takes several days; earlier onset can occur with recent prior exposure.', difficulty: 'Foundational' },
-      { stem: 'The major clinical danger of HIT is:', options: ['Thrombosis', 'Isolated nosebleeds only', 'Hyperkalaemia', 'Hypoglycaemia'], correct: 0, explanation: 'HIT is prothrombotic despite low platelets.', difficulty: 'Intermediate' },
+      { stem: 'Heparin-induced thrombocytopenia typically occurs:', options: ['5–10 days after starting heparin', 'Within one hour of the first dose', 'After a year of treatment', 'Mainly with warfarin'], correct: 0, explanation: 'Antibody formation takes several days; earlier onset can occur with recent prior exposure.', difficulty: 'Foundational' },
+      { stem: 'The major clinical danger of HIT is:', options: ['Thrombosis', 'Nosebleeds', 'Hyperkalaemia', 'Hypoglycaemia'], correct: 0, explanation: 'HIT is prothrombotic despite low platelets.', difficulty: 'Intermediate' },
       { stem: 'Before investigating a low platelet count further, which simple check is important?', options: ['Blood film to exclude platelet clumping', 'Bone marrow biopsy', 'CT abdomen', 'Genetic testing'], correct: 0, explanation: 'EDTA-induced clumping causes falsely low counts.', difficulty: 'Foundational' },
     ],
   },
   {
     topicId: 'heme-haemolysis-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Haemolytic Anaemia',
     objectives: [
       'Recognise the laboratory signature of haemolysis',
@@ -106,7 +108,7 @@ Intravascular haemolysis can cause haemoglobinuria (dark urine) and AKI.`,
     sources: [pm('The diagnosis and management of primary autoimmune haemolytic anaemia. Br J Haematol 2017'), pm('Luzzatto L, Ally M, Notaro R. Glucose-6-phosphate dehydrogenase deficiency. Blood 2020')],
     questions: [
       { stem: 'Which pattern suggests haemolysis?', options: ['Raised reticulocytes, LDH and unconjugated bilirubin with low haptoglobin', 'Low reticulocytes with high ferritin', 'Raised conjugated bilirubin with normal LDH', 'High haptoglobin with low LDH'], correct: 0, explanation: 'Red-cell destruction releases LDH and haemoglobin, which binds haptoglobin.', difficulty: 'Foundational' },
-      { stem: 'A positive direct antiglobulin test indicates:', options: ['Immune-mediated haemolysis', 'Iron deficiency', 'Hereditary spherocytosis in every case', 'G6PD deficiency'], correct: 0, explanation: 'DAT detects antibodies or complement on red cells.', difficulty: 'Foundational' },
+      { stem: 'A positive direct antiglobulin test indicates:', options: ['Immune-mediated haemolysis', 'Iron deficiency', 'Hereditary spherocytosis', 'G6PD deficiency'], correct: 0, explanation: 'DAT detects antibodies or complement on red cells.', difficulty: 'Foundational' },
       { stem: 'Haemolysis after eating fava beans suggests:', options: ['G6PD deficiency', 'Sickle cell disease', 'Warm autoimmune haemolysis', 'Iron deficiency'], correct: 0, explanation: 'Fava beans cause oxidant stress, triggering haemolysis in G6PD deficiency.', difficulty: 'Intermediate' },
       { stem: 'Schistocytes on a blood film suggest:', options: ['Microangiopathic haemolytic anaemia', 'Iron deficiency', 'Vitamin B12 deficiency', 'Hereditary spherocytosis'], correct: 0, explanation: 'Red cells fragmented in damaged microvessels appear as schistocytes.', difficulty: 'Intermediate' },
     ],
@@ -151,6 +153,7 @@ Tumour lysis syndrome can occur at presentation or with treatment, especially wi
   },
   {
     topicId: 'heme-lymphoma-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Lymphoma',
     objectives: [
       'Recognise lymphadenopathy that warrants investigation',
@@ -182,13 +185,14 @@ Emergencies include superior vena cava obstruction, spinal cord compression, tum
     sources: [nice('ng52', 'Non-Hodgkin\'s lymphoma: diagnosis and management'), nice('ng12', 'Suspected cancer: recognition and referral'), pm('The 5th edition of the World Health Organization Classification of Haematolymphoid Tumours: Lymphoid Neoplasms 2022')],
     questions: [
       { stem: 'Which are B symptoms in lymphoma?', options: ['Fever, drenching night sweats and significant weight loss', 'Bruising, bleeding and anaemia', 'Itching, rash and diarrhoea', 'Cough, wheeze and sputum'], correct: 0, explanation: 'B symptoms reflect systemic disease and affect prognosis.', difficulty: 'Foundational' },
-      { stem: 'Why is excision or core biopsy preferred over FNA in suspected lymphoma?', options: ['Node architecture is needed for classification', 'FNA is more painful', 'FNA is always positive', 'Excision avoids staging'], correct: 0, explanation: 'Pathological subtype depends on architecture and immunohistochemistry.', difficulty: 'Intermediate' },
+      { stem: 'Why is excision or core biopsy preferred over FNA in suspected lymphoma?', options: ['Node architecture is needed for classification', 'FNA is more painful', 'FNA overcalls lymphoma', 'Excision avoids staging'], correct: 0, explanation: 'Pathological subtype depends on architecture and immunohistochemistry.', difficulty: 'Intermediate' },
       { stem: 'Reed–Sternberg cells are characteristic of:', options: ['Hodgkin lymphoma', 'Follicular lymphoma', 'CLL', 'Myeloma'], correct: 0, explanation: 'Reed–Sternberg cells are the hallmark of classical Hodgkin lymphoma.', difficulty: 'Foundational' },
-      { stem: 'Which imaging is standard for staging most lymphomas?', options: ['PET-CT', 'Plain radiograph only', 'Ultrasound only', 'Bone scan'], correct: 0, explanation: 'PET-CT stages disease and assesses response in FDG-avid lymphomas.', difficulty: 'Intermediate' },
+      { stem: 'Which imaging is standard for staging most lymphomas?', options: ['PET-CT', 'Plain chest radiograph', 'Neck ultrasound', 'Bone scan'], correct: 0, explanation: 'PET-CT stages disease and assesses response in FDG-avid lymphomas.', difficulty: 'Intermediate' },
     ],
   },
   {
     topicId: 'heme-oncem-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Oncological Emergencies',
     objectives: [
       'Recognise neutropenic sepsis and its urgency',
@@ -215,14 +219,15 @@ Other emergencies: raised intracranial pressure from brain metastases, hypervisc
     ],
     sources: [nice('cg151', 'Neutropenic sepsis: prevention and management in people with cancer'), pm('Cairo MS, Bishop M. Tumour lysis syndrome: new therapeutic strategies and classification. Br J Haematol 2004'), pm('Management of toxicities from immunotherapy: ESMO Clinical Practice Guideline 2022')],
     questions: [
-      { stem: 'A febrile patient 10 days after chemotherapy should receive:', options: ['Immediate empirical antibiotics without waiting for the blood count', 'Antibiotics only if neutropenia is confirmed', 'Paracetamol and discharge', 'Observation for 24 hours'], correct: 0, explanation: 'Neutropenic sepsis is time-critical.', difficulty: 'Foundational' },
-      { stem: 'Tumour lysis syndrome causes:', options: ['Hyperkalaemia, hyperphosphataemia, hyperuricaemia and hypocalcaemia', 'Hypokalaemia and hypophosphataemia', 'Hypercalcaemia only', 'Hypernatraemia only'], correct: 0, explanation: 'Released intracellular contents cause these electrolyte disturbances.', difficulty: 'Intermediate' },
-      { stem: 'Facial swelling and distended neck veins in a smoker suggest:', options: ['Superior vena cava obstruction', 'Allergic reaction only', 'Heart failure only', 'Thyroid cyst'], correct: 0, explanation: 'Lung cancer is a leading cause of SVC obstruction.', difficulty: 'Foundational' },
-      { stem: 'Diarrhoea in a patient on an immune checkpoint inhibitor should raise concern for:', options: ['Immune-related colitis', 'Normal side effect requiring no assessment', 'Coeliac disease only', 'Lactose intolerance only'], correct: 0, explanation: 'Immune-related colitis can be severe and needs prompt assessment.', difficulty: 'Advanced' },
+      { stem: 'A febrile patient 10 days after chemotherapy should receive:', options: ['Immediate empirical antibiotics without waiting for the blood count', 'Antibiotics once neutropenia is confirmed', 'Paracetamol and discharge', 'Observation for 24 hours'], correct: 0, explanation: 'Neutropenic sepsis is time-critical.', difficulty: 'Foundational' },
+      { stem: 'Tumour lysis syndrome causes:', options: ['Hyperkalaemia, hyperphosphataemia, hyperuricaemia and hypocalcaemia', 'Hypokalaemia and hypophosphataemia', 'Hypercalcaemia and hypokalaemia', 'Hypernatraemia'], correct: 0, explanation: 'Released intracellular contents cause these electrolyte disturbances.', difficulty: 'Intermediate' },
+      { stem: 'Facial swelling and distended neck veins in a smoker suggest:', options: ['Superior vena cava obstruction', 'Angioedema', 'Right heart failure', 'Thyroid cyst'], correct: 0, explanation: 'Lung cancer is a leading cause of SVC obstruction.', difficulty: 'Foundational' },
+      { stem: 'Diarrhoea in a patient on an immune checkpoint inhibitor should raise concern for:', options: ['Immune-related colitis', 'Normal side effect requiring no assessment', 'Coeliac disease', 'Lactose intolerance'], correct: 0, explanation: 'Immune-related colitis can be severe and needs prompt assessment.', difficulty: 'Advanced' },
     ],
   },
   {
     topicId: 'heme-scd-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Sickle Cell Disease',
     objectives: [
       'Explain the pathophysiology of sickling',
@@ -253,10 +258,10 @@ Hydroxycarbamide reduces crises in many patients. Transfusion is used for specif
     ],
     sources: [nice('cg143', 'Sickle cell disease: managing acute painful episodes in hospital'), pm('Guideline on the management of acute chest syndrome in sickle cell disease. Br J Haematol 2015'), pm('Kato GJ et al. Sickle cell disease. Nat Rev Dis Primers 2018')],
     questions: [
-      { stem: 'Acute chest syndrome is defined by:', options: ['New chest radiograph infiltrate with fever or respiratory symptoms', 'Chest pain with normal imaging only', 'Pneumothorax', 'Rib fracture'], correct: 0, explanation: 'ACS combines new infiltrate with clinical respiratory features.', difficulty: 'Intermediate' },
+      { stem: 'Acute chest syndrome is defined by:', options: ['New chest radiograph infiltrate with fever or respiratory symptoms', 'Chest pain with a normal chest radiograph', 'Pneumothorax', 'Rib fracture'], correct: 0, explanation: 'ACS combines new infiltrate with clinical respiratory features.', difficulty: 'Intermediate' },
       { stem: 'Patients with sickle cell disease are at increased risk from encapsulated bacteria because of:', options: ['Functional asplenia', 'High platelet count', 'Excess neutrophils', 'Iron deficiency'], correct: 0, explanation: 'Repeated splenic infarction leads to loss of splenic function.', difficulty: 'Foundational' },
-      { stem: 'A sudden fall in haemoglobin with very low reticulocytes in SCD suggests:', options: ['Aplastic crisis, often parvovirus B19', 'Splenic sequestration only', 'Iron overload', 'Normal variation'], correct: 0, explanation: 'Parvovirus temporarily halts erythropoiesis.', difficulty: 'Advanced' },
-      { stem: 'The standard for analgesia in acute sickle pain is:', options: ['Prompt assessment and adequate analgesia soon after arrival', 'Delay until imaging is complete', 'Paracetamol only regardless of severity', 'No analgesia to avoid dependence'], correct: 0, explanation: 'Guidelines emphasise rapid assessment and effective pain relief.', difficulty: 'Foundational' },
+      { stem: 'A sudden fall in haemoglobin with very low reticulocytes in SCD suggests:', options: ['Aplastic crisis, often parvovirus B19', 'Splenic sequestration', 'Iron overload', 'Normal variation'], correct: 0, explanation: 'Parvovirus temporarily halts erythropoiesis.', difficulty: 'Advanced' },
+      { stem: 'The standard for analgesia in acute sickle pain is:', options: ['Prompt assessment and adequate analgesia soon after arrival', 'Delay until imaging is complete', 'Oral paracetamol first, opioids after a few hours', 'No analgesia to avoid dependence'], correct: 0, explanation: 'Guidelines emphasise rapid assessment and effective pain relief.', difficulty: 'Foundational' },
     ],
   },
   {
