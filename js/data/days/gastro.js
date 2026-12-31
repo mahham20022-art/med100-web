@@ -77,6 +77,7 @@ Complications of ulcers include bleeding, perforation (sudden severe pain with p
   },
   {
     topicId: 'gi-pancreatitis-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Acute Pancreatitis',
     objectives: [
       'Apply the diagnostic criteria for acute pancreatitis',
@@ -107,7 +108,7 @@ Early management is supportive: careful fluid resuscitation (avoiding both under
     ],
     sources: [pm('Banks PA et al. Classification of acute pancreatitis 2012: revision of the Atlanta classification. Gut 2013'), nice('ng104', 'Pancreatitis'), pm('American College of Gastroenterology Guidelines: Management of Acute Pancreatitis 2024')],
     questions: [
-      { stem: 'Diagnosis of acute pancreatitis requires:', options: ['Two of: typical pain, lipase/amylase ≥3× normal, characteristic imaging', 'CT in every case', 'A lipase level only', 'Jaundice and fever'], correct: 0, explanation: 'Revised Atlanta criteria require two of the three features.', difficulty: 'Foundational' },
+      { stem: 'Diagnosis of acute pancreatitis requires:', options: ['Two of: typical pain, lipase/amylase ≥3× normal, characteristic imaging', 'CT confirmation, whatever the enzymes', 'A raised lipase on its own', 'Jaundice and fever'], correct: 0, explanation: 'Revised Atlanta criteria require two of the three features.', difficulty: 'Foundational' },
       { stem: 'The two commonest causes of acute pancreatitis are:', options: ['Gallstones and alcohol', 'Mumps and trauma', 'Drugs and hypothermia', 'Scorpion venom and ERCP'], correct: 0, explanation: 'Gallstones and alcohol account for most cases.', difficulty: 'Foundational' },
       { stem: 'Severe acute pancreatitis is defined by:', options: ['Organ failure persisting more than 48 hours', 'Lipase more than 10 times normal', 'Pain lasting a week', 'Any fluid collection'], correct: 0, explanation: 'Persistent organ failure is the defining feature of severe disease.', difficulty: 'Intermediate' },
       { stem: 'Which metabolic cause should be checked when gallstones and alcohol are absent?', options: ['Hypertriglyceridaemia', 'Hypokalaemia', 'Hypoglycaemia', 'Hyponatraemia'], correct: 0, explanation: 'Very high triglycerides and hypercalcaemia are recognised causes.', difficulty: 'Intermediate' },
@@ -115,6 +116,7 @@ Early management is supportive: careful fluid resuscitation (avoiding both under
   },
   {
     topicId: 'gi-cirrhosis-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Cirrhosis and Its Complications',
     objectives: [
       'Describe the main causes of cirrhosis',
@@ -143,14 +145,15 @@ Severity is assessed with Child–Pugh and MELD scores. Removing the cause (stop
     ],
     sources: [pm('EASL Clinical Practice Guidelines for the management of patients with decompensated cirrhosis. J Hepatol 2018'), nice('ng50', 'Cirrhosis in over 16s: assessment and management')],
     questions: [
-      { stem: 'A patient with cirrhosis and ascites becomes confused. Which test is essential?', options: ['Diagnostic paracentesis to look for SBP', 'Lumbar puncture in all cases', 'Upper GI barium study', 'Thyroid ultrasound'], correct: 0, explanation: 'SBP is common, often subtle, and treatable.', difficulty: 'Intermediate' },
+      { stem: 'A patient with cirrhosis and ascites becomes confused. Which test is essential?', options: ['Diagnostic paracentesis to look for SBP', 'Lumbar puncture', 'Upper GI barium study', 'Thyroid ultrasound'], correct: 0, explanation: 'SBP is common, often subtle, and treatable.', difficulty: 'Intermediate' },
       { stem: 'Which is a common precipitant of hepatic encephalopathy?', options: ['Constipation', 'High-fibre diet', 'Regular exercise', 'Vitamin D supplement'], correct: 0, explanation: 'Constipation, infection, GI bleeding and sedatives commonly precipitate encephalopathy.', difficulty: 'Foundational' },
-      { stem: 'Ascites in cirrhosis is mainly caused by:', options: ['Portal hypertension with sodium retention', 'Right heart failure only', 'Peritoneal cancer only', 'Excess dietary water'], correct: 0, explanation: 'Portal hypertension and splanchnic vasodilation activate sodium-retaining systems.', difficulty: 'Foundational' },
-      { stem: 'Which drug class should generally be avoided in cirrhosis?', options: ['NSAIDs', 'Lactulose', 'Vitamins', 'Proton pump inhibitors in every case'], correct: 0, explanation: 'NSAIDs increase the risk of kidney injury and bleeding.', difficulty: 'Intermediate' },
+      { stem: 'Ascites in cirrhosis is mainly caused by:', options: ['Portal hypertension with sodium retention', 'Right heart failure', 'Peritoneal cancer only', 'Excess dietary water'], correct: 0, explanation: 'Portal hypertension and splanchnic vasodilation activate sodium-retaining systems.', difficulty: 'Foundational' },
+      { stem: 'Which drug class should generally be avoided in cirrhosis?', options: ['NSAIDs', 'Lactulose', 'Vitamins', 'Spironolactone'], correct: 0, explanation: 'NSAIDs increase the risk of kidney injury and bleeding.', difficulty: 'Intermediate' },
     ],
   },
   {
     topicId: 'gi-hepatitis-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Viral Hepatitis B and C',
     objectives: [
       'Interpret the basic hepatitis B serology markers',
@@ -181,13 +184,14 @@ Both infections may be silent for decades. Testing at-risk groups finds people b
     sources: [web('WHO Guidelines for the prevention, diagnosis, care and treatment for people with chronic hepatitis B infection (2024)', 'https://www.who.int/publications/i/item/9789240090903'), pm('EASL recommendations on treatment of hepatitis C: Final update of the series. J Hepatol 2020')],
     questions: [
       { stem: 'Anti-HBs positive with negative HBsAg and negative anti-HBc indicates:', options: ['Immunity from vaccination', 'Chronic hepatitis B', 'Acute hepatitis B', 'Resolved infection'], correct: 0, explanation: 'Vaccine induces only anti-HBs; anti-HBc indicates natural infection.', difficulty: 'Intermediate' },
-      { stem: 'A positive hepatitis C antibody test should be followed by:', options: ['HCV RNA testing', 'Immediate liver biopsy', 'No further tests', 'Hepatitis A serology only'], correct: 0, explanation: 'Antibody may persist after clearance; RNA confirms current infection.', difficulty: 'Foundational' },
+      { stem: 'A positive hepatitis C antibody test should be followed by:', options: ['HCV RNA testing', 'Immediate liver biopsy', 'No further tests', 'Hepatitis A serology'], correct: 0, explanation: 'Antibody may persist after clearance; RNA confirms current infection.', difficulty: 'Foundational' },
       { stem: 'Before starting rituximab, patients should be screened for:', options: ['Hepatitis B', 'Hepatitis E', 'Rotavirus', 'Rubella'], correct: 0, explanation: 'B-cell depletion can cause severe HBV reactivation.', difficulty: 'Advanced' },
-      { stem: 'Which statement about chronic hepatitis C is correct?', options: ['Direct-acting antivirals cure most patients', 'It cannot be treated', 'It is spread mainly by coughing', 'It always causes symptoms early'], correct: 0, explanation: 'Modern DAAs achieve sustained virological response in the large majority.', difficulty: 'Foundational' },
+      { stem: 'Which statement about chronic hepatitis C is correct?', options: ['Direct-acting antivirals cure most patients', 'It cannot be treated', 'It is spread mainly by coughing', 'It causes early symptoms in most people'], correct: 0, explanation: 'Modern DAAs achieve sustained virological response in the large majority.', difficulty: 'Foundational' },
     ],
   },
   {
     topicId: 'gi-coeliac-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Coeliac Disease',
     objectives: [
       'Recognise typical and atypical presentations',
@@ -217,12 +221,13 @@ Treatment is a lifelong strict gluten-free diet with dietitian support. Untreate
     questions: [
       { stem: 'First-line serological test for coeliac disease is:', options: ['IgA tissue transglutaminase with total IgA', 'Anti-nuclear antibody', 'Rheumatoid factor', 'Faecal calprotectin alone'], correct: 0, explanation: 'IgA tTG is sensitive; total IgA identifies IgA deficiency causing false negatives.', difficulty: 'Foundational' },
       { stem: 'Why must patients continue eating gluten before coeliac testing?', options: ['Antibodies and mucosal changes may resolve on a gluten-free diet', 'Gluten improves test sensitivity for other diseases', 'It prevents anaemia', 'It is not necessary'], correct: 0, explanation: 'Withdrawing gluten causes false-negative serology and biopsy.', difficulty: 'Intermediate' },
-      { stem: 'Which skin condition is associated with coeliac disease?', options: ['Dermatitis herpetiformis', 'Psoriasis', 'Acne vulgaris', 'Vitiligo only'], correct: 0, explanation: 'DH is a blistering rash caused by gluten sensitivity.', difficulty: 'Foundational' },
+      { stem: 'Which skin condition is associated with coeliac disease?', options: ['Dermatitis herpetiformis', 'Psoriasis', 'Acne vulgaris', 'Pityriasis rosea'], correct: 0, explanation: 'DH is a blistering rash caused by gluten sensitivity.', difficulty: 'Foundational' },
       { stem: 'Which group should be offered coeliac testing?', options: ['People with type 1 diabetes', 'People with seasonal allergies', 'People with tension headache', 'People with myopia'], correct: 0, explanation: 'Autoimmune conditions such as type 1 diabetes and thyroid disease increase risk.', difficulty: 'Intermediate' },
     ],
   },
   {
     topicId: 'gi-crc-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Colorectal Cancer — Symptoms and Screening',
     objectives: [
       'Recognise symptoms that should prompt colorectal cancer investigation',
@@ -248,8 +253,8 @@ Risk factors include age, family history, inflammatory bowel disease, inherited 
     sources: [nice('ng12', 'Suspected cancer: recognition and referral'), nice('dg56', 'Quantitative faecal immunochemical testing to guide colorectal cancer pathway referral in primary care'), web('WHO/IARC: Colorectal cancer fact sheet', 'https://www.who.int/news-room/fact-sheets/detail/colorectal-cancer')],
     questions: [
       { stem: 'Most colorectal cancers develop from:', options: ['Adenomatous polyps', 'Hyperplastic haemorrhoids', 'Anal fissures', 'Diverticula'], correct: 0, explanation: 'The adenoma–carcinoma sequence is the basis of screening.', difficulty: 'Foundational' },
-      { stem: 'Right-sided colon cancer commonly presents with:', options: ['Iron deficiency anaemia', 'Bright red rectal bleeding only', 'Tenesmus', 'Pencil-thin stools'], correct: 0, explanation: 'Occult bleeding from the right colon often causes anaemia without visible blood.', difficulty: 'Intermediate' },
-      { stem: 'Faecal immunochemical testing detects:', options: ['Human haemoglobin in stool', 'Fat in stool', 'Bacterial DNA only', 'Parasites'], correct: 0, explanation: 'FIT is specific for human globin and used in screening and triage.', difficulty: 'Foundational' },
+      { stem: 'Right-sided colon cancer commonly presents with:', options: ['Iron deficiency anaemia', 'Bright red rectal bleeding', 'Tenesmus', 'Pencil-thin stools'], correct: 0, explanation: 'Occult bleeding from the right colon often causes anaemia without visible blood.', difficulty: 'Intermediate' },
+      { stem: 'Faecal immunochemical testing detects:', options: ['Human haemoglobin in stool', 'Fat in stool', 'Tumour DNA in stool', 'Parasites'], correct: 0, explanation: 'FIT is specific for human globin and used in screening and triage.', difficulty: 'Foundational' },
       { stem: 'Which inherited condition increases colorectal and endometrial cancer risk?', options: ['Lynch syndrome', 'Marfan syndrome', 'Gilbert syndrome', 'Turner syndrome'], correct: 0, explanation: 'Lynch syndrome is a mismatch repair defect causing multiple cancer risks.', difficulty: 'Advanced' },
     ],
   },

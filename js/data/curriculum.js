@@ -80,7 +80,7 @@ The key distinguishing feature from COPD: asthma's obstruction is substantially 
     title: 'Acute Kidney Injury — The Three Buckets',
     system: 'Nephrology',
     topicId: 'nephro-aki-1',
-    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     sources: [],
     objectives: [
       'Classify AKI into prerenal, intrinsic, and postrenal causes',
@@ -111,7 +111,7 @@ Prolonged, uncorrected prerenal injury is the classic way intrinsic ATN develops
     title: 'Diabetes Mellitus — Type 1 vs Type 2',
     system: 'Endocrinology',
     topicId: 'endo-dm-1',
-    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     sources: [],
     objectives: [
       'Contrast the core mechanism of Type 1 (autoimmune beta-cell destruction) vs Type 2 (insulin resistance plus relative deficiency)',
@@ -165,7 +165,7 @@ Hemorrhagic stroke results from bleeding into brain tissue (intracerebral) or in
     title: 'Sepsis — Recognizing the Syndrome',
     system: 'Infectious Disease',
     topicId: 'id-sepsis-1',
-    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     sources: [],
     objectives: [
       'Define sepsis as a dysregulated host response to infection causing organ dysfunction, not simply "a bad infection"',
@@ -221,7 +221,7 @@ Unlike asthma, spirometry shows obstruction that improves only minimally, if at 
     title: 'Inflammatory Bowel Disease — Crohn’s vs Ulcerative Colitis',
     system: 'Gastroenterology',
     topicId: 'gi-ibd-1',
-    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     sources: [],
     objectives: [
       'Distinguish the pattern of bowel involvement in Crohn’s disease from ulcerative colitis',
@@ -414,7 +414,7 @@ The gradual, often asymptomatic early course is what makes CKD different from AK
     title: 'Thyroid Disorders — Hypo- vs Hyperthyroidism',
     system: 'Endocrinology',
     topicId: 'endo-thyroid-1',
-    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     sources: [],
     objectives: [
       'Contrast the metabolic direction of hypo- vs hyperthyroidism and their typical symptoms',
@@ -470,7 +470,7 @@ A first-time seizure work-up focuses on identifying provoking/reversible causes 
     title: 'Meningitis — Recognizing a Neurologic Emergency',
     system: 'Infectious Disease',
     topicId: 'id-meningitis-1',
-    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-24' },
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     sources: [],
     objectives: [
       'Recognize the classic triad of meningitis and its limitations',

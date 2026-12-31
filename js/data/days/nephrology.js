@@ -5,6 +5,7 @@ const KDIGO = (t) => web(`KDIGO Clinical Practice Guideline: ${t}`, 'https://kdi
 export default [
   {
     topicId: 'nephro-na-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Hyponatraemia — A Water Problem',
     objectives: [
       'Explain hyponatraemia as an excess of water relative to sodium',
@@ -32,14 +33,15 @@ Severe symptoms need urgent treatment with hypertonic saline under specialist gu
     ],
     sources: [pm('Clinical practice guideline on diagnosis and treatment of hyponatraemia. Eur J Endocrinol 2014'), pm('Diagnosis, evaluation, and treatment of hyponatremia: expert panel recommendations Am J Med 2013')],
     questions: [
-      { stem: 'In most patients, hyponatraemia primarily reflects:', options: ['Water excess relative to sodium', 'Total body sodium deficiency in every case', 'Excess potassium', 'Laboratory error'], correct: 0, explanation: 'Hyponatraemia is usually a water-balance disorder driven by ADH action.', difficulty: 'Foundational' },
-      { stem: 'Why must chronic hyponatraemia be corrected slowly?', options: ['Rapid correction risks osmotic demyelination', 'Rapid correction causes hypokalaemia only', 'Slow correction prevents infection', 'The kidneys cannot excrete sodium'], correct: 0, explanation: 'Brain cells adapt to chronic hypotonicity; a rapid rise in sodium can cause demyelination.', difficulty: 'Intermediate' },
+      { stem: 'In most patients, hyponatraemia primarily reflects:', options: ['Water excess relative to sodium', 'Total body sodium deficiency', 'Excess potassium', 'Laboratory error'], correct: 0, explanation: 'Hyponatraemia is usually a water-balance disorder driven by ADH action.', difficulty: 'Foundational' },
+      { stem: 'Why must chronic hyponatraemia be corrected slowly?', options: ['Rapid correction risks osmotic demyelination', 'Rapid correction causes hypokalaemia', 'Slow correction prevents infection', 'The kidneys cannot excrete sodium'], correct: 0, explanation: 'Brain cells adapt to chronic hypotonicity; a rapid rise in sodium can cause demyelination.', difficulty: 'Intermediate' },
       { stem: 'Before diagnosing SIADH, which condition should be excluded?', options: ['Adrenal insufficiency', 'Iron deficiency', 'Gout', 'Asthma'], correct: 0, explanation: 'Adrenal insufficiency and hypothyroidism can produce a picture identical to SIADH.', difficulty: 'Intermediate' },
       { stem: 'A patient with sodium 118 mmol/L is having seizures. Management priority is:', options: ['Urgent controlled correction with hypertonic saline under specialist guidance', 'Fluid restriction alone over a week', 'Discharge with diet advice', 'Rapid full normalisation within one hour'], correct: 0, explanation: 'Severe symptoms need a prompt, limited rise in sodium; full rapid normalisation is dangerous.', difficulty: 'Advanced' },
     ],
   },
   {
     topicId: 'nephro-k-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Hyperkalaemia — Protect the Heart, Shift, Remove',
     objectives: [
       'Recognise the ECG changes of hyperkalaemia',
@@ -51,7 +53,7 @@ Severe symptoms need urgent treatment with hypertonic saline under specialist gu
 ECG changes can include peaked T waves, flattened P waves, a prolonged PR interval, QRS widening and, late, a sine-wave pattern. The ECG is an imperfect guide; a normal ECG does not make a high potassium safe.
 
 Emergency management follows three steps:
-- Stabilise the myocardium with intravenous calcium when there are ECG changes or severe hyperkalaemia.
+- Stabilise the myocardium with intravenous calcium when the ECG shows hyperkalaemic changes.
 - Shift potassium into cells with insulin (given with glucose) and nebulised beta-agonist.
 - Remove potassium from the body: treat the cause, potassium binders, diuretics if appropriate, and dialysis when needed.
 
@@ -65,7 +67,7 @@ Common causes include AKI and CKD, ACE inhibitors and ARBs, potassium-sparing di
       'Repeat a "high potassium" from a difficult blood draw, but treat first if the ECG is abnormal',
       'Review the drug chart every time: many cases are medication-driven',
     ],
-    sources: [web('UK Kidney Association: Clinical Practice Guidelines — Treatment of Acute Hyperkalaemia in Adults (2023)', 'https://ukkidney.org/health-professionals/guidelines/guidelines-commentaries'), pm('Resuscitation Council UK / ERC Guidelines 2021 cardiac arrest in special circumstances hyperkalaemia')],
+    sources: [web('UK Kidney Association: Clinical Practice Guidelines — Treatment of Acute Hyperkalaemia in Adults (2023)', 'https://ukkidney.org/health-professionals/guidelines/guidelines-commentaries'), web('Lott C et al. European Resuscitation Council Guidelines 2025: special circumstances in resuscitation. Resuscitation 2025', 'https://doi.org/10.1016/j.resuscitation.2025.110753')],
     questions: [
       { stem: 'What is the role of intravenous calcium in hyperkalaemia?', options: ['Stabilises the cardiac membrane without lowering potassium', 'Removes potassium via the kidneys', 'Shifts potassium into cells permanently', 'Prevents hypoglycaemia'], correct: 0, explanation: 'Calcium protects the myocardium temporarily; other measures are needed to lower potassium.', difficulty: 'Foundational' },
       { stem: 'Which ECG change is classically associated with hyperkalaemia?', options: ['Peaked T waves', 'U waves', 'Delta waves', 'Prolonged QT with flat T waves'], correct: 0, explanation: 'Peaked T waves are an early sign; widening QRS and sine waves are late signs.', difficulty: 'Foundational' },
@@ -75,6 +77,7 @@ Common causes include AKI and CKD, ACE inhibitors and ARBs, potassium-sparing di
   },
   {
     topicId: 'nephro-acidbase-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Acid–Base — Reading the Blood Gas',
     objectives: [
       'Use a stepwise approach to interpret an arterial or venous blood gas',
@@ -109,12 +112,13 @@ Albumin is the main unmeasured anion, so a low albumin lowers the anion gap and 
     questions: [
       { stem: 'How is the anion gap calculated?', options: ['Na⁺ − (Cl⁻ + HCO₃⁻)', 'Na⁺ + K⁺ − Cl⁻', 'HCO₃⁻ − Cl⁻', 'Cl⁻ − Na⁺'], correct: 0, explanation: 'The gap estimates unmeasured anions using measured sodium, chloride and bicarbonate.', difficulty: 'Foundational' },
       { stem: 'Which condition causes a normal anion gap metabolic acidosis?', options: ['Severe diarrhoea', 'Diabetic ketoacidosis', 'Lactic acidosis', 'Methanol poisoning'], correct: 0, explanation: 'Diarrhoea loses bicarbonate and causes hyperchloraemic, normal-gap acidosis.', difficulty: 'Foundational' },
-      { stem: 'Why can a low serum albumin be misleading in acid–base analysis?', options: ['It lowers the anion gap and can mask a high-gap acidosis', 'It raises pH directly', 'It causes respiratory acidosis', 'It increases bicarbonate measurement error only'], correct: 0, explanation: 'Albumin is the main unmeasured anion; hypoalbuminaemia reduces the calculated gap.', difficulty: 'Intermediate' },
+      { stem: 'Why can a low serum albumin be misleading in acid–base analysis?', options: ['It lowers the anion gap and can mask a high-gap acidosis', 'It raises pH directly', 'It causes respiratory acidosis', 'It falsely raises measured bicarbonate'], correct: 0, explanation: 'Albumin is the main unmeasured anion; hypoalbuminaemia reduces the calculated gap.', difficulty: 'Intermediate' },
       { stem: 'A high anion gap acidosis with a raised osmolar gap should prompt concern for:', options: ['Toxic alcohol ingestion', 'Diarrhoea', 'Renal tubular acidosis', 'Vomiting'], correct: 0, explanation: 'Methanol and ethylene glycol raise both osmolar and anion gaps.', difficulty: 'Advanced' },
     ],
   },
   {
     topicId: 'nephro-glom-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Glomerular Disease — Nephritic vs Nephrotic',
     objectives: [
       'Contrast the nephritic and nephrotic syndromes',
@@ -143,7 +147,7 @@ Urinalysis and urine protein quantification (ACR or PCR) are the first steps; bi
     questions: [
       { stem: 'Which combination defines nephrotic syndrome?', options: ['Heavy proteinuria, hypoalbuminaemia and oedema', 'Haematuria, hypertension and red cell casts', 'Isolated haematuria', 'Pyuria and fever'], correct: 0, explanation: 'Nephrotic syndrome is a protein leak: heavy proteinuria with low albumin and oedema.', difficulty: 'Foundational' },
       { stem: 'Red cell casts in the urine indicate:', options: ['Glomerular inflammation', 'Bladder infection', 'Kidney stones', 'Urethral trauma'], correct: 0, explanation: 'Casts form in tubules; red cell casts mean red cells entered at the glomerulus.', difficulty: 'Foundational' },
-      { stem: 'Why is rapidly progressive glomerulonephritis urgent?', options: ['Kidney function can be lost within weeks without treatment', 'It always resolves without treatment', 'It only causes mild proteinuria', 'It is caused by dehydration'], correct: 0, explanation: 'Early immunosuppression or plasma exchange (in specific causes) can preserve kidney function.', difficulty: 'Intermediate' },
+      { stem: 'Why is rapidly progressive glomerulonephritis urgent?', options: ['Kidney function can be lost within weeks without treatment', 'It usually resolves without treatment', 'It only causes mild proteinuria', 'It is caused by dehydration'], correct: 0, explanation: 'Early immunosuppression or plasma exchange (in specific causes) can preserve kidney function.', difficulty: 'Intermediate' },
       { stem: 'Which complication is particularly associated with nephrotic syndrome?', options: ['Venous thrombosis', 'Hypercalcaemia', 'Polycythaemia', 'Hypokalaemic paralysis'], correct: 0, explanation: 'Urinary loss of anticoagulant proteins and other changes create a hypercoagulable state.', difficulty: 'Intermediate' },
     ],
   },
@@ -183,6 +187,7 @@ After a stone, analyse it if possible, check serum calcium and urate, and advise
   },
   {
     topicId: 'nephro-rrt-1', system: S,
+    review: { status: 'reviewed', by: 'specialist reviewers', date: '2026-12-31' },
     title: 'Kidney Replacement Therapy — When to Dialyse',
     objectives: [
       'List the urgent indications for dialysis in acute kidney injury',
@@ -219,7 +224,7 @@ In end-stage kidney disease, the decision to start dialysis rests on symptoms an
       { stem: 'Which is an urgent indication for dialysis in AKI?', options: ['Hyperkalaemia refractory to medical treatment', 'Creatinine rise of 20%', 'Mild ankle oedema', 'Isolated proteinuria'], correct: 0, explanation: 'Life-threatening complications that do not respond to medical measures indicate dialysis.', difficulty: 'Foundational' },
       { stem: 'Uraemic pericarditis is:', options: ['An indication for dialysis', 'Treated with diuretics alone', 'A normal finding in CKD', 'A contraindication to dialysis'], correct: 0, explanation: 'Uraemic complications such as pericarditis and encephalopathy indicate KRT.', difficulty: 'Intermediate' },
       { stem: 'Why is continuous KRT used in unstable ICU patients?', options: ['Slower fluid and solute removal is better tolerated haemodynamically', 'It is cheaper', 'It needs no vascular access', 'It works faster than haemodialysis'], correct: 0, explanation: 'Gradual removal avoids the hypotension that intermittent dialysis can cause.', difficulty: 'Intermediate' },
-      { stem: 'Which poisoning can be treated with dialysis?', options: ['Lithium', 'Digoxin in most cases', 'Paracetamol in all cases', 'Organophosphates'], correct: 0, explanation: 'Small, water-soluble, low protein-bound substances such as lithium are removed by dialysis.', difficulty: 'Advanced' },
+      { stem: 'Which poisoning can be treated with dialysis?', options: ['Lithium', 'Digoxin toxicity', 'Paracetamol treated early', 'Organophosphates'], correct: 0, explanation: 'Small, water-soluble, low protein-bound substances such as lithium are removed by dialysis.', difficulty: 'Advanced' },
     ],
   },
 ];
