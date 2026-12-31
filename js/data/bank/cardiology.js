@@ -6,6 +6,7 @@ const HF23 = S('McDonagh TA et al. 2023 Focused Update of the 2021 ESC heart fai
 const HF26 = S('2026 ESC Guidelines for the management of heart failure. Eur Heart J 2026', 'https://doi.org/10.1093/eurheartj/ehag100');
 const NG106 = S('NICE NG106: Chronic heart failure in adults: diagnosis and management', 'https://www.nice.org.uk/guidance/ng106');
 const ERC21 = S('Soar J et al. European Resuscitation Council Guidelines 2021: Adult advanced life support. Resuscitation 2021', 'https://doi.org/10.1016/j.resuscitation.2021.02.010');
+const RCUK25 = S('Resuscitation Council UK. 2025 Adult advanced life support guidelines (aligned with ERC 2025)', 'https://www.resus.org.uk/library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines');
 const ACS23 = S('Byrne RA et al. 2023 ESC Guidelines for the management of acute coronary syndromes. Eur Heart J 2023', 'https://doi.org/10.1093/eurheartj/ehad191');
 const UDMI = S('Thygesen K et al. Fourth universal definition of myocardial infarction (2018). Eur Heart J 2019', 'https://doi.org/10.1093/eurheartj/ehy462');
 const HTN24 = S('McEvoy JW et al. 2024 ESC Guidelines for the management of elevated blood pressure and hypertension. Eur Heart J 2024', 'https://doi.org/10.1093/eurheartj/ehae178');
@@ -70,7 +71,7 @@ export const CARDIO_BANK = {
       'Give adenosine 6 mg rapidly into a large vein with a flush; if unsuccessful, 12 mg, then a further 18 mg.', ERC21),
     q('q6', 'Intermediate', 'A patient has symptomatic bradycardia at 35/min with hypotension. The first drug is:',
       ['Atropine 500 micrograms IV, repeated up to 3 mg', 'Adenosine 6 mg by rapid IV bolus', 'Amiodarone 300 mg IV over 20 minutes', 'Metoprolol 5 mg IV, repeated once'], 0,
-      'Atropine is first-line; if ineffective, consider pacing or adrenaline/isoprenaline infusion.', ERC21),
+      'Atropine 500 micrograms IV, repeated every 3–5 minutes to a total of 3 mg, is first-line; if ineffective, consider pacing or an adrenaline/isoprenaline infusion.', RCUK25),
     q('q7', 'Intermediate', 'A patient with QT prolongation has polymorphic VT that twists around the baseline, with a pulse. The first drug is:',
       ['IV magnesium sulfate 2 g', 'IV amiodarone 300 mg', 'IV adenosine 6 mg', 'IV verapamil 5 mg'], 0,
       'Torsades de pointes: give magnesium, correct potassium, stop QT-prolonging drugs; amiodarone can worsen QT prolongation.', ERC21),
